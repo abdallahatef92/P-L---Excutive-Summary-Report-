@@ -3,6 +3,9 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.11.1 – 2026-12-01
+- Wording: the refresh dialog and its messages say "Google Sheet" instead of "sheet".
+
 ## 1.11.0 – 2026-12-01
 - **Refresh from Google Sheet**: paste the shared P&L sheet link once in the edit panel, then one click reads the latest two month tabs (or import a downloaded .xlsx).
 - Sheet tabs strip shows exactly which tab each month comes from; any month tab can be picked instead. Each project shows its column, each difference its cell (e.g. 30.09.2026!R32).

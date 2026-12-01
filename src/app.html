@@ -890,12 +890,12 @@ function gsRender(){
   if (!GS){ el.hidden = true; return; }
   el.hidden = false;
   const head = sub => `<div class="gsh"><div><div class="gst">Refresh from Google Sheet ${GS.live ? `<span class="gslive">LIVE</span>` : ""}</div><div class="gsf">${sub}</div></div><button class="gsx" data-gsx title="Close">&times;</button></div>`;
-  if (GS.busy || GS.err){ $("gsbox").innerHTML = head(esc(GS.src || "")) + `<div class="gssec gsmsg">${GS.err ? `<b>Could not read the sheet</b><br>${GS.err}` : `<span class="gsspin"></span>Reading the Google Sheet…`}</div>`
+  if (GS.busy || GS.err){ $("gsbox").innerHTML = head(esc(GS.src || "")) + `<div class="gssec gsmsg">${GS.err ? `<b>Could not read the Google Sheet</b><br>${GS.err}` : `<span class="gsspin"></span>Reading the Google Sheet…`}</div>`
     + (GS.err ? `<div class="gsft"><button class="gsb2" data-gsx>Close</button></div>` : ""); return; }
   const M = gsModel(), t = d => new Date(d).toLocaleString("en-GB", { day:"2-digit", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit" });
   const dates = GS.tabs.filter(x => x.key).sort((a, b) => a.key < b.key ? -1 : 1);
   const vis = GS.tabs.filter(x => !x.hidden || x.name === GS.v || x.name === GS.n), nh = GS.tabs.length - vis.length;
-  const strip = `<div class="gstabs"><span class="gslb">Sheet tabs</span>${nh ? `<span class="gstb more">+${nh} hidden</span>` : ""}${vis.map(x => {
+  const strip = `<div class="gstabs"><span class="gslb">Google Sheet tabs</span>${nh ? `<span class="gstb more">+${nh} hidden</span>` : ""}${vis.map(x => {
     const u = x.name === GS.v ? "Verify · " + monthLabel(x.key) : x.name === GS.n ? "New · " + monthLabel(x.key) : "";
     return `<span class="gstb ${u ? "use" : ""} ${x.key ? "" : "ig"}" title="${x.key ? esc(x.name) : "Not a month tab – not used"}">${u ? `<small>${u}</small>` : ""}${esc(x.name)}</span>`; }).join("")}</div>`;
   const pick = (which, cur) => `<select class="gspk" data-gstab="${which}">${dates.slice().reverse().map(x => `<option value="${esc(x.name)}" ${x.name === cur ? "selected" : ""}>${esc(x.name)}${x.hidden ? " (hidden)" : ""}</option>`).join("")}</select>`;
@@ -905,13 +905,13 @@ function gsRender(){
   // 1 · verify
   const okN = M.ver.filter(x => x.kind === "ok").length, dfN = M.ver.filter(x => x.kind === "diff").length, msN = M.ver.filter(x => x.kind === "miss").length;
   const sec1 = M.V ? `<div class="gssec"><h4>1 · ${monthLabel(M.V.key)} – verify against the app ${okN ? `<span class="gsp ok">${okN} match</span>` : ""}${dfN ? `<span class="gsp bad">${dfN} differ${dfN > 1 ? "" : "s"}</span>` : ""}${msN ? `<span class="gsp gr">${msN} not in the app</span>` : ""}${src(M.V, "v")}</h4>
-    <div class="gssub">Each row of the sheet is compared with the ${monthLabel(M.V.key)} P&amp;L already in the app. Nothing changes unless you choose it.</div>
+    <div class="gssub">Each row of the Google Sheet is compared with the ${monthLabel(M.V.key)} P&amp;L already in the app. Nothing changes unless you choose it.</div>
     ${M.ver.length ? `<div class="gsvg">${M.ver.filter(x => x.kind === "ok").map(x => `<span title="${esc(M.V.name)} · column ${x.c.letter}"><i class="gsok">✓</i>${esc(x.c.name)}</span>`).join("")}</div>
-    ${M.ver.filter(x => x.kind === "diff").map(x => `<div class="gsdiff"><table><tr><th>${esc(x.c.name)} · ${x.diffs.length} row${x.diffs.length > 1 ? "s" : ""} differ</th><th>Cell</th><th class="r">In the app${x.app.src ? " (sheet)" : " (PDF)"}</th><th class="r">Sheet</th></tr>
+    ${M.ver.filter(x => x.kind === "diff").map(x => `<div class="gsdiff"><table><tr><th>${esc(x.c.name)} · ${x.diffs.length} row${x.diffs.length > 1 ? "s" : ""} differ</th><th>Cell</th><th class="r">In the app${x.app.src ? " (Google Sheet)" : " (PDF)"}</th><th class="r">Google Sheet</th></tr>
       ${x.diffs.slice(0, GS.all && GS.all[x.c.name] ? 99 : 6).map(d => `<tr><td>${esc(d.label)}</td><td>${cell(M.V.name + "!" + x.c.letter + d.row)}</td><td class="r">${esc(d.a)}</td><td class="r"><b>${esc(d.b)}</b></td></tr>`).join("")}
       ${x.diffs.length > 6 && !(GS.all && GS.all[x.c.name]) ? `<tr><td colspan="4"><button class="gslink" data-gsall="${esc(x.c.name)}">Show all ${x.diffs.length} rows</button></td></tr>` : ""}
-      <tr><td colspan="4">${seg(x.c.name, "v", x.ch, [["keep", "Keep the app's data"], ["use", "Use the sheet"]])}</td></tr></table></div>`).join("")}
-    ${M.ver.filter(x => x.kind === "miss").map(x => `<div class="gsmiss"><span><b>${esc(x.c.name)}</b> – no ${monthLabel(M.V.key)} P&amp;L in the app · column ${cell(x.c.letter)}</span>${seg(x.c.name, "v", x.ch, [["skip", "Skip"], ["add", "Add from sheet"]])}</div>`).join("")}`
+      <tr><td colspan="4">${seg(x.c.name, "v", x.ch, [["keep", "Keep the app's data"], ["use", "Use the Google Sheet"]])}</td></tr></table></div>`).join("")}
+    ${M.ver.filter(x => x.kind === "miss").map(x => `<div class="gsmiss"><span><b>${esc(x.c.name)}</b> – no ${monthLabel(M.V.key)} P&amp;L in the app · column ${cell(x.c.letter)}</span>${seg(x.c.name, "v", x.ch, [["skip", "Skip"], ["add", "Add from Google Sheet"]])}</div>`).join("")}`
     : `<div class="gssub">None of your projects are in this tab.</div>`}</div>` : "";
   // 2 · new month
   const row = x => { const [k, l] = GS_ST[x.st]; const c = x.c, pv = M.P && gsParse(M.P).cols.find(y => norm(y.name) === norm(c.name));
@@ -920,14 +920,14 @@ function gsRender(){
       <td class="r">${f(a)}</td><td class="r ${isNaN(a) || isNaN(b) || x.ch === "s" ? "" : b > a ? "gsup" : b < a ? "gsdn" : ""}">${f(b)}</td><td class="r">${esc(plGet(c.pl, /^progress till date/i))}</td><td class="r">${esc(plGet(c.pl, /^current cpi/i))}</td>
       <td>${seg(c.name, "n", x.ch, [["f", "Final"], ["o", "Ongoing"], ["s", "Skip"]])}</td></tr>`; };
   const main = M.neu.filter(x => !x.other), oth = M.neu.filter(x => x.other);
-  const th = `<tr><th>Project</th><th>Column</th><th>In the sheet</th><th class="r">EAC GP ${M.P ? esc(monthShort(M.P.key)) : "prev."}</th><th class="r">EAC GP ${M.N ? esc(monthShort(M.N.key)) : ""}</th><th class="r">Progress</th><th class="r">CPI</th><th>Include as</th></tr>`;
+  const th = `<tr><th>Project</th><th>Column</th><th>In the Google Sheet</th><th class="r">EAC GP ${M.P ? esc(monthShort(M.P.key)) : "prev."}</th><th class="r">EAC GP ${M.N ? esc(monthShort(M.N.key)) : ""}</th><th class="r">Progress</th><th class="r">CPI</th><th>Include as</th></tr>`;
   const sec2 = M.N ? `<div class="gssec"><h4>2 · ${monthLabel(M.N.key)} – what goes into the tool${src(M.N, "n")}</h4>
-    <div class="gssub">Pre-set from the sheet${M.P ? ` (compared with tab ${esc(M.P.name)})` : ""}: <b>Updated</b> → Final · <b>Partly updated</b> → Ongoing · <b>Same as previous tab</b> (not filled yet) → Skip. You decide.</div>
+    <div class="gssub">Pre-set from the Google Sheet${M.P ? ` (compared with tab ${esc(M.P.name)})` : ""}: <b>Updated</b> → Final · <b>Partly updated</b> → Ongoing · <b>Same as previous tab</b> (not filled yet) → Skip. You decide.</div>
     <table class="gsoc">${th}${main.map(row).join("")}
-    ${oth.length ? `<tr class="gsgrp"><td colspan="8"><button class="gslink" data-gsmore>${GS.more ? "▾" : "▸"} ${oth.length} other column${oth.length > 1 ? "s" : ""} in the sheet (parts of projects, not in your reports)</button></td></tr>${GS.more ? oth.map(row).join("") : ""}` : ""}</table></div>` : "";
+    ${oth.length ? `<tr class="gsgrp"><td colspan="8"><button class="gslink" data-gsmore>${GS.more ? "▾" : "▸"} ${oth.length} other column${oth.length > 1 ? "s" : ""} in the Google Sheet (parts of projects, not in your reports)</button></td></tr>${GS.more ? oth.map(row).join("") : ""}` : ""}</table></div>` : "";
   const cnt = v => M.neu.filter(x => x.ch === v).length, vu = M.ver.filter(x => x.ch === "use" || x.ch === "add").length;
   $("gsbox").innerHTML = head(`${esc(GS.src)} · read ${t(GS.at)}`) + strip + `<div class="gsbody">${sec1}${sec2}</div>
-    <div class="gsft"><span class="gssum">${M.N ? `<b>${monthLabel(M.N.key)}:</b> ${cnt("f")} Final · ${cnt("o")} Ongoing (draft) · ${main.filter(x => x.ch === "s").length} Skipped` : ""}${M.V ? ` &nbsp;·&nbsp; <b>${monthLabel(M.V.key)}:</b> ${vu ? vu + " taken from the sheet" : "app data kept"}` : ""}</span>
+    <div class="gsft"><span class="gssum">${M.N ? `<b>${monthLabel(M.N.key)}:</b> ${cnt("f")} Final · ${cnt("o")} Ongoing (draft) · ${main.filter(x => x.ch === "s").length} Skipped` : ""}${M.V ? ` &nbsp;·&nbsp; <b>${monthLabel(M.V.key)}:</b> ${vu ? vu + " taken from the Google Sheet" : "app data kept"}` : ""}</span>
     <button class="gsb2" data-gsx>Cancel</button><button class="gsb1" data-gsgo ${cnt("f") + cnt("o") + vu ? "" : "disabled"}>Update the tool</button></div>`;
 }
 function gsApply(){
@@ -940,7 +940,7 @@ function gsApply(){
   if (M.N) for (const x of M.neu){ if (x.ch === "f"){ put(M.N.key, x.c.pl, false); fin.push(x.c.name); } else if (x.ch === "o"){ put(M.N.key, x.c.pl, true); dr.push(x.c.name); } else if (!x.other && x.st !== "pdf") wait.push(x.c.name); }
   state.gs = Object.assign(state.gs || {}, { last:{ at, month: M.N && M.N.key, drafts: dr.length, waiting: wait.length } });
   if (M.N) useMonth(M.N.key);
-  messages = []; infos = [`Updated from the Google Sheet (tab ${M.N ? M.N.name : ""}): ${fin.length} final${dr.length ? ", " + dr.length + " ongoing as draft (" + dr.join(", ") + ")" : ""}${wait.length ? ", " + wait.length + " skipped (" + wait.join(", ") + ")" : ""}${M.V ? ` · ${monthLabel(M.V.key)}: ${vN ? vN + " taken from the sheet" : "verified, app data kept"}` : ""}.`];
+  messages = []; infos = [`Updated from the Google Sheet (tab ${M.N ? M.N.name : ""}): ${fin.length} final${dr.length ? ", " + dr.length + " ongoing as draft (" + dr.join(", ") + ")" : ""}${wait.length ? ", " + wait.length + " skipped (" + wait.join(", ") + ")" : ""}${M.V ? ` · ${monthLabel(M.V.key)}: ${vN ? vN + " taken from the Google Sheet" : "verified, app data kept"}` : ""}.`];
   GS = null; save(); gsRender(); setEdit(false); render();
 }
 async function gsOpen(getBuf, src, live){
@@ -960,11 +960,11 @@ function gsRefresh(){
   if (!id){ alert("Paste the Google Sheet link first (it looks like https://docs.google.com/spreadsheets/d/…)."); return; }
   state.gs = Object.assign(state.gs || {}, { url:u }); save();
   gsOpen(async () => {
-    if (location.protocol === "file:") throw new Error("Google does not let a file opened from your computer read the sheet.<br>Open the online version of the app (GitHub Pages) and refresh there – it saves to the same data file – or download the sheet as .xlsx (File → Download → Microsoft Excel) and use <b>Import .xlsx…</b>.");
+    if (location.protocol === "file:") throw new Error("Google does not let a file opened from your computer read the Google Sheet.<br>Open the online version of the app (GitHub Pages) and refresh there – it saves to the same data file – or download the Google Sheet as .xlsx (File → Download → Microsoft Excel) and use <b>Import .xlsx…</b>.");
     let r; try { r = await fetch("https://docs.google.com/spreadsheets/d/" + id + "/export?format=xlsx", { cache:"no-store" }); }
-    catch(e){ throw new Error("No connection to Google, or the sheet is not shared as “Anyone with the link”."); }
-    if (!r.ok) throw new Error(r.status === 404 ? "Sheet not found – check the link." : "Google answered " + r.status + ". Make sure the sheet is shared as “Anyone with the link can view”.");
-    const b = await r.arrayBuffer(); if (new Uint8Array(b.slice(0, 2))[0] !== 0x50) throw new Error("Google did not send the sheet (it may need you to sign in). Share it as “Anyone with the link can view”.");
+    catch(e){ throw new Error("No connection to Google, or the Google Sheet is not shared as “Anyone with the link”."); }
+    if (!r.ok) throw new Error(r.status === 404 ? "Google Sheet not found – check the link." : "Google answered " + r.status + ". Make sure the Google Sheet is shared as “Anyone with the link can view”.");
+    const b = await r.arrayBuffer(); if (new Uint8Array(b.slice(0, 2))[0] !== 0x50) throw new Error("Google did not send the file (it may need you to sign in). Share it as “Anyone with the link can view”.");
     return b;
   }, "Google Sheet", true);
 }
