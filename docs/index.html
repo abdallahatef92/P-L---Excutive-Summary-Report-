@@ -66,13 +66,17 @@ aside{background:var(--navy);color:#fff;padding:18px 14px;display:flex;flex-dire
 .gsdiff{margin-top:10px;border:1px solid #f1c6c1;background:#fff7f6;border-radius:8px;font-size:12.5px}.gsdiff table{width:100%;border-collapse:collapse}
 .gsdiff td,.gsdiff th{padding:4px 10px;text-align:left}.gsdiff th{color:#8a4a44;font-weight:600;border-bottom:1px solid #f1c6c1}.gsdiff .r{text-align:right}
 .gsmiss{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-top:8px;padding:6px 10px;background:#f7f9fc;border-radius:7px}
+.gsi{display:inline-block;vertical-align:-2px;margin-right:5px}
+.gstk{width:22px;height:22px;border:1.5px solid #c3cde0;border-radius:6px;background:#fff;color:transparent;font-weight:800;font-size:14px;line-height:19px;padding:0;cursor:pointer}
+.gstk:hover{border-color:#0f9d58}.gstk.on{background:#0f9d58;border-color:#0f9d58;color:#fff}
+.gsdiff tr.tk td{background:#eaf6ef}.gsdiff th.c,.gsdiff td.c{text-align:center;width:64px}
 .gscell{font-family:Consolas,monospace;font-size:11.5px;color:#244f9e;background:#eef3fb;border-radius:4px;padding:0 5px;white-space:nowrap}
 table.gsoc{width:100%;border-collapse:collapse}.gsoc th{font-size:11.5px;color:#5b6577;text-align:left;font-weight:600;padding:5px 8px;border-bottom:2px solid #dfe4ec;white-space:nowrap}
 .gsoc td{padding:5px 8px;border-bottom:1px solid #f0f2f6}.gsoc .r{text-align:right;font-variant-numeric:tabular-nums}.gsoc tr.skip td{color:#9aa3b2}.gsoc tr.gsgrp td{background:#fafbfd}
 .gsup{color:#1f8a4c}.gsdn{color:#c0392b}
 .gsseg{display:inline-flex;border:1px solid #c3cde0;border-radius:7px;overflow:hidden;white-space:nowrap}
 .gsseg button{border:0;border-left:1px solid #c3cde0;background:#fff;font:inherit;font-size:12px;font-weight:600;padding:3px 11px;color:#5b6577;cursor:pointer}.gsseg button:first-child{border-left:0}
-.gsseg button.on{background:#0c1f5c;color:#fff}.gsseg button.on.o{background:#e8a33d}.gsseg button.on.s,.gsseg button.on.skip{background:#8a93a3}
+.gsseg button.on{background:#0c1f5c;color:#fff}.gsseg button.on.use{background:#0f9d58}.gsseg button.on.o{background:#e8a33d}.gsseg button.on.s,.gsseg button.on.skip{background:#8a93a3}
 .gslink{border:0;background:none;color:#1f57c3;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:0}
 .gsft{display:flex;align-items:center;gap:10px;padding:12px 18px;background:#f7f9fc}.gssum{font-size:13px;color:#3b4456;margin-right:auto}
 .gsb1,.gsb2{border-radius:7px;padding:7px 16px;font:inherit;font-weight:600;font-size:13px;cursor:pointer}.gsb1{background:#0c1f5c;color:#fff;border:1px solid #0c1f5c}.gsb1:disabled{opacity:.4;cursor:default}.gsb2{border:1px solid #c3cde0;color:#0c1f5c;background:#fff}
@@ -411,7 +415,7 @@ table.anmx tr.tot td{border-top:2px solid #0c1f5c;font-weight:700}
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.11.1 · 2026-12-01</span></div>
+  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.12.0 · 2026-12-01</span></div>
   <label class="psel msel"><span>Month</span><select id="msel"></select></label>
   <label class="psel"><span>Project</span><select id="psel"></select></label>
   <nav class="ttabs"><button class="tab" data-t="pl">P&amp;L Report</button><button class="tab" data-t="ex">Executive Summary</button><button class="tab" data-t="pf">Portfolio</button><button class="tab" data-t="an">Analysis</button></nav>
@@ -914,6 +918,7 @@ async function loadFiles(list){
   if (files.length) await loadBuffers(files);
 }
 
+const GSI = `<svg class="gsi" viewBox="0 0 16 20" width="11" height="14" aria-hidden="true"><path d="M2 0h8l6 6v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2z" fill="#0F9D58"/><path d="M10 0l6 6h-4a2 2 0 0 1-2-2z" fill="#87CEAC"/><rect x="3.5" y="9" width="9" height="7" rx=".6" fill="#fff"/><path d="M3.5 11.5h9M3.5 14h9M7 9v7" stroke="#0F9D58" stroke-width="1"/></svg>`;
 /* ---------- Google Sheet: one tab per month (dd.mm.yyyy), one column per project ---------- */
 const GS_LABELS = ["Report Date","Client","Project Name","Contractual Project Start Date","Contractual Finish Date (Original)","Expected Finish Date","Original Project Contract value With VAT","Original Project Contract value Without VAT (A)","Total Baseline Budget","Baseline Budget Direct","Baseline Budget In-Direct (Including Contingency)","Baseline Sponsorship","Baseline Sponsorship (%)","Baseline Budgeted Gross Profit","Baseline Budgeted Gross Profit %","Estimated Current Project Value Including VAT","Estimated Current Project Value Without VAT (B)","Current Estimate (A) / Original Contract (B) (%)","Total Current Budget","Current Budget Direct","Current Budget In-Direct","Current Budget Sponsorship","Current Budgeted Gross Profit","Earned Value (Selling Price)","Earned Value (Selling Price) - Without VAT (C)","Progress Till Date (C/B)","Actual Cost (PC) - (E) Excluding Sponsorship","Actual Direct Cost (02)","Actual In-Direct Cost (01)","Elapsed Project Time (Month)","Actual Agv. Indirect / Month","BCWP (Budget) Excluding Sponsorship.","Current CPI","Estimate at Completion (EAC) - Without Sponsorship","Estimate at Completion (EAC) Direct","Estimate at Completion (EAC) In-Direct","Estimate at Completion (EAC) Sponsorship","Cost to complete (CTC) Direct","Cost to complete (CTC) In-Direct","Remaining Duration To finish (Month)","EAC Gross Profit","Profit variance in baseline budget","Profit Variance in current Budget","EAC Gross Profit %","Fixed Assets (Actual/Depreciation)","Risk Contingency (Budget)","Expected Project Status @ Completion","Current Budgeted Gross Profit %"];
 const GS_MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -995,7 +1000,8 @@ function gsModel(){
       if (!app){ ver.push({ c, kind:"miss", ch: GS.ch.v[c.name] || "skip" }); continue; }
       const diffs = c.pl.rows.filter(r => !/^(report date|project name)$/i.test(r.label)).map(r => ({ label:r.label, a:(app.rows.find(x => x.label === r.label) || {}).value, b:r.value, row:c.at[r.label] }))
         .filter(d => d.a != null && !gsSame(d.a, d.b, c.raw[d.label]));
-      ver.push({ c, app, diffs, kind: diffs.length ? "diff" : "ok", ch: GS.ch.v[c.name] || "keep" });
+      const tk = (GS.rows || {})[c.name] || {}, nt = diffs.filter(d => tk[d.label]).length;
+      ver.push({ c, app, diffs, tk, kind: diffs.length ? "diff" : "ok", ch: !nt ? "keep" : nt === diffs.length ? "use" : "mix", nt });
     } }
   if (N){ const nm = (state.months[N.key] || {}).pl || {}, pc = P ? gsParse(P).cols : [], pm = P ? (state.months[P.key] || {}).pl || {} : {};
     for (const c of gsParse(N).cols){
@@ -1020,7 +1026,7 @@ function gsRender(){
   const el = $("gsdlg"); if (!el) return;
   if (!GS){ el.hidden = true; return; }
   el.hidden = false;
-  const head = sub => `<div class="gsh"><div><div class="gst">Refresh from Google Sheet ${GS.live ? `<span class="gslive">LIVE</span>` : ""}</div><div class="gsf">${sub}</div></div><button class="gsx" data-gsx title="Close">&times;</button></div>`;
+  const head = sub => `<div class="gsh"><div><div class="gst">${GSI.replace('width="11" height="14"', 'width="15" height="19"')}Refresh from Google Sheet ${GS.live ? `<span class="gslive">LIVE</span>` : ""}</div><div class="gsf">${sub}</div></div><button class="gsx" data-gsx title="Close">&times;</button></div>`;
   if (GS.busy || GS.err){ $("gsbox").innerHTML = head(esc(GS.src || "")) + `<div class="gssec gsmsg">${GS.err ? `<b>Could not read the Google Sheet</b><br>${GS.err}` : `<span class="gsspin"></span>Reading the Google Sheet…`}</div>`
     + (GS.err ? `<div class="gsft"><button class="gsb2" data-gsx>Close</button></div>` : ""); return; }
   const M = gsModel(), t = d => new Date(d).toLocaleString("en-GB", { day:"2-digit", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit" });
@@ -1038,10 +1044,10 @@ function gsRender(){
   const sec1 = M.V ? `<div class="gssec"><h4>1 · ${monthLabel(M.V.key)} – verify against the app ${okN ? `<span class="gsp ok">${okN} match</span>` : ""}${dfN ? `<span class="gsp bad">${dfN} differ${dfN > 1 ? "" : "s"}</span>` : ""}${msN ? `<span class="gsp gr">${msN} not in the app</span>` : ""}${src(M.V, "v")}</h4>
     <div class="gssub">Each row of the Google Sheet is compared with the ${monthLabel(M.V.key)} P&amp;L already in the app. Nothing changes unless you choose it.</div>
     ${M.ver.length ? `<div class="gsvg">${M.ver.filter(x => x.kind === "ok").map(x => `<span title="${esc(M.V.name)} · column ${x.c.letter}"><i class="gsok">✓</i>${esc(x.c.name)}</span>`).join("")}</div>
-    ${M.ver.filter(x => x.kind === "diff").map(x => `<div class="gsdiff"><table><tr><th>${esc(x.c.name)} · ${x.diffs.length} row${x.diffs.length > 1 ? "s" : ""} differ</th><th>Cell</th><th class="r">In the app${x.app.src ? " (Google Sheet)" : " (PDF)"}</th><th class="r">Google Sheet</th></tr>
-      ${x.diffs.slice(0, GS.all && GS.all[x.c.name] ? 99 : 6).map(d => `<tr><td>${esc(d.label)}</td><td>${cell(M.V.name + "!" + x.c.letter + d.row)}</td><td class="r">${esc(d.a)}</td><td class="r"><b>${esc(d.b)}</b></td></tr>`).join("")}
-      ${x.diffs.length > 6 && !(GS.all && GS.all[x.c.name]) ? `<tr><td colspan="4"><button class="gslink" data-gsall="${esc(x.c.name)}">Show all ${x.diffs.length} rows</button></td></tr>` : ""}
-      <tr><td colspan="4">${seg(x.c.name, "v", x.ch, [["keep", "Keep the app's data"], ["use", "Use the Google Sheet"]])}</td></tr></table></div>`).join("")}
+    ${M.ver.filter(x => x.kind === "diff").map(x => `<div class="gsdiff"><table><tr><th>${esc(x.c.name)} · ${x.diffs.length} row${x.diffs.length > 1 ? "s" : ""} differ</th><th>Cell</th><th class="r">In the app${x.app.src ? " (Google Sheet)" : " (PDF)"}</th><th class="r">${GSI}Google Sheet</th><th class="c" title="Tick the rows to take from the Google Sheet">${GSI}Use</th></tr>
+      ${x.diffs.slice(0, GS.all && GS.all[x.c.name] ? 99 : 6).map(d => `<tr class="${x.tk[d.label] ? "tk" : ""}"><td>${esc(d.label)}</td><td>${cell(M.V.name + "!" + x.c.letter + d.row)}</td><td class="r">${esc(d.a)}</td><td class="r"><b>${esc(d.b)}</b></td><td class="c"><button class="gstk ${x.tk[d.label] ? "on" : ""}" data-gstk="${esc(x.c.name)}" data-l="${esc(d.label)}" title="Take this row from the Google Sheet">✓</button></td></tr>`).join("")}
+      ${x.diffs.length > 6 && !(GS.all && GS.all[x.c.name]) ? `<tr><td colspan="5"><button class="gslink" data-gsall="${esc(x.c.name)}">Show all ${x.diffs.length} rows</button></td></tr>` : ""}
+      <tr><td colspan="5">${seg(x.c.name, "vr", x.ch, [["keep", "Keep the app's data"], ["use", GSI + "Use the Google Sheet (all rows)"]])}${x.ch === "mix" ? ` <span class="gsp ok" style="margin-left:8px">${x.nt} of ${x.diffs.length} rows from the Google Sheet</span>` : ""}</td></tr></table></div>`).join("")}
     ${M.ver.filter(x => x.kind === "miss").map(x => `<div class="gsmiss"><span><b>${esc(x.c.name)}</b> – no ${monthLabel(M.V.key)} P&amp;L in the app · column ${cell(x.c.letter)}</span>${seg(x.c.name, "v", x.ch, [["skip", "Skip"], ["add", "Add from Google Sheet"]])}</div>`).join("")}`
     : `<div class="gssub">None of your projects are in this tab.</div>`}</div>` : "";
   // 2 · new month
@@ -1056,7 +1062,7 @@ function gsRender(){
     <div class="gssub">Pre-set from the Google Sheet${M.P ? ` (compared with tab ${esc(M.P.name)})` : ""}: <b>Updated</b> → Final · <b>Partly updated</b> → Ongoing · <b>Same as previous tab</b> (not filled yet) → Skip. You decide.</div>
     <table class="gsoc">${th}${main.map(row).join("")}
     ${oth.length ? `<tr class="gsgrp"><td colspan="8"><button class="gslink" data-gsmore>${GS.more ? "▾" : "▸"} ${oth.length} other column${oth.length > 1 ? "s" : ""} in the Google Sheet (parts of projects, not in your reports)</button></td></tr>${GS.more ? oth.map(row).join("") : ""}` : ""}</table></div>` : "";
-  const cnt = v => M.neu.filter(x => x.ch === v).length, vu = M.ver.filter(x => x.ch === "use" || x.ch === "add").length;
+  const cnt = v => M.neu.filter(x => x.ch === v).length, vu = M.ver.filter(x => x.ch === "use" || x.ch === "add" || x.ch === "mix").length;
   $("gsbox").innerHTML = head(`${esc(GS.src)} · read ${t(GS.at)}`) + strip + `<div class="gsbody">${sec1}${sec2}</div>
     <div class="gsft"><span class="gssum">${M.N ? `<b>${monthLabel(M.N.key)}:</b> ${cnt("f")} Final · ${cnt("o")} Ongoing (draft) · ${main.filter(x => x.ch === "s").length} Skipped` : ""}${M.V ? ` &nbsp;·&nbsp; <b>${monthLabel(M.V.key)}:</b> ${vu ? vu + " taken from the Google Sheet" : "app data kept"}` : ""}</span>
     <button class="gsb2" data-gsx>Cancel</button><button class="gsb1" data-gsgo ${cnt("f") + cnt("o") + vu ? "" : "disabled"}>Update the tool</button></div>`;
@@ -1067,7 +1073,14 @@ function gsApply(){
     const m = state.months[k], old = gsFind(m.pl, pl.name); if (old) delete m.pl[old.name];
     m.pl[pl.name] = Object.assign(JSON.parse(JSON.stringify(pl)), { draft: !!draft, src: Object.assign({}, pl.src, { read:at }) }); m.upd = at; };
   let vN = 0; const fin = [], dr = [], wait = [];
-  if (M.V) for (const x of M.ver) if (x.ch === "use" || x.ch === "add"){ put(M.V.key, x.c.pl, false); vN++; }
+  if (M.V) for (const x of M.ver){
+    if (x.ch === "use" || x.ch === "add"){ put(M.V.key, x.c.pl, false); vN++; }
+    else if (x.ch === "mix"){ // only the ticked rows come from the Google Sheet, the rest stays as in the app
+      const pl = x.app, ls = x.diffs.filter(d => x.tk[d.label]).map(d => d.label);
+      for (const l of ls){ const r = pl.rows.find(q => q.label === l), v = x.c.pl.rows.find(q => q.label === l).value; if (r) r.value = v; }
+      pl.gsRows = { tab:M.V.name, col:x.c.letter, rows:[...new Set((pl.gsRows && pl.gsRows.tab === M.V.name ? pl.gsRows.rows : []).concat(ls))], read:at };
+      state.months[M.V.key].upd = at; vN++;
+    } }
   if (M.N) for (const x of M.neu){ if (x.ch === "f"){ put(M.N.key, x.c.pl, false); fin.push(x.c.name); } else if (x.ch === "o"){ put(M.N.key, x.c.pl, true); dr.push(x.c.name); } else if (!x.other && x.st !== "pdf") wait.push(x.c.name); }
   state.gs = Object.assign(state.gs || {}, { last:{ at, month: M.N && M.N.key, drafts: dr.length, waiting: wait.length } });
   if (M.N) useMonth(M.N.key);
@@ -1228,7 +1241,7 @@ function plVarCell(label, a, b){
 function renderPL(pl){
   const ck = cmpMonth(), vm = state.plv === "var" && ck, bpl = vm ? (state.months[ck].pl || {})[pl.name] : null;
   const bget = r => bpl ? (bpl.rows.find(x => x.label === r.label) || {}).value : null;
-  const srcn = pl.src ? `<span class="srcn">${pl.draft ? `<span class="dft">DRAFT</span> ` : ""}From Google Sheet · tab <b>${esc(pl.src.tab)}</b> · column <b>${esc(pl.src.col)}</b>${pl.src.read ? " · read " + new Date(pl.src.read).toLocaleString("en-GB", { day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" }) : ""}</span>` : "";
+  const srcn = !pl.src && pl.gsRows ? `<span class="srcn" title="${esc(pl.gsRows.rows.join(", "))}">${GSI}${pl.gsRows.rows.length} row${pl.gsRows.rows.length > 1 ? "s" : ""} from Google Sheet · tab <b>${esc(pl.gsRows.tab)}</b> · column <b>${esc(pl.gsRows.col)}</b></span>` : pl.src ? `<span class="srcn">${pl.draft ? `<span class="dft">DRAFT</span> ` : ""}${GSI}From Google Sheet · tab <b>${esc(pl.src.tab)}</b> · column <b>${esc(pl.src.col)}</b>${pl.src.read ? " · read " + new Date(pl.src.read).toLocaleString("en-GB", { day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" }) : ""}</span>` : "";
   const tbar = `<div class="vbar">${vSwitch("data-plv", vm ? "var" : "rep", ["rep", "Report"], ["var", ck ? "Variance vs " + monthLabel(ck) : "Variance"])}${vm ? cmpPicker(ck) : ck ? "" : `<span class="vnote">Load another month to see variances</span>`}${srcn}</div>`;
   if (vm) return renderPLV(pl, bpl, bget, tbar, ck);
   const si = pl.rows.findIndex(r => /^expected project status/i.test(r.label));
@@ -1807,12 +1820,15 @@ $("gsfile").addEventListener("click", () => $("gsxlsx").click());
 $("gsxlsx").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) gsOpen(() => f.arrayBuffer(), f.name, false); });
 $("gsdlg").addEventListener("click", e => {
   if (e.target === $("gsdlg") || e.target.closest("[data-gsx]")){ GS = null; gsRender(); return; }
-  const b = e.target.closest("[data-gsch]"); if (b){ GS.ch[b.dataset.gsch][b.dataset.k] = b.dataset.v; gsRender(); return; }
+  const t = e.target.closest("[data-gstk]"); if (t){ const r = (GS.rows = GS.rows || {})[t.dataset.gstk] = GS.rows[t.dataset.gstk] || {}; r[t.dataset.l] = !r[t.dataset.l]; gsRender(); return; }
+  const b = e.target.closest("[data-gsch]");
+  if (b && b.dataset.gsch === "vr"){ const x = gsModel().ver.find(v => v.c.name === b.dataset.k); GS.rows = GS.rows || {}; GS.rows[b.dataset.k] = {}; if (b.dataset.v === "use") x.diffs.forEach(d => GS.rows[b.dataset.k][d.label] = true); gsRender(); return; }
+  if (b){ GS.ch[b.dataset.gsch][b.dataset.k] = b.dataset.v; gsRender(); return; }
   const a = e.target.closest("[data-gsall]"); if (a){ GS.all = Object.assign(GS.all || {}, { [a.dataset.gsall]:1 }); gsRender(); return; }
   if (e.target.closest("[data-gsmore]")){ GS.more = !GS.more; gsRender(); return; }
   if (e.target.closest("[data-gsgo]")) gsApply();
 });
-$("gsdlg").addEventListener("change", e => { const s = e.target.closest("[data-gstab]"); if (s){ GS[s.dataset.gstab] = s.value; GS.ch[s.dataset.gstab] = {}; gsRender(); } });
+$("gsdlg").addEventListener("change", e => { const s = e.target.closest("[data-gstab]"); if (s){ GS[s.dataset.gstab] = s.value; GS.ch[s.dataset.gstab] = {}; if (s.dataset.gstab === "v") GS.rows = {}; gsRender(); } });
 $("jsonfile").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) jsonImport(f); });
 document.addEventListener("click", e => { if (e.target.closest("[data-dbconnect]") && DB.h) dbAttach(DB.h, true); });
 (async () => { if (!DB.supported) return dbStatus(); const h = await kvGet("dbHandle"); if (h) await dbAttach(h, false); else dbStatus(); render(); })();

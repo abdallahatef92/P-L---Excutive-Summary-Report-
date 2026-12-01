@@ -3,6 +3,11 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.12.0 – 2026-12-01
+- Google Sheet verify: new **✓ Use** column – tick single rows to take from the Google Sheet; the rest keeps the app's (PDF) data. "Use the Google Sheet (all rows)" ticks them all, "Keep the app's data" clears them.
+- A P&L with some rows taken from the Google Sheet shows "N rows from Google Sheet · tab · column" (hover for the row names).
+- Google Sheets icon in the dialog title, the Google Sheet column, the Use column and the source notes.
+
 ## 1.11.1 – 2026-12-01
 - Wording: the refresh dialog and its messages say "Google Sheet" instead of "sheet".
 
