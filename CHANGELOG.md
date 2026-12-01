@@ -3,6 +3,15 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.11.0 – 2026-12-01
+- **Refresh from Google Sheet**: paste the shared P&L sheet link once in the edit panel, then one click reads the latest two month tabs (or import a downloaded .xlsx).
+- Sheet tabs strip shows exactly which tab each month comes from; any month tab can be picked instead. Each project shows its column, each difference its cell (e.g. 30.09.2026!R32).
+- **Verify** (previous month): every row is compared with the P&L already in the app (PDF) – match, differences, or not in the app; keep the app's data or use the sheet.
+- **New month**: each project is pre-set from the sheet – Updated → Final, Partly updated → Ongoing, not filled yet (same as last month) → Skip; you decide.
+- Ongoing projects are imported as **DRAFT** (badge in the list, Portfolio and P&L, printed note) and are re-read on the next refresh.
+- Sheet values are formatted exactly like the P&L PDF; the source (tab, column, time read) is kept with each project.
+- The live refresh works in the online (GitHub Pages) version; the desktop file can use Import .xlsx.
+
 ## 1.10.0 – 2026-11-19
 - Portfolio: new **Month comparison** view (switch at the top of the sheet). Pick any two registered months: EAC GP before/after and change, EAC / VAC change, actual cost added, progress, CPI and status changes, KPI cards with change, "What moved" note. Sorted by profit change.
 - P&L: new **Variance** view next to the normal report – previous month column and variance (arrows: green better, red worse, grey neutral; % rows in pp; date rows in days; hover for details).
