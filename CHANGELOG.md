@@ -3,6 +3,15 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.13.0 – 2026-12-07
+- **Quick refresh icon** (green Google Sheets icon in the toolbar, shown once a Google Sheet link is saved; never in a saved copy): one click reads the Google Sheet in the background.
+  - Nothing changed → "Up to date with the Google Sheet".
+  - Only figures changed in projects that came from the Google Sheet → updated straight away, Final/Draft kept, with **Undo**.
+  - Something needs a decision (a draft that is now updated, a skipped project now filled in, a new column, a new month tab) → small popup with Final / Ongoing / Skip, Apply, Later, or Open full review….
+  - Never overwrites PDF data; remembers what it saw so the same thing is not asked twice.
+- Portfolio Month comparison: new **BAC excl. Spons. change** column before EAC change (also in the total row and Excel export).
+- Fix: Final / Ongoing / Skip buttons kept their text size (clash with an older style).
+
 ## 1.12.2 – 2026-12-07
 - "Save a copy with data" also leaves out the DRAFT badges (list, Portfolio, P&L and the printed note) and the Google Sheet source notes ("From Google Sheet · tab · column", "N rows from Google Sheet"). The figures stay; only the marks are removed. Your own app keeps them.
 
