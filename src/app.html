@@ -1726,6 +1726,11 @@ function buildCopy(){
   const data = Object.assign(JSON.parse(ser()), { snap: "copy-" + Date.now() });
   if (data.tab === "ck") data.tab = "pl";
   delete data.gs; // never send the Google Sheet link
+  // the copy shows the figures only: no DRAFT marks, no Google Sheet source notes
+  for (const m of Object.values(data.months || {})) for (const pl of Object.values(m.pl || {})){
+    delete pl.draft; delete pl.src; delete pl.gsRows;
+    if (/^Google Sheet/.test(pl.file || "")) pl.file = "";
+  }
   q("#embedded").textContent = JSON.stringify(data).replace(/</g, "\\u003c");
   return "<!DOCTYPE html>\n" + doc.outerHTML;
 }

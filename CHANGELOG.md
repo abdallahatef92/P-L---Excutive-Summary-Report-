@@ -3,6 +3,9 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.12.2 – 2026-12-07
+- "Save a copy with data" also leaves out the DRAFT badges (list, Portfolio, P&L and the printed note) and the Google Sheet source notes ("From Google Sheet · tab · column", "N rows from Google Sheet"). The figures stay; only the marks are removed. Your own app keeps them.
+
 ## 1.12.1 – 2026-12-07
 - "Save a copy with data" (to send to someone) no longer includes the Google Sheet refresh: no Google Sheet section in the edit panel, no refresh dialog, no .xlsx import, and the Google Sheet link is not saved in the copy – same as the P&L vs Executive Summary Check.
 
