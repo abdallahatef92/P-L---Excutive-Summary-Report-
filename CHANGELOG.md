@@ -3,6 +3,9 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.12.1 – 2026-12-07
+- "Save a copy with data" (to send to someone) no longer includes the Google Sheet refresh: no Google Sheet section in the edit panel, no refresh dialog, no .xlsx import, and the Google Sheet link is not saved in the copy – same as the P&L vs Executive Summary Check.
+
 ## 1.12.0 – 2026-12-01
 - Google Sheet verify: new **✓ Use** column – tick single rows to take from the Google Sheet; the rest keeps the app's (PDF) data. "Use the Google Sheet (all rows)" ticks them all, "Keep the app's data" clears them.
 - A P&L with some rows taken from the Google Sheet shows "N rows from Google Sheet · tab · column" (hover for the row names).

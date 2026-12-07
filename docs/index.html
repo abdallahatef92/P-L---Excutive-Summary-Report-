@@ -415,7 +415,7 @@ table.anmx tr.tot td{border-top:2px solid #0c1f5c;font-weight:700}
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.12.0 · 2026-12-01</span></div>
+  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.12.1 · 2026-12-07</span></div>
   <label class="psel msel"><span>Month</span><select id="msel"></select></label>
   <label class="psel"><span>Project</span><select id="psel"></select></label>
   <nav class="ttabs"><button class="tab" data-t="pl">P&amp;L Report</button><button class="tab" data-t="ex">Executive Summary</button><button class="tab" data-t="pf">Portfolio</button><button class="tab" data-t="an">Analysis</button></nav>
@@ -913,7 +913,7 @@ async function loadFiles(list){
   const files = [];
   for (const f of list){
     if (/\.pdf$/i.test(f.name)) files.push({ name: f.name, buf: await f.arrayBuffer() });
-    else if (/\.xlsx$/i.test(f.name)) return gsOpen(() => f.arrayBuffer(), f.name, false);
+    else if (/\.xlsx$/i.test(f.name) && $("gsdlg")) return gsOpen(() => f.arrayBuffer(), f.name, false);
   }
   if (files.length) await loadBuffers(files);
 }
@@ -1814,6 +1814,7 @@ $("dbopen").addEventListener("click", dbOpen);
 $("dbnew").addEventListener("click", dbNew);
 $("jsonout").addEventListener("click", jsonExport);
 $("jsonin").addEventListener("click", () => $("jsonfile").click());
+if ($("gsdlg")){ // not in a copy saved to send to someone
 $("gsgo").addEventListener("click", gsRefresh);
 $("gsurl").addEventListener("change", e => { state.gs = Object.assign(state.gs || {}, { url:e.target.value.trim() }); save(); });
 $("gsfile").addEventListener("click", () => $("gsxlsx").click());
@@ -1829,6 +1830,7 @@ $("gsdlg").addEventListener("click", e => {
   if (e.target.closest("[data-gsgo]")) gsApply();
 });
 $("gsdlg").addEventListener("change", e => { const s = e.target.closest("[data-gstab]"); if (s){ GS[s.dataset.gstab] = s.value; GS.ch[s.dataset.gstab] = {}; if (s.dataset.gstab === "v") GS.rows = {}; gsRender(); } });
+}
 $("jsonfile").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) jsonImport(f); });
 document.addEventListener("click", e => { if (e.target.closest("[data-dbconnect]") && DB.h) dbAttach(DB.h, true); });
 (async () => { if (!DB.supported) return dbStatus(); const h = await kvGet("dbHandle"); if (h) await dbAttach(h, false); else dbStatus(); render(); })();
@@ -1849,9 +1851,12 @@ function buildCopy(){
   ["#main", "#plist", "#psel", "#pagestyle"].forEach(s => { const el = q(s); if (el) el.innerHTML = ""; });
   q("body").removeAttribute("class");
   const ck = q("#ckbtn"); if (ck) ck.remove();
+  [".gsbox2", "#gsdlg"].forEach(s => { const el = q(s); if (el) el.remove(); }); // Google Sheet refresh stays with the owner
+  const dz = q("#drop"); if (dz) dz.innerHTML = dz.innerHTML.replace(" (a Google Sheet .xlsx works too)", "");
   const sheet = q(".sheet"); if (sheet) sheet.style.zoom = "";
   const data = Object.assign(JSON.parse(ser()), { snap: "copy-" + Date.now() });
   if (data.tab === "ck") data.tab = "pl";
+  delete data.gs; // never send the Google Sheet link
   q("#embedded").textContent = JSON.stringify(data).replace(/</g, "\\u003c");
   return "<!DOCTYPE html>\n" + doc.outerHTML;
 }
