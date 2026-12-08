@@ -3,6 +3,9 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.13.1 – 2026-12-08
+- Offline cache: on update the app now clears only its own caches (`project-reports-*`), not the caches of other apps on the same abdallahatef92.github.io site (e.g. CONMIX Project Reports).
+
 ## 1.13.0 – 2026-12-07
 - **Quick refresh icon** (green Google Sheets icon in the toolbar, shown once a Google Sheet link is saved; never in a saved copy): one click reads the Google Sheet in the background.
   - Nothing changed → "Up to date with the Google Sheet".
