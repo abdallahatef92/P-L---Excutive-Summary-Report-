@@ -80,8 +80,14 @@ table.gsoc{width:100%;border-collapse:collapse}.gsoc th{font-size:11.5px;color:#
 .gslink{border:0;background:none;color:#1f57c3;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:0}
 .gsft{display:flex;align-items:center;gap:10px;padding:12px 18px;background:#f7f9fc}.gssum{font-size:13px;color:#3b4456;margin-right:auto}
 .gsb1,.gsb2{border-radius:7px;padding:7px 16px;font:inherit;font-weight:600;font-size:13px;cursor:pointer}.gsb1{background:#0c1f5c;color:#fff;border:1px solid #0c1f5c}.gsb1:disabled{opacity:.4;cursor:default}.gsb2{border:1px solid #c3cde0;color:#0c1f5c;background:#fff}
-.dft{font-size:10px;font-weight:800;color:#fff;background:#e8a33d;border-radius:3px;padding:0 5px;margin-left:6px;letter-spacing:.5px;vertical-align:1px}
+.dft{white-space:nowrap;font-size:10px;font-weight:800;color:#fff;background:#e8a33d;border-radius:3px;padding:0 5px;margin-left:6px;letter-spacing:.5px;vertical-align:1px}
 .tag.dr{background:#e8a33d;color:#fff}
+.tag.cf,.pitem.sel .tag.cf{background:#5b6b7f;color:#fff}.dft.cf{background:#5b6b7f}
+.carry{background:#fff;color:var(--ink);border-radius:9px;padding:10px 11px;font-size:12.5px;display:flex;flex-direction:column;gap:8px}
+.carry[hidden]{display:none}
+.carry .cfh{line-height:1.35}.carry .cfh b{color:var(--navy)}
+.cfnote{font-size:12px;color:#5b6577;margin-top:8px;line-height:1.5}
+.carry .btn{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}.carry .btn:hover{background:var(--navy2)}
 .draftm{margin:-30px 0 18px;text-align:center;font:700 12px Arial,Helvetica,sans-serif;color:#9a5b00;letter-spacing:.5px}
 .srcn{font-size:12px;color:#667085;margin-left:auto}
 @media print{.gsd{display:none!important}}
@@ -479,7 +485,7 @@ table.anmx tr.tot td{border-top:2px solid #0c1f5c;font-weight:700}
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.14.1 · 2026-12-09</span></div>
+  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.15.0 · 2026-12-09</span></div>
   <label class="psel msel"><span>Month</span><select id="msel"></select></label>
   <label class="psel"><span>Project</span><select id="psel"></select></label>
   <nav class="ttabs"><button class="tab" data-t="pl">P&amp;L Report</button><button class="tab" data-t="ex">Executive Summary</button><button class="tab" data-t="gr">Grand Summary</button><button class="tab" data-t="pf">Portfolio</button><button class="tab" data-t="an">Analysis</button></nav>
@@ -497,6 +503,7 @@ table.anmx tr.tot td{border-top:2px solid #0c1f5c;font-weight:700}
   <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
   <div class="plabel" id="plabel" hidden>Loaded projects</div>
   <div class="plist" id="plist"></div>
+  <div class="carry" id="carry" hidden></div>
   <button class="ckbtn" id="ckbtn" hidden>Check P&amp;L vs Executive &amp; Grand Summary</button>
   <div class="dbbox"><div class="plabel">Data file</div><div id="dbstat" class="dbstat"></div>
     <div class="dbbtns"><button class="btn" id="dbopen" hidden>Open data file…</button><button class="btn" id="dbnew" hidden>New data file…</button></div>
@@ -512,6 +519,7 @@ table.anmx tr.tot td{border-top:2px solid #0c1f5c;font-weight:700}
 <main id="main"></main>
 <div class="gsd" id="gsdlg" hidden><div id="gsbox"></div></div>
 <div class="gqpop" id="gsqpop" hidden></div>
+<div class="gqpop pop" id="cfpop" hidden></div>
 
 <script id="embedded" type="application/json"></script>
 <script>/*! ExcelJS 19-10-2023 */
@@ -1371,11 +1379,11 @@ function gqRender(){
 }
 
 /* ---------- matching the two reports ---------- */
-function autoMatch(ex){
+function autoMatch(ex, PL = state.pl){
   const sp = num(ex.bottom.selling);
-  const names = Object.keys(state.pl);
+  const names = Object.keys(PL);
   if (!isNaN(sp) && sp > 0){
-    const hit = names.filter(n => Math.abs(num(plGet(state.pl[n], /^estimated current project value without vat/i)) - sp) < 2);
+    const hit = names.filter(n => Math.abs(num(plGet(PL[n], /^estimated current project value without vat/i)) - sp) < 2);
     if (hit.length === 1) return hit[0];
   }
   const en = norm(ex.name);
@@ -1383,31 +1391,76 @@ function autoMatch(ex){
 }
 const sameName = (a, b) => { a = norm(a); b = norm(b); return !!(a && b && (a === b || a.includes(b) || b.includes(a))); };
 // Grand Summary: same Total EAC and Actual Cost as the P&L (names often differ), else by name
-function grMatch(gr){
-  const t = grTotal(gr), names = Object.keys(state.pl);
+function grMatch(gr, PL = state.pl){
+  const t = grTotal(gr), names = Object.keys(PL);
   if (t){
-    const same = (re, v) => n => { const a = num(plGet(state.pl[n], re)), b = num(v); return !isNaN(a) && !isNaN(b) && b > 0 && Math.abs(a - b) < 2; };
+    const same = (re, v) => n => { const a = num(plGet(PL[n], re)), b = num(v); return !isNaN(a) && !isNaN(b) && b > 0 && Math.abs(a - b) < 2; };
     for (const f of [n => same(/^estimate at completion \(eac\) - /i, t.v.eac)(n) && same(/^actual cost \(pc\)/i, t.v.ac)(n), same(/^estimate at completion \(eac\) - /i, t.v.eac), same(/^actual cost \(pc\)/i, t.v.ac)]){
       const hit = names.filter(f); if (hit.length === 1) return hit[0];
     }
   }
   return names.find(n => sameName(n, gr.name)) || null;
 }
-function projects(){
-  const list = Object.keys(state.pl).map(n => ({ key: n, name: n, pl: state.pl[n], ex: null, gr: null }));
+function projects(M = state){
+  const list = Object.keys(M.pl).map(n => ({ key: n, name: n, pl: M.pl[n], ex: null, gr: null }));
   const extra = [];
-  for (const ex of Object.values(state.ex)){
-    let target = ex.link === "none" ? null : (ex.link && state.pl[ex.link] ? ex.link : autoMatch(ex));
+  for (const ex of Object.values(M.ex)){
+    let target = ex.link === "none" ? null : (ex.link && M.pl[ex.link] ? ex.link : autoMatch(ex, M.pl));
     const p = target && list.find(p => p.key === target);
     if (p && !p.ex) p.ex = ex; else extra.push({ key: "ex:" + ex.name, name: ex.name, pl: null, ex, gr: null });
   }
-  for (const gr of Object.values(state.gr || {})){
-    let target = gr.link === "none" ? null : (gr.link && state.pl[gr.link] ? gr.link : grMatch(gr));
+  for (const gr of Object.values(M.gr || {})){
+    let target = gr.link === "none" ? null : (gr.link && M.pl[gr.link] ? gr.link : grMatch(gr, M.pl));
     let p = target && list.find(p => p.key === target);
     if (!p && gr.link !== "none") p = extra.find(e => !e.gr && sameName(e.name, gr.name)); // only an Executive Summary of this project is loaded
     if (p && !p.gr) p.gr = gr; else extra.push({ key: "gr:" + gr.name, name: gr.name, pl: null, ex: null, gr });
   }
   return list.concat(extra).sort((a,b) => a.name.localeCompare(b.name));
+}
+
+/* ---------- carry forward: projects with no new report this month keep last month's reports ---------- */
+const RT = ["pl", "ex", "gr"];
+function carryList(){
+  if (!state.month) return null;
+  const k = monthKeys().filter(x => x < state.month && RT.some(t => Object.keys(state.months[x][t] || {}).length)).pop();
+  if (!k) return null;
+  const has = new Set(RT.flatMap(t => Object.keys(state[t] || {})).map(norm));
+  const miss = projects(state.months[k]).filter(p => !RT.some(t => p[t] && has.has(norm(p[t].name))));
+  return miss.length ? { k, miss } : null;
+}
+function carryForward(keys){
+  const C = carryList(); if (!C) return 0; let n = 0;
+  const cp = o => Object.assign(JSON.parse(JSON.stringify(o)), { carried: o.carried || C.k });
+  for (const p of C.miss){ if (keys && !keys.includes(p.key)) continue;
+    for (const t of RT) if (p[t]) state[t][p[t].name] = cp(p[t]);
+    n++; }
+  if (n){ touch(); save(); }
+  return n;
+}
+const cfOf = p => RT.map(t => p[t] && p[t].carried).find(Boolean) || null;
+const cfTag = p => { const c = cfOf(p); return c ? `<span class="dft cf" title="No new report this month – carried from ${monthLabel(c)}">${monthShort(c).toUpperCase()}</span>` : ""; };
+function renderCarry(){
+  const el = $("carry"); if (!el) return; const C = carryList();
+  el.hidden = !C; if (!C) return;
+  el.innerHTML = `<div class="cfh"><b>${C.miss.length} project${C.miss.length > 1 ? "s" : ""}</b> from ${monthLabel(C.k)} ${C.miss.length > 1 ? "have" : "has"} no report this month: ${esc(C.miss.map(p => p.name).join(", "))}</div>
+    <button class="btn" data-cfall>Carry forward…</button>`;
+}
+// picker popup: Carry / Skip per project, like the Google Sheet review
+let CF = null; // { k, m, ch:{ key: "use"|"skip" } }
+function cfOpen(){ const C = carryList(); if (!C) return; CF = { k:C.k, m:state.month, ch:{} }; for (const p of C.miss) CF.ch[p.key] = "use"; cfRender(); }
+function cfRender(){
+  const el = $("cfpop"); if (!el) return; const C = CF && carryList();
+  if (!C || C.k !== CF.k || CF.m !== state.month){ CF = null; el.hidden = true; return; }
+  const seg = (k, cur) => `<span class="gsseg">${[["use", "Carry"], ["skip", "Skip"]].map(([v, l]) => `<button data-cfch="${esc(k)}" data-v="${v}" class="${cur === v ? "on k" + v : ""}">${l}</button>`).join("")}</span>`;
+  const n = v => C.miss.filter(p => CF.ch[p.key] === v).length;
+  const info = p => { const d = p.pl ? p.pl.date : p.gr && p.gr.info ? p.gr.info.cutoff : "", gp = p.pl ? plGet(p.pl, /^eac gross profit %/i) : p.ex ? p.ex.bottom.gpPct || "" : "";
+    return [p.pl ? `<span class="gsp gr">P&amp;L</span>` : "", p.ex ? `<span class="gsp gr">EXE</span>` : "", p.gr ? `<span class="gsp gr">GS</span>` : "", d ? "Report date " + esc(d) : "", gp ? "· GP " + esc(gp) : ""].join(" "); };
+  el.hidden = false;
+  el.innerHTML = `<div class="gqh"><b>Carry forward to ${monthLabel(state.month)}</b><span>· no new report this month, last loaded in ${monthLabel(C.k)}</span><button class="gqx" data-cfx title="Close">&times;</button></div><div class="gqb">
+    <div class="gqq">Choose the projects to copy from ${monthLabel(C.k)}</div>
+    ${C.miss.map(p => `<div class="gqr"><span class="nm">${esc(p.name)}</span><span class="why">${info(p)}</span>${seg(p.key, CF.ch[p.key])}</div>`).join("")}
+    <div class="cfnote">The copy keeps its ${monthShort(C.k)} figures and report date and is tagged <span class="dft cf">${monthShort(C.k).toUpperCase()}</span>. All its reports are copied (P&amp;L, Executive and Grand Summary). Uploading a new report later replaces it.</div></div>
+    <div class="gqf"><span>${n("use")} Carry · ${n("skip")} Skip</span><button class="gsb2" data-cfx>Cancel</button><button class="gsb1" data-cfgo ${n("use") ? "" : "disabled"}>Carry forward${n("use") ? " (" + n("use") + ")" : ""}</button></div>`;
 }
 
 /* ---------- rendering ---------- */
@@ -1427,9 +1480,10 @@ function renderSide(ps){
     const gp = p.pl ? plGet(p.pl, /^eac gross profit %/i) : p.ex ? (p.ex.bottom.gpPct || "") : "";
     return `<div class="pitem ${p.key === state.sel ? "sel" : ""}" data-k="${esc(p.key)}">
       <div class="n"><span class="dot ${st ? statusKind(st) : ""}"></span><span style="flex:1">${esc(p.name)}</span>
-        ${p.pl && p.pl.draft ? `<span class="tag dr" title="Google Sheet still ongoing">DRAFT</span>` : ""}${rtag(p, "pl", "P&amp;L")}${rtag(p, "ex", "EXE")}${rtag(p, "gr", "GS")}<button class="rm" data-rm="${esc(p.key)}" title="Remove this project">&times;</button></div>
+        ${p.pl && p.pl.draft ? `<span class="tag dr" title="Google Sheet still ongoing">DRAFT</span>` : ""}${cfOf(p) ? `<span class="tag cf" title="No new report this month – carried from ${monthLabel(cfOf(p))}">${monthShort(cfOf(p)).toUpperCase()}</span>` : ""}${rtag(p, "pl", "P&amp;L")}${rtag(p, "ex", "EXE")}${rtag(p, "gr", "GS")}<button class="rm" data-rm="${esc(p.key)}" title="Remove this project">&times;</button></div>
       <div class="s"><span>${esc(p.pl ? p.pl.client : p.ex ? "Executive summary only" : "Grand summary only")}</span><span>${gp ? "GP " + esc(gp) : ""}</span></div>
-    </div>`; }).join("");
+    </div>`; }).join("");
+  renderCarry();
 }
 
 const PL_STYLE = [
@@ -1676,11 +1730,11 @@ function renderPFC(ps, ck){
   const stp = t => `<span class="pill ${statusKind(t)}">${esc(t)}</span>`;
   let nch = 0, nover = 0;
   const rows = L.map(({ p, a, o, gpd }, i) => {
-    if (!o) return `<tr data-k="${esc(p.key)}" class="nw"><td class="c">${i + 1}</td><td class="pn">${esc(p.name)}${p.pl && p.pl.draft ? `<span class="dft">DRAFT</span>` : ""}</td><td class="v sep">–</td>${M(a.gp, "b")}<td class="v c" colspan="5">not loaded in ${monthLabel(ck)}</td>
+    if (!o) return `<tr data-k="${esc(p.key)}" class="nw"><td class="c">${i + 1}</td><td class="pn">${esc(p.name)}${p.pl && p.pl.draft ? `<span class="dft">DRAFT</span>` : ""}${cfTag(p)}</td><td class="v sep">–</td>${M(a.gp, "b")}<td class="v c" colspan="5">not loaded in ${monthLabel(ck)}</td>
       <td class="v sep">${a.prog == null ? "" : a.prog.toFixed(1) + "%"}</td><td></td><td class="c sep">${chip(a.cpi)}</td><td class="c sep">${a.st ? stp(a.st) : ""}</td></tr>`;
     const ch = o.st && a.st && o.st !== a.st; if (ch){ nch++; if (/over/i.test(a.st)) nover++; }
     const dp = dd(a.prog, o.prog), dc = dd(a.cpi, o.cpi);
-    return `<tr data-k="${esc(p.key)}"><td class="c">${i + 1}</td><td class="pn">${esc(p.name)}${p.pl && p.pl.draft ? `<span class="dft">DRAFT</span>` : ""}</td>
+    return `<tr data-k="${esc(p.key)}"><td class="c">${i + 1}</td><td class="pn">${esc(p.name)}${p.pl && p.pl.draft ? `<span class="dft">DRAFT</span>` : ""}${cfTag(p)}</td>
       ${M(o.gp, "sep")}${M(a.gp, "b")}${DM(gpd, 1)}
       ${DM(dd(a.bac, o.bac), 0, "sep")}${DM(dd(a.eac, o.eac), -1)}${DM(dd(a.vac, o.vac), 1)}${DM(dd(a.ac, o.ac), 0)}
       <td class="v sep">${o.prog == null ? "" : o.prog.toFixed(1) + "%"} → <b>${a.prog == null ? "" : a.prog.toFixed(1) + "%"}</b></td>${dp == null ? "<td></td>" : dCell(dp, 0, Math.abs(dp).toFixed(1) + " pp")}
@@ -1746,7 +1800,7 @@ function renderPF(ps){
     T.k++;
     if (!latest || new Date(p.pl.date) > new Date(latest)) latest = p.pl.date;
     const st = g(/^expected project status/i), gpp = g(/^eac gross profit %/i), grp = B ? pct(gr / B) : "";
-    return `<tr data-k="${esc(p.key)}"><td class="c">${i + 1}</td><td class="pn">${esc(p.name)}${p.pl && p.pl.draft ? `<span class="dft">DRAFT</span>` : ""}</td><td class="cl">${esc(p.pl.client)}</td>
+    return `<tr data-k="${esc(p.key)}"><td class="c">${i + 1}</td><td class="pn">${esc(p.name)}${p.pl && p.pl.draft ? `<span class="dft">DRAFT</span>` : ""}${cfTag(p)}</td><td class="cl">${esc(p.pl.client)}</td>
       ${M(B0, "sep")}${M(B)}${M(bac, "sep")}${M(bgp)}<td class="v">${esc(g(/^current budgeted gross profit %/i))}</td>
       ${M(eac, "sep")}${M(vr)}${M(gp, "b")}<td class="v b ${cls(gpp)}">${esc(gpp)}</td>
       ${M(rk, "sep")}${M(gr)}<td class="v b ${cls(grp)}">${grp}</td>
@@ -1895,7 +1949,7 @@ function fitScreen(){
 }
 addEventListener("resize", () => { clearTimeout(fitScreen.t); fitScreen.t = setTimeout(fitScreen, 120); });
 function addVer(){ const v = document.querySelector(".ver"); $("main").querySelectorAll(".sheet").forEach(sh => { if (!sh.querySelector(".pver")) (sh.classList.contains("an") && sh.querySelector(".pfdate") || sh).insertAdjacentHTML("beforeend", `<div class="pver">Project Reports ${esc(v ? v.textContent.trim() : "")}</div>`); }); }
-function render(){ gsStatus(); renderInner(); addVer(); markNegatives($("main")); drawAN(projects()); fitPrint(); fitScreen(); }
+function render(){ if (CF) cfRender(); gsStatus(); renderInner(); addVer(); markNegatives($("main")); drawAN(projects()); fitPrint(); fitScreen(); }
 function renderInner(){
   const ps = projects();
   if (state.tab === "ck" && !$("ckbtn")) state.tab = "pl";
@@ -1910,9 +1964,9 @@ function renderInner(){
   const keys = monthKeys(), ms = $("msel");
   ms.innerHTML = keys.length ? keys.slice().reverse().map(k => `<option value="${k}" ${k === state.month ? "selected" : ""}>${monthLabel(k)} · ${Object.keys(state.months[k].pl).length}</option>`).join("") : `<option>No data</option>`;
   ms.disabled = !keys.length;
-  const notes = [], i = keys.indexOf(state.month), prev = i > 0 ? state.months[keys[i - 1]] : null;
-  if (prev){ const miss = Object.keys(prev.pl).filter(n => !state.pl[n]); if (miss.length) notes.push(`${monthLabel(state.month)}: ${Object.keys(state.pl).length} of ${Object.keys(state.pl).length + miss.length} projects loaded – missing ${miss.join(", ")} (loaded in ${monthLabel(keys[i - 1])}).`); }
-  const dbNote = DB.h && !DB.ok ? `<div class="msg info">Data file <b>${esc(DB.h.name)}</b> needs your permission to reconnect.<button class="btn" data-dbconnect>Reconnect</button></div>` : "";
+  const notes = [], C = carryList();
+  const dbNote = (DB.h && !DB.ok ? `<div class="msg info">Data file <b>${esc(DB.h.name)}</b> needs your permission to reconnect.<button class="btn" data-dbconnect>Reconnect</button></div>` : "")
+    + (C ? `<div class="msg info">${monthLabel(state.month)}: ${ps.length} of ${ps.length + C.miss.length} projects loaded – no new report for ${esc(C.miss.map(p => p.name).join(", "))} (last loaded in ${monthLabel(C.k)}).<button class="btn" data-cfall>Carry forward…</button></div>` : "");
   const msgs = messages.length || notes.length || infos.length || dbNote ? `<div class="msgs">${dbNote}${infos.map(m => `<div class="msg info">${esc(m)}</div>`).join("")}${notes.map(m => `<div class="msg info">${esc(m)}</div>`).join("")}${messages.map(m => `<div class="msg">${esc(m)}</div>`).join("")}</div>` : "";
   const p = ps.find(p => p.key === state.sel);
   // the browser uses the page title as the default file name when saving as PDF
@@ -2109,6 +2163,13 @@ addEventListener("beforeprint", anPrep);
 addEventListener("afterprint", anUnprep);
 
 /* ---------- events ---------- */
+$("carry").addEventListener("click", e => { if (!e.target.closest("[data-cfall]")) return; $("pclose").click(); cfOpen(); });
+$("cfpop").addEventListener("click", e => {
+  if (e.target.closest("[data-cfx]")){ CF = null; cfRender(); return; }
+  const b = e.target.closest("[data-cfch]"); if (b){ CF.ch[b.dataset.cfch] = b.dataset.v; cfRender(); return; }
+  if (e.target.closest("[data-cfgo]")){ const keys = Object.keys(CF.ch).filter(k => CF.ch[k] === "use"); CF = null;
+    const n = carryForward(keys); cfRender();
+    infos = [n + " project" + (n > 1 ? "s" : "") + " carried forward to " + monthLabel(state.month) + " – upload a new report any time to replace " + (n > 1 ? "them" : "it") + "."]; render(); } });
 $("plist").addEventListener("click", e => {
   const rr = e.target.closest("[data-rmr]");
   if (rr){
@@ -2134,7 +2195,8 @@ $("plist").addEventListener("click", e => {
 $("main").addEventListener("change", e => { if (e.target.matches("[data-anb]")){ state.anb = e.target.value; save(); render(); }
   if (e.target.matches("[data-cmpa]")){ useMonth(e.target.value); messages = []; infos = []; save(); render(); }
   if (e.target.matches("[data-cmpb]")){ state.cmp = e.target.value; save(); render(); } });
-$("main").addEventListener("click", e => { const b = e.target.closest("[data-pfv],[data-plv]"); if (!b) return;
+$("main").addEventListener("click", e => { if (e.target.closest("[data-cfall]")){ cfOpen(); return; }
+  const b = e.target.closest("[data-pfv],[data-plv]"); if (!b) return;
   if (b.dataset.pfv) state.pfv = b.dataset.pfv; else state.plv = b.dataset.plv; save(); render(); });
 $("main").addEventListener("click", e => { const b = e.target.closest("[data-anp]"); if (b){ state.anp = +b.dataset.anp; save(); render(); } });
 document.querySelector(".topbar").addEventListener("click", e => { const t = e.target.closest(".tab"); if (t){ state.tab = t.dataset.t; save(); render(); } });
@@ -2182,7 +2244,7 @@ $("edit").addEventListener("click", () => setEdit(!document.body.classList.conta
 if ($("ckbtn")) $("ckbtn").addEventListener("click", () => { state.tab = "ck"; save(); setEdit(false); render(); window.scrollTo(0, 0); });
 $("pclose").addEventListener("click", () => setEdit(false));
 $("scrim").addEventListener("click", () => setEdit(false));
-document.addEventListener("keydown", e => { if (e.key === "Escape"){ if (GQ && GQ.st !== "busy"){ GQ = null; gqRender(); } else if (GS){ GS = null; gsRender(); } else setEdit(false); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape"){ if (CF){ CF = null; cfRender(); } else if (GQ && GQ.st !== "busy"){ GQ = null; gqRender(); } else if (GS){ GS = null; gsRender(); } else setEdit(false); } });
 function buildCopy(){
   const doc = document.documentElement.cloneNode(true);
   const q = s => doc.querySelector(s);

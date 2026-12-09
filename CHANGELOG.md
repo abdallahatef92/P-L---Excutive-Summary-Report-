@@ -3,6 +3,11 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.15.0 – 2026-12-09
+- **Carry forward** (from CONMIX Project Reports): when a month has fewer projects than the month before, the app lists the projects with no new report – in a notice above the report and in Edit projects – with a **Carry forward…** button. A picker lists each project with its reports (P&L / EXE / GS), report date and GP; choose **Carry** or **Skip** for each. A skipped project stays on offer.
+  - All of a project's reports are copied (P&L, Executive Summary and Grand Summary) with their original figures and report date, tagged in grey with the month they came from (e.g. SEP-26) in the project list and the Portfolio, and counted in the month's totals.
+  - Uploading a new report for the project replaces the carried copy. The earlier month is not changed.
+
 ## 1.14.1 – 2026-12-09
 - **Check P&L vs Executive & Grand Summary** now shows each project once, with the three reports side by side: Item | P&L | Executive Summary | Difference | Grand Summary | Difference | Check. A row is OK only when every difference in it is within 1 (0.01% for percentages); a blank cell means that item is not in that report.
 
