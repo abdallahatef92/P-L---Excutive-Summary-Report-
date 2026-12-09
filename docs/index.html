@@ -1482,7 +1482,7 @@ function renderSide(ps){
       <div class="n"><span class="dot ${st ? statusKind(st) : ""}"></span><span style="flex:1">${esc(p.name)}</span>
         ${p.pl && p.pl.draft ? `<span class="tag dr" title="Google Sheet still ongoing">DRAFT</span>` : ""}${cfOf(p) ? `<span class="tag cf" title="No new report this month – carried from ${monthLabel(cfOf(p))}">${monthShort(cfOf(p)).toUpperCase()}</span>` : ""}${rtag(p, "pl", "P&amp;L")}${rtag(p, "ex", "EXE")}${rtag(p, "gr", "GS")}<button class="rm" data-rm="${esc(p.key)}" title="Remove this project">&times;</button></div>
       <div class="s"><span>${esc(p.pl ? p.pl.client : p.ex ? "Executive summary only" : "Grand summary only")}</span><span>${gp ? "GP " + esc(gp) : ""}</span></div>
-    </div>`; }).join("");
+    </div>`; }).join("");
   renderCarry();
 }
 
