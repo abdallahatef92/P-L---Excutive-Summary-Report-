@@ -3,6 +3,15 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.14.0 – 2026-12-09
+- **Grand Summary** tab (third report per project, after Executive Summary), taken from CONMIX Project Reports and adapted to the ALSHOROUK "Cost Report Grand Summary" PDF:
+  - Read page by page (each page has its own header and scale); columns found from the right-aligned figures, so values land in the right column.
+  - Shown as printed: Direct / Indirect sections, package groups, Total and the yellow / red / black / green indicators; printed on A3 landscape.
+  - Linked to its P&L by Total EAC and Actual Cost, else by name (with a "belongs to" picker).
+  - If the PDF stops before the Total line (e.g. Soma Bay Oct-26), the Total is added from Direct + Indirect and marked "calculated – not in the PDF".
+- **Check P&L vs Executive & Grand Summary**: adds BAC, BCWP, Actual Cost and EAC (total, Direct, Indirect) and VAC against the Grand Summary. Tested on ELAN, SODIC EAST and SOMA BAY Oct-26: all match.
+- **Small × on each report tag** (P&L, EXE, GS) in Edit projects removes only that report, after a confirm. The big × still removes the whole project.
+
 ## 1.13.1 – 2026-12-08
 - Offline cache: on update the app now clears only its own caches (`project-reports-*`), not the caches of other apps on the same abdallahatef92.github.io site (e.g. CONMIX Project Reports).
 

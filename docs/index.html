@@ -191,6 +191,51 @@ select{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6
 .sheet .plt .pp:hover::after{content:attr(data-tip);position:absolute;right:0;bottom:calc(100% + 8px);z-index:9;width:max-content;max-width:300px;white-space:pre-line;text-align:left;
   background:#1d2433;color:#fff;font:400 12px/1.45 "Segoe UI",Arial,sans-serif;padding:7px 10px;border-radius:6px;box-shadow:0 4px 14px #0003}
 @media print{.sheet .plt .pp{border-bottom:0}}
+/* Grand Summary ("Cost Report Grand Summary") */
+.sheet.gr{width:1320px;padding:24px 28px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.25}
+.gsh2{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:20px;margin-bottom:10px}
+.sheet .gbox{width:auto;border-collapse:collapse;font-size:12px}
+.sheet .gbox td{border:1px solid #c9c9c9;padding:3px 9px;white-space:nowrap}
+.sheet .gbox td:first-child{color:#555}
+.gsh2>.gbox{justify-self:start;min-width:330px}
+.gttl{text-align:center}.gttl div{font-size:20px;font-weight:700}.gttl small{display:block;color:#667085;font-size:12px;margin-top:3px}
+.gright{justify-self:end;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.gright .logo img{height:44px}
+.gkey{display:flex;gap:6px;align-items:center;font-size:11px;color:#555;margin:2px 0 12px}
+.gkey .k{font-weight:700;border-radius:3px;padding:2px 8px}
+.gt{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.sheet .gt th{background:#ffe08a;color:#1d2433;font-weight:700;padding:7px 5px;border:1px solid #c9b468;text-align:center;font-size:12.5px;line-height:1.2}
+.sheet .gt th.vh{color:#1e8e3e}
+.sheet .gt tr.grp th{background:none;border:0;padding:0 0 4px}
+.sheet .gt tr.grp th.bx{background:#fff;border:1px solid #333;padding:5px}
+.sheet .gt th.gap,.sheet .gt td.gap{background:none!important;border:0!important;padding:0}
+.sheet .gt td{border:1px solid #c9c9c9;padding:6px 7px;font-weight:700;font-variant-numeric:tabular-nums}
+.sheet .gt td.n{text-align:right;white-space:nowrap}
+.sheet .gt td.cd{text-align:center;font-family:"Times New Roman",Times,serif}
+.sheet .gt td.pk{text-align:center;font-weight:400;font-family:"Times New Roman",Times,serif;overflow-wrap:anywhere}
+.sheet .gt td.ind{text-align:center;font-size:11.5px;white-space:nowrap;font-family:Calibri,Arial,sans-serif}
+.sheet .gt tr.gsec td{background:#002060;color:#fff;font-family:Arial,Helvetica,sans-serif}
+.sheet .gt tr.gsec td.pk{text-align:left;font-weight:700}
+.sheet .gt tr.gsec .negv{color:#ff9d8f!important}
+.sheet .gt tr.gsub td{background:#aeaaaa;font-family:Arial,Helvetica,sans-serif}
+.sheet .gt tr.gsub td.pk{text-align:left;font-weight:700}
+.sheet .gt tr.gsub .negv{color:#8b0000!important}
+.sheet .gt tr.gpk td.cd{background:#a9d08e}
+.sheet .gt tr.gtot td{background:#ffd966;color:#c00000;font-family:Arial,Helvetica,sans-serif}
+.sheet .gt tr.gtot td.pk{font-weight:700}
+.sheet .gt tr.gtot .negv{color:#c00000}
+.sheet .gt td.iY,.gkey .iY{background:#ffff00!important;color:#000!important}
+.sheet .gt td.iR,.gkey .iR{background:#ff0000!important;color:#fff!important}
+.sheet .gt td.iB,.gkey .iB{background:#111!important;color:#fff!important}
+.sheet .gt td.iG,.gkey .iG{background:#92d050!important;color:#000!important}
+.sheet .gt td.iO{background:#fff!important;color:#1d2433!important}
+.sheet .gt td small.gcalc{display:block;font-weight:400;font-size:10.5px;color:#7a5a00}
+.gfoot{display:flex;justify-content:space-between;font-size:11px;color:#777;margin-top:10px}
+@media print{.gfoot span:last-child{display:none}}
+/* one small x per loaded report in the project list */
+.tag.has{display:inline-flex;align-items:center;gap:1px;padding-right:2px}
+.tag .tx{border:0;background:none;color:inherit;font:inherit;font-size:11px;line-height:1;width:12px;padding:0;text-align:center;border-radius:3px;opacity:.55;cursor:pointer}
+.tag .tx:hover{opacity:1;background:#c0392b;color:#fff}.tag.has:has(.tx:hover){box-shadow:0 0 0 1.5px #c0392b}
 /* Executive summary */
 .sheet.ex{width:1240px;padding:26px 60px 34px;font-family:Arial,Helvetica,sans-serif;font-size:11.5px}
 .rule2{height:2px;background:linear-gradient(90deg,#000 0 32%,transparent 32% 46%,#000 46%);margin-bottom:12px}
@@ -295,9 +340,9 @@ body.dragging main{outline:3px dashed var(--accent);outline-offset:-10px}
 /* ===== print: P&L fills A4 portrait, Executive fills A3 landscape ===== */
 .sheet.pl.pm{width:800px;max-width:none;padding:14px 26px 18px}
 .sheet.pl.pm .shead{margin:0 0 26px}
-.sheet.ex.pm{width:var(--pw,1240px)}
+.sheet.ex.pm{width:var(--pw,1240px)}.sheet.gr.pm{width:var(--pw,1320px)}
 @media print{
-  .sheet.ex{width:var(--pw,1240px)}
+  .sheet.ex{width:var(--pw,1240px)}.sheet.gr{width:var(--pw,1320px)}
   html,body{height:auto!important;background:#fff!important}
   main{padding:8mm!important}
   .sheetwrap{overflow:visible!important;padding:0!important}
@@ -433,10 +478,10 @@ table.anmx tr.tot td{border-top:2px solid #0c1f5c;font-weight:700}
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.13.1 · 2026-12-08</span></div>
+  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.14.0 · 2026-12-09</span></div>
   <label class="psel msel"><span>Month</span><select id="msel"></select></label>
   <label class="psel"><span>Project</span><select id="psel"></select></label>
-  <nav class="ttabs"><button class="tab" data-t="pl">P&amp;L Report</button><button class="tab" data-t="ex">Executive Summary</button><button class="tab" data-t="pf">Portfolio</button><button class="tab" data-t="an">Analysis</button></nav>
+  <nav class="ttabs"><button class="tab" data-t="pl">P&amp;L Report</button><button class="tab" data-t="ex">Executive Summary</button><button class="tab" data-t="gr">Grand Summary</button><button class="tab" data-t="pf">Portfolio</button><button class="tab" data-t="an">Analysis</button></nav>
   <span class="grow"></span>
   <button class="ibtn gsq" id="gsq" hidden title="Refresh from Google Sheet" aria-label="Refresh from Google Sheet"><svg viewBox="0 0 16 20" width="15" height="19" aria-hidden="true"><path d="M2 0h8l6 6v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2z" fill="#0F9D58"/><path d="M10 0l6 6h-4a2 2 0 0 1-2-2z" fill="#87CEAC"/><rect x="3.5" y="9" width="9" height="7" rx=".6" fill="#fff"/><path d="M3.5 11.5h9M3.5 14h9M7 9v7" stroke="#0F9D58" stroke-width="1"/></svg><svg class="gqa" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button>
   <button class="ibtn" id="savecopy" title="Save a copy with the data inside (to send to someone)" aria-label="Save a copy with data"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg></button>
@@ -447,11 +492,11 @@ table.anmx tr.tot td{border-top:2px solid #0c1f5c;font-weight:700}
 <div class="scrim" id="scrim"></div>
 <aside id="panel">
   <div class="phead"><b>Edit projects</b><button class="pclose" id="pclose" title="Close" aria-label="Close">&times;</button></div>
-  <div class="drop" id="drop"><b>Add PDF reports</b>Drop the P&amp;L and Executive Summary PDFs here, or click to choose (a Google Sheet .xlsx works too)</div>
+  <div class="drop" id="drop"><b>Add PDF reports</b>Drop the P&amp;L, Executive Summary and Grand Summary PDFs here, or click to choose (a Google Sheet .xlsx works too)</div>
   <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
   <div class="plabel" id="plabel" hidden>Loaded projects</div>
   <div class="plist" id="plist"></div>
-  <button class="ckbtn" id="ckbtn" hidden>Check P&amp;L vs Executive Summary</button>
+  <button class="ckbtn" id="ckbtn" hidden>Check P&amp;L vs Executive &amp; Grand Summary</button>
   <div class="dbbox"><div class="plabel">Data file</div><div id="dbstat" class="dbstat"></div>
     <div class="dbbtns"><button class="btn" id="dbopen" hidden>Open data file…</button><button class="btn" id="dbnew" hidden>New data file…</button></div>
     <div class="dbbtns"><button class="btn" id="jsonout">Export JSON</button><button class="btn" id="jsonin">Import JSON…</button></div>
@@ -606,7 +651,7 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
 <script>
 "use strict";
 const KEY = "projectReports.v1";
-let state = { months:{}, month:null, pl:{}, ex:{}, sel:null, tab:"pl" };
+let state = { months:{}, month:null, pl:{}, ex:{}, gr:{}, sel:null, tab:"pl" };
 let messages = [], infos = [];
 /* ---------- months: every report is stored under the month of its report date ---------- */
 const MON = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
@@ -618,11 +663,13 @@ function monthKey(v){
 }
 const monthLabel = k => { if (!k) return ""; const [y, m] = k.split("-"); return MON[+m - 1].replace(/^./, c => c.toUpperCase()) + " " + y; };
 const plMonth = pl => monthKey(pl && pl.date);
+const grMonth = gr => monthKey(gr && gr.info && gr.info.cutoff);
 const exMonth = ex => { const r = ((ex && ex.info) || []).find(x => /report data date/i.test(x[0])); return monthKey(r && r[1]); };
 function useMonth(k){
-  if (!k){ state.month = null; state.pl = {}; state.ex = {}; return; }
-  if (!state.months[k]) state.months[k] = { pl:{}, ex:{} };
-  state.month = k; state.pl = state.months[k].pl; state.ex = state.months[k].ex;
+  if (!k){ state.month = null; state.pl = {}; state.ex = {}; state.gr = {}; return; }
+  if (!state.months[k]) state.months[k] = { pl:{}, ex:{}, gr:{} };
+  if (!state.months[k].gr) state.months[k].gr = {};
+  state.month = k; state.pl = state.months[k].pl; state.ex = state.months[k].ex; state.gr = state.months[k].gr;
 }
 const touch = () => { if (state.month && state.months[state.month]) state.months[state.month].upd = Date.now(); };
 const monthKeys = () => Object.keys(state.months).sort();
@@ -646,7 +693,7 @@ function dCell(v, sense, txt, x = ""){
 }
 function adopt(d){
   d = d || {};
-  state = { months:{}, month:null, pl:{}, ex:{}, sel:d.sel || null, tab:d.tab || "pl", anb:d.anb, snap:d.snap, pfv:d.pfv, plv:d.plv, cmp:d.cmp, gs:d.gs };
+  state = { months:{}, month:null, pl:{}, ex:{}, gr:{}, sel:d.sel || null, tab:d.tab || "pl", anb:d.anb, snap:d.snap, pfv:d.pfv, plv:d.plv, cmp:d.cmp, gs:d.gs };
   if (d.months) state.months = d.months;
   else if (d.pl || d.ex){ // older single-month data: file it under its report month
     const k = Object.values(d.pl || {}).map(plMonth).filter(Boolean).sort().pop() || Object.values(d.ex || {}).map(exMonth).filter(Boolean).sort().pop() || monthKey(new Date().toDateString());
@@ -905,6 +952,83 @@ function parseEX(rawItems){
   return { name, info, ratios, consumption, progress, div01, total: total ? total.values : [], indirect, direct, bottom };
 }
 
+/* ---------- Grand Summary parser ("Cost Report Grand Summary", A- Budget Versus Actual) ---------- */
+const GR_COLS = [["pre", /^prelim/i], ["bac", /^bac$/i], ["eac", /^eac$/i], ["vac", /^vac$/i], ["fi", /^forecasting( indi[c]?tor)?$/i],
+  ["ev", /^(ev|bcwp)$/i], ["ac", /^ac$/i], ["cv", /^cv$/i], ["ti", /^to date/i], ["pkg", /^package$/i]];
+const GR_NUM = ["pre", "bac", "eac", "vac", "ev", "ac", "cv"];
+const grIsNum = s => /^\(?-?[\d,]+(\.\d+)?\)?$/.test(s) || /^[-–]$/.test(s);
+function parseGR(items){
+  // every page repeats the table header, each page at its own scale: read the columns page by page
+  const hs = items.filter(i => /^cost code$/i.test(i.s)).sort((a, b) => a.y - b.y);
+  if (!hs.length) throw new Error("could not find the Cost Code / Package table");
+  const ctr = i => i.x + i.w / 2, R = i => i.x + i.w;
+  const tot = items.filter(i => /^total$/i.test(i.s) && i.y > hs[0].y).sort((a, b) => b.y - a.y)[0];
+  const rows = []; let evh = null, mid = null;
+  hs.forEach((cc, hi) => {
+    const pend = (Math.floor(cc.y / 5000) + 1) * 5000, next = hs[hi + 1] && hs[hi + 1].y < pend ? hs[hi + 1].y - 30 : pend;
+    const band = items.filter(i => Math.abs(i.y - cc.y) <= 14), H = {};
+    for (const [k, re] of GR_COLS){ const h = band.find(i => re.test(i.s)); if (h) H[k] = h; }
+    if (H.ev && !evh) evh = H.ev; if (H.bac && mid == null) mid = ctr(H.bac);
+    const left = H.pre ? H.pre.x - 4 : H.bac ? H.bac.x - 60 : cc.x + 200, codeMax = cc.x + cc.w + 10;
+    const body = items.filter(i => i.y > cc.y + 3 && i.y < next && (!tot || i.y <= tot.y + 4) && !(Math.abs(i.y - cc.y) <= 6 && band.includes(i)));
+    // figures are right-aligned: the columns are the groups of right edges, in the order of the header
+    const cl = [];
+    for (const e of body.filter(i => grIsNum(i.s) && i.s.length > 1 && R(i) > left).map(R).sort((a, b) => a - b)){
+      const c = cl[cl.length - 1]; if (c && e - c.e <= 12){ c.e = e; c.n++; } else cl.push({ e, n: 1 });
+    }
+    const big = cl.filter(c => c.n >= 2), hk = GR_NUM.filter(k => H[k]);
+    const cm = big.length === GR_NUM.length ? big.map((c, i) => ({ k: GR_NUM[i], e: c.e }))
+      : big.map(c => ({ k: hk.reduce((b, k) => Math.abs(ctr(H[k]) - (c.e - 25)) < Math.abs(ctr(H[b]) - (c.e - 25)) ? k : b, hk[0]), e: c.e }));
+    if (!cm.length) return;
+    const cvE = (cm.find(c => c.k === "cv") || cm[cm.length - 1]).e;
+    for (const r of toRows(body, 4)){
+      const code = [], cell = {};
+      for (const it of r.items){
+        const isN = grIsNum(it.s);
+        if (it.x < codeMax && !(isN && R(it) > left)){ code.push(it.s); continue; }
+        let k;
+        if (R(it) <= left || (!isN && ctr(it) < left)) k = "pkg";
+        else if (isN){ let b = null; for (const c of cm) if (!b || Math.abs(R(it) - c.e) < Math.abs(R(it) - b.e)) b = c; k = b.k; }
+        else k = ctr(it) > cvE ? "ti" : "fi";
+        (cell[k] = cell[k] || []).push(it.s);
+      }
+    const g = k => (cell[k] || []).join(" ").replace(/\s+/g, " ").trim();
+    const name = g("pkg"), cd = [...new Set(code)].join(" ").trim();
+    const v = {}; for (const [k] of GR_COLS) if (k !== "pkg") v[k] = g(k);
+    const hasV = Object.values(v).some(Boolean);
+    if (!name && !cd && !hasV) continue;
+    if (!hasV && !cd && rows.length && !/^total$/i.test(name)){ rows[rows.length - 1].name += " " + name; continue; } // wrapped package name
+    const sec = /^(direct|indirect|sponsorship)$/i, isSec = sec.test(cd) || (!cd && sec.test(name));
+    const type = /^total$/i.test(name) ? "tot" : isSec ? "sec" : !cd ? "sub" : "pk";
+    if (isSec && v.pre === "-" && !v.bac) v.pre = "";
+    rows.push({ type, code: cd || (isSec ? name : ""), name, v });
+  }
+  });
+  // header boxes: the value sits right of its label, on the same line or just below
+  const near = (re, xmax) => {
+    const l = items.find(i => re.test(i.s)); if (!l) return "";
+    const c = items.filter(i => i !== l && i.x > l.x + l.w + 2 && i.x < xmax && Math.abs(i.y - l.y) <= 9 && !/grand summary/i.test(i.s))
+                   .sort((a, b) => Math.abs(a.y - l.y) - Math.abs(b.y - l.y) || a.x - b.x)[0];
+    return c ? c.s : "";
+  };
+  if (mid == null) mid = 450;
+  // some exports stop before the Total line: add it from the sections, marked as calculated
+  if (rows.length && !rows.some(r => r.type === "tot")){
+    const secs = rows.filter(r => r.type === "sec");
+    if (secs.length){
+      const v = {};
+      for (const k of GR_NUM){ let t = 0, any = false; for (const r of secs){ const x = num(r.v[k]); if (!isNaN(x)){ t += x; any = true; } } v[k] = any ? (t < 0 ? "(" + Math.abs(Math.round(t)).toLocaleString("en-US") + ")" : Math.round(t).toLocaleString("en-US")) : ""; }
+      v.fi = v.ti = "";
+      rows.push({ type: "tot", code: "", name: "Total", v, calc: secs.map(r => r.code).join(" + ") });
+    }
+  }
+  const info = { project: near(/^project$/i, mid), cutoff: near(/^cut ?off date$/i, mid),
+    start: near(/^project start date$/i, 1e4), finish: near(/^expected finish$/i, 1e4), contract: near(/^contract value$/i, 1e4) };
+  return { kind: "gs", name: info.project, info, ev: evh ? evh.s.toUpperCase() : "EV", rows };
+}
+const grTotal = ex => (ex && ex.rows || []).find(r => r.type === "tot");
+const grSec = (ex, re) => (ex && ex.rows || []).find(r => r.type === "sec" && re.test(r.code));
+
 /* ---------- loading ---------- */
 async function loadBuffers(files){
   messages = []; infos = [];
@@ -912,7 +1036,14 @@ async function loadBuffers(files){
     try {
       const items = await extractItems(f.buf);
       const text = items.map(i => i.s).join(" ");
-      if (/Project P&L Report/i.test(text) || /EAC Gross Profit/i.test(text)){
+      if (/Cost Report Grand Summary/i.test(text) || (/Cost Code/i.test(text) && /Package/i.test(text) && /\bVAC\b/.test(text) && !/Divisions/i.test(text))){
+        const gr = parseGR(items);
+        if (!gr.name) gr.name = f.name.replace(/\.pdf$/i,"");
+        useMonth(grMonth(gr) || state.month || monthKey(new Date().toDateString()));
+        gr.file = f.name; gr.link = (state.gr[gr.name] || {}).link || null;
+        state.gr[gr.name] = gr; touch();
+        const p = projects().find(p => p.gr === gr); if (p) state.sel = p.key;
+      } else if (/Project P&L Report/i.test(text) || /EAC Gross Profit/i.test(text)){
         const pl = parsePL(items);
         if (!pl.name) throw new Error("could not find the Project Name");
         pl.file = f.name; useMonth(plMonth(pl) || state.month || monthKey(new Date().toDateString())); state.pl[pl.name] = pl; state.sel = pl.name; touch();
@@ -923,7 +1054,7 @@ async function loadBuffers(files){
         ex.file = f.name; ex.link = (state.ex[ex.name] || {}).link || null;
         state.ex[ex.name] = ex; touch();
         const p = projects().find(p => p.ex === ex); if (p) state.sel = p.key;
-      } else throw new Error("not recognised as a P&L or Executive Summary report");
+      } else throw new Error("not recognised as a P&L, Executive Summary or Grand Summary report");
     } catch(e){ messages.push(`${f.name}: ${e.message || e}`); }
   }
   save(); render();
@@ -1249,13 +1380,31 @@ function autoMatch(ex){
   const en = norm(ex.name);
   return names.find(n => { const pn = norm(n); return pn && en && (pn === en || pn.includes(en) || en.includes(pn)); }) || null;
 }
+const sameName = (a, b) => { a = norm(a); b = norm(b); return !!(a && b && (a === b || a.includes(b) || b.includes(a))); };
+// Grand Summary: same Total EAC and Actual Cost as the P&L (names often differ), else by name
+function grMatch(gr){
+  const t = grTotal(gr), names = Object.keys(state.pl);
+  if (t){
+    const same = (re, v) => n => { const a = num(plGet(state.pl[n], re)), b = num(v); return !isNaN(a) && !isNaN(b) && b > 0 && Math.abs(a - b) < 2; };
+    for (const f of [n => same(/^estimate at completion \(eac\) - /i, t.v.eac)(n) && same(/^actual cost \(pc\)/i, t.v.ac)(n), same(/^estimate at completion \(eac\) - /i, t.v.eac), same(/^actual cost \(pc\)/i, t.v.ac)]){
+      const hit = names.filter(f); if (hit.length === 1) return hit[0];
+    }
+  }
+  return names.find(n => sameName(n, gr.name)) || null;
+}
 function projects(){
-  const list = Object.keys(state.pl).map(n => ({ key: n, name: n, pl: state.pl[n], ex: null }));
+  const list = Object.keys(state.pl).map(n => ({ key: n, name: n, pl: state.pl[n], ex: null, gr: null }));
   const extra = [];
   for (const ex of Object.values(state.ex)){
     let target = ex.link === "none" ? null : (ex.link && state.pl[ex.link] ? ex.link : autoMatch(ex));
     const p = target && list.find(p => p.key === target);
-    if (p && !p.ex) p.ex = ex; else extra.push({ key: "ex:" + ex.name, name: ex.name, pl: null, ex });
+    if (p && !p.ex) p.ex = ex; else extra.push({ key: "ex:" + ex.name, name: ex.name, pl: null, ex, gr: null });
+  }
+  for (const gr of Object.values(state.gr || {})){
+    let target = gr.link === "none" ? null : (gr.link && state.pl[gr.link] ? gr.link : grMatch(gr));
+    let p = target && list.find(p => p.key === target);
+    if (!p && gr.link !== "none") p = extra.find(e => !e.gr && sameName(e.name, gr.name)); // only an Executive Summary of this project is loaded
+    if (p && !p.gr) p.gr = gr; else extra.push({ key: "gr:" + gr.name, name: gr.name, pl: null, ex: null, gr });
   }
   return list.concat(extra).sort((a,b) => a.name.localeCompare(b.name));
 }
@@ -1266,17 +1415,19 @@ const cls = v => isNeg(v) ? "neg" : "";
 function statusKind(s){ return /over/i.test(s) ? "bad" : /under|within|on/i.test(s) ? "good" : "warn"; }
 function cpiKind(v){ const n = num(v); const x = n > 3 ? n/100 : n; return isNaN(x) || x === 0 ? "" : x >= 1 ? "good" : x >= 0.95 ? "warn" : "bad"; }
 
+const RNAME = { pl:"P&L", ex:"Executive Summary", gr:"Grand Summary" };
+const rtag = (p, t, lab) => p[t] ? `<span class="tag has">${lab}<button class="tx" data-rmr="${t}" data-k="${esc(p.key)}" title="Remove only the ${RNAME[t]}">&times;</button></span>` : `<span class="tag off">${lab}</span>`;
 function renderSide(ps){
   $("plabel").hidden = $("clear").hidden = !ps.length;
   $("plabel").textContent = "Loaded projects" + (state.month ? " – " + monthLabel(state.month) : "");
   if ($("ckbtn")) $("ckbtn").hidden = !ps.length;
   $("plist").innerHTML = ps.map(p => {
     const st = p.pl ? plGet(p.pl, /^expected project status/i) : "";
-    const gp = p.pl ? plGet(p.pl, /^eac gross profit %/i) : (p.ex.bottom.gpPct || "");
+    const gp = p.pl ? plGet(p.pl, /^eac gross profit %/i) : p.ex ? (p.ex.bottom.gpPct || "") : "";
     return `<div class="pitem ${p.key === state.sel ? "sel" : ""}" data-k="${esc(p.key)}">
       <div class="n"><span class="dot ${st ? statusKind(st) : ""}"></span><span style="flex:1">${esc(p.name)}</span>
-        ${p.pl && p.pl.draft ? `<span class="tag dr" title="Google Sheet still ongoing">DRAFT</span>` : ""}<span class="tag ${p.pl ? "" : "off"}">P&amp;L</span><span class="tag ${p.ex ? "" : "off"}">EXE</span><button class="rm" data-rm="${esc(p.key)}" title="Remove this project">&times;</button></div>
-      <div class="s"><span>${esc(p.pl ? p.pl.client : "Executive summary only")}</span><span>${gp ? "GP " + esc(gp) : ""}</span></div>
+        ${p.pl && p.pl.draft ? `<span class="tag dr" title="Google Sheet still ongoing">DRAFT</span>` : ""}${rtag(p, "pl", "P&amp;L")}${rtag(p, "ex", "EXE")}${rtag(p, "gr", "GS")}<button class="rm" data-rm="${esc(p.key)}" title="Remove this project">&times;</button></div>
+      <div class="s"><span>${esc(p.pl ? p.pl.client : p.ex ? "Executive summary only" : "Grand summary only")}</span><span>${gp ? "GP " + esc(gp) : ""}</span></div>
     </div>`; }).join("");
 }
 
@@ -1473,6 +1624,35 @@ function renderEX(ex, ps){
   return html;
 }
 
+const grInd = s => { const m = /\b([YRBG])$/.exec(String(s || "").trim()); return m ? "i" + m[1] : s ? "iO" : ""; };
+function renderGR(ex, ps){
+  const I = ex.info || {};
+  const opts = Object.keys(state.pl);
+  const cur = (ps.find(p => p.gr === ex && p.pl) || {}).key || "none";
+  let html = opts.length ? `<div class="link">Grand Summary “${esc(ex.name)}” belongs to
+    <select id="grlink"><option value="none">— not linked —</option>${opts.map(n => `<option ${n === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>` : "";
+  const n = v => `<td class="n">${esc(v || "")}</td>`, ind = v => `<td class="ind ${grInd(v)}">${esc(v || "")}</td>`;
+  const row = r => `<tr class="g${r.type}"><td class="cd">${esc(r.type === "sec" ? r.code : r.type === "tot" ? "" : r.code)}</td><td class="pk">${esc(r.name)}${r.calc ? `<small class="gcalc">calculated: ${esc(r.calc)} – not in the PDF</small>` : ""}</td>
+    ${n(r.v.pre)}${n(r.v.bac)}${n(r.v.eac)}${n(r.v.vac)}${ind(r.v.fi)}<td class="gap"></td>${n(r.v.ev)}${n(r.v.ac)}${n(r.v.cv)}${ind(r.v.ti)}</tr>`;
+  html += `<div class="sheetwrap"><div class="sheet gr">
+    <div class="gsh2">
+      <table class="gbox"><tr><td>Project</td><td><b>${esc(I.project)}</b></td></tr><tr><td>Cut off Date</td><td><b>${esc(I.cutoff)}</b></td></tr></table>
+      <div class="gttl"><div>Cost Report Grand Summary</div><small>A- Budget Versus Actual</small></div>
+      <div class="gright">${LOGO}<table class="gbox"><tr><td>Project Start Date</td><td><b>${esc(I.start)}</b></td></tr><tr><td>Expected Finish</td><td><b>${esc(I.finish)}</b></td></tr>${I.contract ? `<tr><td>Contract Value</td><td><b>${esc(I.contract)}</b></td></tr>` : ""}</table></div>
+    </div>
+    <div class="gkey"><span><b>KEY:</b> BAC Budget At Completion · EAC Estimate At Completion · ${ex.ev === "BCWP" ? "BCWP Budgeted Cost of Work Performed" : "EV Earned Value"} · AC Actual Cost</span><span class="grow"></span>
+      <span class="k iY">1 Yellow (0.85 ~ 0.95)</span><span class="k iR">2 Red (0.8 ~ 0.65)</span><span class="k iB">3 Black (&lt; 0.65)</span><span class="k iG">4 Green (&gt; 1)</span></div>
+    <table class="gt">
+      <colgroup><col style="width:6.5%"><col style="width:19%"><col><col><col><col><col style="width:10.5%"><col style="width:1%"><col><col><col><col style="width:10.5%"></colgroup>
+      <tr class="grp"><th colspan="3"></th><th colspan="3" class="bx">Forecasting Status</th><th></th><th></th><th colspan="3" class="bx">Current Status</th><th></th></tr>
+      <tr class="hd"><th>Cost Code</th><th>Package</th><th>Preliminary<br>Budget-Rev01</th><th>BAC</th><th>EAC</th><th class="vh">VAC</th><th>Forecasting Indicator</th><th class="gap"></th><th>${esc(ex.ev || "EV")}</th><th>AC</th><th class="vh">CV</th><th>To Date Indicator</th></tr>
+      ${ex.rows.map(row).join("")}
+    </table>
+    <div class="gfoot"><span>ALSHOROUK · Cost Control Dep.</span><span>${esc(ex.file || "")}</span></div>
+  </div></div>`;
+  return html;
+}
+
 function renderPFC(ps, ck){
   const n = v => { const x = num(v); return isNaN(x) ? null : x; };
   const mm = v => Math.abs(v / 1e6).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "M";
@@ -1608,21 +1788,9 @@ function renderPF(ps){
 function renderCK(ps){
   const n = v => { const x = num(v); return isNaN(x) ? null : x; };
   const fmt = v => v == null ? "–" : Math.round(v).toLocaleString("en-US");
-  const both = ps.filter(p => p.pl && p.ex);
+  const both = ps.filter(p => p.pl && (p.ex || p.gr));
   let bad = 0;
-  const blocks = both.map(p => {
-    const g = re => n(plGet(p.pl, re)), b = p.ex.bottom, t = p.ex.total || [];
-    const bd = g(/^current budget direct/i), bi = g(/^current budget in-direct/i);
-    const rows = [
-      ["Contract Value excl. VAT", g(/^estimated current project value without vat/i), n(b.selling), "P&L (B) vs Total Selling Price"],
-      ["BAC", bd == null && bi == null ? null : (bd || 0) + (bi || 0), n(t[0]), "Current Budget Direct + In-Direct vs Total BAC (A)"],
-      ["BCWP", g(/^bcwp/i), n(t[1]), ""],
-      ["Actual Cost (ACWP)", g(/^actual cost \(pc\)/i), n(t[2]), ""],
-      ["EAC", g(/^estimate at completion \(eac\) - /i), n(b.eac), "EAC without Sponsorship vs Total EAC/Project"],
-      ["Risk Contingency", g(/^risk contingency/i), n(b.risk), ""],
-      ["Gross Profit", g(/^eac gross profit$/i), n(b.gp), "EAC Gross Profit vs Gross Profit"],
-      ["Gross Profit %", g(/^eac gross profit %/i), n(b.gpPct), "", true],
-    ];
+  const block = (p, which, rows) => {
     let k = 0;
     const tr = rows.map(([lab, a, e, note, pc]) => {
       let d = a == null || e == null ? null : a - e;
@@ -1634,30 +1802,63 @@ function renderCK(ps){
         <td class="v ${d != null && !ok ? "neg" : ""}">${d == null ? "–" : pc ? d.toFixed(2) + "%" : fmt(d)}</td>
         <td class="st ${d == null ? "" : ok ? "good" : "bad"}">${d == null ? "n/a" : ok ? "OK" : "Diff"}</td></tr>`;
     }).join("");
-    if (k) bad++;
-    return `<tr class="ph"><td colspan="5">${esc(p.name)} <span>— Executive: ${esc(p.ex.name)}${k ? " · " + k + " difference" + (k > 1 ? "s" : "") : " · all match"}</span></td></tr>${tr}`;
+    return { k, html: `<tr class="ph"><td colspan="5">${esc(p.name)} <span>— ${which}${k ? " · " + k + " difference" + (k > 1 ? "s" : "") : " · all match"}</span></td></tr>${tr}` };
+  };
+  const blocks = both.map(p => {
+    const g = re => n(plGet(p.pl, re)), bd = g(/^current budget direct/i), bi = g(/^current budget in-direct/i), out = [];
+    if (p.gr){
+      const e = { v: {} }, t = grTotal(p.gr) || e, D = grSec(p.gr, /^direct$/i) || e, I = grSec(p.gr, /^indirect$/i) || e, ev = p.gr.ev || "EV";
+      out.push(block(p, "Grand Summary: " + esc(p.gr.name), [
+      ["BAC", bd == null && bi == null ? null : (bd || 0) + (bi || 0), n(t.v.bac), "Current Budget Direct + In-Direct vs Total BAC"],
+      ["BAC Direct", bd, n(D.v.bac), "Current Budget Direct vs Direct BAC"],
+      ["BAC In-Direct", bi, n(I.v.bac), "Current Budget In-Direct vs Indirect BAC"],
+      ["BCWP", g(/^bcwp/i), n(t.v.ev), "BCWP (Budget) vs Total " + ev],
+      ["Actual Cost", g(/^actual cost \(pc\)/i), n(t.v.ac), "Actual Cost (PC) vs Total AC"],
+      ["Actual Direct Cost", g(/^actual direct cost/i), n(D.v.ac), "vs Direct AC"],
+      ["Actual In-Direct Cost", g(/^actual in-direct cost/i), n(I.v.ac), "vs Indirect AC"],
+      ["EAC", g(/^estimate at completion \(eac\) - /i), n(t.v.eac), "EAC without Sponsorship vs Total EAC"],
+      ["EAC Direct", g(/^estimate at completion \(eac\) direct/i), n(D.v.eac), "vs Direct EAC"],
+      ["EAC In-Direct", g(/^estimate at completion \(eac\) in-direct/i), n(I.v.eac), "vs Indirect EAC"],
+      ["VAC", g(/^profit variance in current budget/i), n(t.v.vac), "Profit Variance in current Budget vs Total VAC"],
+      ]));
+    }
+    if (p.ex){
+    const b = p.ex.bottom, t = p.ex.total || [];
+    out.unshift(block(p, "Executive: " + esc(p.ex.name), [
+      ["Contract Value excl. VAT", g(/^estimated current project value without vat/i), n(b.selling), "P&L (B) vs Total Selling Price"],
+      ["BAC", bd == null && bi == null ? null : (bd || 0) + (bi || 0), n(t[0]), "Current Budget Direct + In-Direct vs Total BAC (A)"],
+      ["BCWP", g(/^bcwp/i), n(t[1]), ""],
+      ["Actual Cost (ACWP)", g(/^actual cost \(pc\)/i), n(t[2]), ""],
+      ["EAC", g(/^estimate at completion \(eac\) - /i), n(b.eac), "EAC without Sponsorship vs Total EAC/Project"],
+      ["Risk Contingency", g(/^risk contingency/i), n(b.risk), ""],
+      ["Gross Profit", g(/^eac gross profit$/i), n(b.gp), "EAC Gross Profit vs Gross Profit"],
+      ["Gross Profit %", g(/^eac gross profit %/i), n(b.gpPct), "", true],
+    ]));
+    }
+    if (out.some(o => o.k)) bad++;
+    return out.map(o => o.html).join("");
   }).join("");
-  const noEx = ps.filter(p => p.pl && !p.ex).map(p => p.name), noPl = ps.filter(p => !p.pl).map(p => p.name);
+  const noEx = ps.filter(p => p.pl && !p.ex).map(p => p.name), noGr = ps.filter(p => p.pl && !p.gr).map(p => p.name), noPl = ps.filter(p => !p.pl).map(p => p.name);
   return `<div class="sheetwrap"><div class="sheet pl ck">
-    <div class="shead"><div class="co">Company :ALSHOROUK<br>Department : Cost Control Dep.</div><div class="ttl">P&amp;L vs Executive Summary Check</div>${LOGO}</div>
+    <div class="shead"><div class="co">Company :ALSHOROUK<br>Department : Cost Control Dep.</div><div class="ttl">P&amp;L vs Executive &amp; Grand Summary Check</div>${LOGO}</div>
     <div class="pfdate">${both.length} project${both.length === 1 ? "" : "s"} checked · <b>${bad ? bad + " with differences" : "all match"}</b></div>
-    ${both.length ? `<table class="pft ckt"><tr class="hd"><th>Item</th><th>P&amp;L</th><th>Executive</th><th>Difference</th><th>Check</th></tr>${blocks}</table>` : ""}
-    <div class="pfnote">Difference = P&amp;L − Executive Summary. OK when within 1 (0.01% for percentages).
-      ${noEx.length ? "<br>No Executive Summary loaded: " + noEx.map(esc).join(", ") + "." : ""}${noPl.length ? "<br>No P&amp;L loaded: " + noPl.map(esc).join(", ") + "." : ""}</div>
+    ${both.length ? `<table class="pft ckt"><tr class="hd"><th>Item</th><th>P&amp;L</th><th>Summary</th><th>Difference</th><th>Check</th></tr>${blocks}</table>` : ""}
+    <div class="pfnote">Difference = P&amp;L − Executive or Grand Summary. OK when within 1 (0.01% for percentages).
+      ${noEx.length ? "<br>No Executive Summary loaded: " + noEx.map(esc).join(", ") + "." : ""}${noGr.length ? "<br>No Grand Summary loaded: " + noGr.map(esc).join(", ") + "." : ""}${noPl.length ? "<br>No P&amp;L loaded: " + noPl.map(esc).join(", ") + "." : ""}</div>
   </div></div>`;
 }
 function fitPrint(){
   const el = document.querySelector(".sheet"); if (!el) return;
-  const ex = el.classList.contains("ex"), pf = el.classList.contains("pf"), mm = 96 / 25.4;
+  const ex = el.classList.contains("ex") || el.classList.contains("gr"), base = el.classList.contains("gr") ? 1320 : 1240, pf = el.classList.contains("pf"), mm = 96 / 25.4;
   if (el.classList.contains("an")){ el.style.setProperty("--pz", (Math.min(420 * mm / el.offsetWidth, 297 * mm / el.offsetHeight) * 0.975).toFixed(4)); return; }
   if (pf){ el.style.setProperty("--pz", (Math.min((420 - 16) * mm / el.offsetWidth, (297 - 16) * mm / el.offsetHeight) * 0.985).toFixed(4)); return; }
   const pw = ((ex ? 420 : 210) - 16) * mm, ph = (297 - 16) * mm;
-  let W = ex ? 1240 : 800;
+  let W = ex ? base : 800;
   el.style.removeProperty("--pw");
   el.classList.add("pm");
   let hgt = el.offsetHeight;
   if (ex){ // widen the sheet for print so a tall sheet still fills the A3 landscape page
-    W = Math.round(Math.max(1240, Math.min(1700, hgt * pw / ph)));
+    W = Math.round(Math.max(base, Math.min(1700, hgt * pw / ph)));
     el.style.setProperty("--pw", W + "px");
     hgt = el.offsetHeight;
   }
@@ -1702,11 +1903,11 @@ function renderInner(){
   if (state.tab === "ck" && !$("ckbtn")) state.tab = "pl";
   if (!ps.find(p => p.key === state.sel)) state.sel = ps.length ? ps[0].key : null;
   renderSide(ps);
-  $("pagestyle").textContent = `@page{size:${state.tab === "ex" || state.tab === "pf" || state.tab === "an" ? "A3 landscape" : "A4 portrait"};margin:0}`;
+  $("pagestyle").textContent = `@page{size:${state.tab === "ex" || state.tab === "gr" || state.tab === "pf" || state.tab === "an" ? "A3 landscape" : "A4 portrait"};margin:0}`;
   $("xlsx").hidden = !(state.tab === "pf" || state.tab === "ck");
   const sel = $("psel");
   sel.disabled = !ps.length || state.tab === "pf" || state.tab === "ck" || state.tab === "an";
-  sel.innerHTML = ps.length ? ps.map(p => `<option value="${esc(p.key)}" ${p.key === state.sel ? "selected" : ""}>${esc(p.name)}${p.pl ? "" : " (Executive only)"}</option>`).join("") : `<option>No projects loaded</option>`;
+  sel.innerHTML = ps.length ? ps.map(p => `<option value="${esc(p.key)}" ${p.key === state.sel ? "selected" : ""}>${esc(p.name)}${p.pl ? "" : p.ex ? " (Executive only)" : " (Grand Summary only)"}</option>`).join("") : `<option>No projects loaded</option>`;
   document.querySelectorAll(".topbar .tab").forEach(t => t.classList.toggle("on", t.dataset.t === state.tab));
   const keys = monthKeys(), ms = $("msel");
   ms.innerHTML = keys.length ? keys.slice().reverse().map(k => `<option value="${k}" ${k === state.month ? "selected" : ""}>${monthLabel(k)} · ${Object.keys(state.months[k].pl).length}</option>`).join("") : `<option>No data</option>`;
@@ -1718,10 +1919,10 @@ function renderInner(){
   const p = ps.find(p => p.key === state.sel);
   // the browser uses the page title as the default file name when saving as PDF
   const safe = s => String(s).replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
-  document.title = p ? safe(p.name + " - " + (state.tab === "pl" ? "P&L Report" : "Executive Summary")
+  document.title = p ? safe(p.name + " - " + (state.tab === "pl" ? "P&L Report" : state.tab === "gr" ? "Grand Summary" : "Executive Summary")
     + (state.tab === "pl" && p.pl && p.pl.date ? " - " + p.pl.date : "")) : "Project Reports";
   if (p && state.tab === "ck"){
-    document.title = "P&L vs Executive Summary Check";
+    document.title = "P&L vs Executive and Grand Summary Check";
     $("main").innerHTML = msgs + renderCK(ps);
     return;
   }
@@ -1737,11 +1938,11 @@ function renderInner(){
     return;
   }
   if (!p){
-    $("main").innerHTML = msgs + `<div class="empty"><b>No reports loaded yet</b>Drop your Project P&amp;L and Executive Summary PDFs anywhere on this page.<br>Each file is read on this computer and the project is detected automatically.<br><button class="addbtn" data-add>Add PDF reports</button></div>`;
+    $("main").innerHTML = msgs + `<div class="empty"><b>No reports loaded yet</b>Drop your Project P&amp;L, Executive Summary and Grand Summary PDFs anywhere on this page.<br>Each file is read on this computer and the project is detected automatically.<br><button class="addbtn" data-add>Add PDF reports</button></div>`;
     return;
   }
   const missing = t => `<div class="empty"><b>${t} not loaded for this project</b>Drop the PDF anywhere on this page, or use the edit (pencil) button at the top right.<br><button class="addbtn" data-add>Add PDF reports</button></div>`;
-  const body = state.tab === "pl" ? (p.pl ? renderPL(p.pl) : missing("P&amp;L report")) : (p.ex ? renderEX(p.ex, ps) : missing("Executive summary"));
+  const body = state.tab === "pl" ? (p.pl ? renderPL(p.pl) : missing("P&amp;L report")) : state.tab === "gr" ? (p.gr ? renderGR(p.gr, ps) : missing("Grand Summary")) : (p.ex ? renderEX(p.ex, ps) : missing("Executive summary"));
   $("main").innerHTML = msgs + body;
 }
 
@@ -1911,17 +2112,27 @@ addEventListener("afterprint", anUnprep);
 
 /* ---------- events ---------- */
 $("plist").addEventListener("click", e => {
+  const rr = e.target.closest("[data-rmr]");
+  if (rr){
+    const t = rr.dataset.rmr, p = projects().find(p => p.key === rr.dataset.k), r = p && p[t];
+    const rest = p ? ["pl", "ex", "gr"].filter(x => x !== t && p[x]).map(x => RNAME[x]) : [];
+    if (r && confirm("Remove the " + RNAME[t] + ' of "' + p.name + '" (' + monthLabel(state.month) + ")?" + (rest.length ? "\n" + rest.join(" and ") + (rest.length > 1 ? " stay" : " stays") + " loaded." : "\nThis was its last report, so the project is removed."))){
+      touch(); delete state[t][r.name]; save(); render();
+    }
+    return;
+  }
   const rm = e.target.closest(".rm");
   if (rm){
     const p = projects().find(p => p.key === rm.dataset.rm);
     if (p && confirm('Remove "' + p.name + '" and its loaded reports from this page?')){
       touch(); if (p.pl) delete state.pl[p.pl.name];
       if (p.ex) delete state.ex[p.ex.name];
+      if (p.gr) delete state.gr[p.gr.name];
       save(); render();
     }
     return;
   }
-  const el = e.target.closest(".pitem"); if (el){ state.sel = el.dataset.k; save(); render(); } });
+  const el = e.target.closest(".pitem"); if (el){ state.sel = el.dataset.k; const p = projects().find(q => q.key === state.sel); if (p && !p[state.tab] && ["pl", "ex", "gr"].includes(state.tab)) state.tab = p.pl ? "pl" : p.ex ? "ex" : "gr"; save(); render(); } });
 $("main").addEventListener("change", e => { if (e.target.matches("[data-anb]")){ state.anb = e.target.value; save(); render(); }
   if (e.target.matches("[data-cmpa]")){ useMonth(e.target.value); messages = []; infos = []; save(); render(); }
   if (e.target.matches("[data-cmpb]")){ state.cmp = e.target.value; save(); render(); } });
@@ -1966,7 +2177,7 @@ document.addEventListener("click", e => { if (e.target.closest("[data-dbconnect]
 $("main").addEventListener("click", e => {
   if (e.target.closest("[data-add]")) $("file").click();
   const r = e.target.closest(".pft tr[data-k]");
-  if (r){ const p = projects().find(q => q.key === r.dataset.k); if (p){ state.sel = p.key; state.tab = p.pl ? "pl" : "ex"; save(); render(); window.scrollTo(0, 0); } }
+  if (r){ const p = projects().find(q => q.key === r.dataset.k); if (p){ state.sel = p.key; state.tab = p.pl ? "pl" : p.ex ? "ex" : "gr"; save(); render(); window.scrollTo(0, 0); } }
 });
 const setEdit = on => document.body.classList.toggle("editing", on);
 $("edit").addEventListener("click", () => setEdit(!document.body.classList.contains("editing")));
@@ -2140,6 +2351,13 @@ async function exportExcel(){
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   window.__lastXlsx = buf;
 }
+$("main").addEventListener("change", e => {
+  if (e.target.id !== "grlink") return;
+  const p = projects().find(p => p.key === state.sel); if (!p || !p.gr) return;
+  p.gr.link = e.target.value; save();
+  const np = projects().find(q => q.gr === p.gr); if (np) state.sel = np.key;
+  render();
+});
 $("main").addEventListener("change", e => {
   if (e.target.id !== "linksel") return;
   const p = projects().find(p => p.key === state.sel); if (!p || !p.ex) return;
