@@ -3,6 +3,9 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.14.1 – 2026-12-09
+- **Check P&L vs Executive & Grand Summary** now shows each project once, with the three reports side by side: Item | P&L | Executive Summary | Difference | Grand Summary | Difference | Check. A row is OK only when every difference in it is within 1 (0.01% for percentages); a blank cell means that item is not in that report.
+
 ## 1.14.0 – 2026-12-09
 - **Grand Summary** tab (third report per project, after Executive Summary), taken from CONMIX Project Reports and adapted to the ALSHOROUK "Cost Report Grand Summary" PDF:
   - Read page by page (each page has its own header and scale); columns found from the right-aligned figures, so values land in the right column.

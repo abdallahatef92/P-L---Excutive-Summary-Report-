@@ -471,6 +471,7 @@ table.anmx tr.tot td{border-top:2px solid #0c1f5c;font-weight:700}
 .sheet .ckt tr.ph td{background:#dde4f2;font-weight:700;font-size:15px;border-top:3px solid #000;padding:6px}
 .sheet .ckt tr.ph td span{font-weight:400;font-size:13px}
 .sheet .ckt td.st{width:60px}
+.sheet.ck .pft td.v.na{background:#fff}.sheet.ck .pft td.v.dif{color:#555}
 .negv{color:#c00000!important}
 </style>
 <style>.pver{display:none}@media print{.pver{display:block;text-align:right;font:9px Arial,Helvetica,sans-serif;color:#8a93a3;margin-top:6px}}.sheet.an.anprint .pfdate .pver{display:block;text-align:right;font:10px Arial,Helvetica,sans-serif;color:#8a93a3;margin-top:2px}.sheet.an.anprint table.anmx th .tipi{display:none}.sheet.an.anprint .ansel{border:0;padding:0;appearance:none}</style>
@@ -1659,60 +1660,57 @@ function renderCK(ps){
   const fmt = v => v == null ? "–" : Math.round(v).toLocaleString("en-US");
   const both = ps.filter(p => p.pl && (p.ex || p.gr));
   let bad = 0;
-  const block = (p, which, rows) => {
-    let k = 0;
-    const tr = rows.map(([lab, a, e, note, pc]) => {
-      let d = a == null || e == null ? null : a - e;
-      if (d != null){ d = pc ? Math.round(d * 100) / 100 : Math.round(d); if (d === 0) d = 0; }
-      const ok = d != null && Math.abs(d) <= (pc ? 0.01 : 1);
-      if (d != null && !ok) k++;
-      const f = pc ? (v => v == null ? "–" : v.toFixed(2) + "%") : fmt;
-      return `<tr><td class="lb">${lab}${note ? `<small>${esc(note)}</small>` : ""}</td><td class="v">${f(a)}</td><td class="v">${f(e)}</td>
-        <td class="v ${d != null && !ok ? "neg" : ""}">${d == null ? "–" : pc ? d.toFixed(2) + "%" : fmt(d)}</td>
-        <td class="st ${d == null ? "" : ok ? "good" : "bad"}">${d == null ? "n/a" : ok ? "OK" : "Diff"}</td></tr>`;
-    }).join("");
-    return { k, html: `<tr class="ph"><td colspan="5">${esc(p.name)} <span>— ${which}${k ? " · " + k + " difference" + (k > 1 ? "s" : "") : " · all match"}</span></td></tr>${tr}` };
-  };
+  // one block per project: P&L | Executive | difference | Grand Summary | difference | check
   const blocks = both.map(p => {
-    const g = re => n(plGet(p.pl, re)), bd = g(/^current budget direct/i), bi = g(/^current budget in-direct/i), out = [];
-    if (p.gr){
-      const e = { v: {} }, t = grTotal(p.gr) || e, D = grSec(p.gr, /^direct$/i) || e, I = grSec(p.gr, /^indirect$/i) || e, ev = p.gr.ev || "EV";
-      out.push(block(p, "Grand Summary: " + esc(p.gr.name), [
-      ["BAC", bd == null && bi == null ? null : (bd || 0) + (bi || 0), n(t.v.bac), "Current Budget Direct + In-Direct vs Total BAC"],
-      ["BAC Direct", bd, n(D.v.bac), "Current Budget Direct vs Direct BAC"],
-      ["BAC In-Direct", bi, n(I.v.bac), "Current Budget In-Direct vs Indirect BAC"],
-      ["BCWP", g(/^bcwp/i), n(t.v.ev), "BCWP (Budget) vs Total " + ev],
-      ["Actual Cost", g(/^actual cost \(pc\)/i), n(t.v.ac), "Actual Cost (PC) vs Total AC"],
-      ["Actual Direct Cost", g(/^actual direct cost/i), n(D.v.ac), "vs Direct AC"],
-      ["Actual In-Direct Cost", g(/^actual in-direct cost/i), n(I.v.ac), "vs Indirect AC"],
-      ["EAC", g(/^estimate at completion \(eac\) - /i), n(t.v.eac), "EAC without Sponsorship vs Total EAC"],
-      ["EAC Direct", g(/^estimate at completion \(eac\) direct/i), n(D.v.eac), "vs Direct EAC"],
-      ["EAC In-Direct", g(/^estimate at completion \(eac\) in-direct/i), n(I.v.eac), "vs Indirect EAC"],
-      ["VAC", g(/^profit variance in current budget/i), n(t.v.vac), "Profit Variance in current Budget vs Total VAC"],
-      ]));
-    }
-    if (p.ex){
-    const b = p.ex.bottom, t = p.ex.total || [];
-    out.unshift(block(p, "Executive: " + esc(p.ex.name), [
-      ["Contract Value excl. VAT", g(/^estimated current project value without vat/i), n(b.selling), "P&L (B) vs Total Selling Price"],
-      ["BAC", bd == null && bi == null ? null : (bd || 0) + (bi || 0), n(t[0]), "Current Budget Direct + In-Direct vs Total BAC (A)"],
-      ["BCWP", g(/^bcwp/i), n(t[1]), ""],
-      ["Actual Cost (ACWP)", g(/^actual cost \(pc\)/i), n(t[2]), ""],
-      ["EAC", g(/^estimate at completion \(eac\) - /i), n(b.eac), "EAC without Sponsorship vs Total EAC/Project"],
-      ["Risk Contingency", g(/^risk contingency/i), n(b.risk), ""],
-      ["Gross Profit", g(/^eac gross profit$/i), n(b.gp), "EAC Gross Profit vs Gross Profit"],
-      ["Gross Profit %", g(/^eac gross profit %/i), n(b.gpPct), "", true],
-    ]));
-    }
-    if (out.some(o => o.k)) bad++;
-    return out.map(o => o.html).join("");
+    const g = re => n(plGet(p.pl, re)), bd = g(/^current budget direct/i), bi = g(/^current budget in-direct/i);
+    const X = p.ex ? { b: p.ex.bottom, t: p.ex.total || [] } : null, x = f => X ? f(X) : null;
+    const e0 = { v: {} }, G = p.gr ? { t: grTotal(p.gr) || e0, D: grSec(p.gr, /^direct$/i) || e0, I: grSec(p.gr, /^indirect$/i) || e0 } : null, y = f => G ? f(G) : null;
+    const NA = undefined, ev = p.gr && p.gr.ev || "EV";
+    // [item, P&L, Executive (undefined = not in that report), Grand Summary, P&L line, percent]
+    const rows = [
+      ["Contract Value excl. VAT", g(/^estimated current project value without vat/i), x(X => n(X.b.selling)), NA, "Estimated Current Project Value Without VAT (B)"],
+      ["BAC", bd == null && bi == null ? null : (bd || 0) + (bi || 0), x(X => n(X.t[0])), y(G => n(G.t.v.bac)), "Current Budget Direct + In-Direct"],
+      ["BAC Direct", bd, NA, y(G => n(G.D.v.bac)), "Current Budget Direct"],
+      ["BAC In-Direct", bi, NA, y(G => n(G.I.v.bac)), "Current Budget In-Direct"],
+      ["BCWP", g(/^bcwp/i), x(X => n(X.t[1])), y(G => n(G.t.v.ev)), "BCWP (Budget) · Grand Summary " + ev],
+      ["Actual Cost", g(/^actual cost \(pc\)/i), x(X => n(X.t[2])), y(G => n(G.t.v.ac)), "Actual Cost (PC) · Executive ACWP"],
+      ["Actual Direct Cost", g(/^actual direct cost/i), NA, y(G => n(G.D.v.ac)), ""],
+      ["Actual In-Direct Cost", g(/^actual in-direct cost/i), NA, y(G => n(G.I.v.ac)), ""],
+      ["EAC", g(/^estimate at completion \(eac\) - /i), x(X => n(X.b.eac)), y(G => n(G.t.v.eac)), "EAC without Sponsorship"],
+      ["EAC Direct", g(/^estimate at completion \(eac\) direct/i), NA, y(G => n(G.D.v.eac)), ""],
+      ["EAC In-Direct", g(/^estimate at completion \(eac\) in-direct/i), NA, y(G => n(G.I.v.eac)), ""],
+      ["VAC", g(/^profit variance in current budget/i), NA, y(G => n(G.t.v.vac)), "Profit Variance in current Budget"],
+      ["Risk Contingency", g(/^risk contingency/i), x(X => n(X.b.risk)), NA, ""],
+      ["Gross Profit", g(/^eac gross profit$/i), x(X => n(X.b.gp)), NA, "EAC Gross Profit"],
+      ["Gross Profit %", g(/^eac gross profit %/i), x(X => n(X.b.gpPct)), NA, "", true],
+    ];
+    let k = 0;
+    const tr = rows.map(([lab, a, e, gs, note, pc]) => {
+      const f = pc ? (v => v == null ? "–" : v.toFixed(2) + "%") : fmt;
+      const cmp = v => {
+        if (v === undefined) return { html: `<td class="v na"></td><td class="v na"></td>`, st: null };
+        let d = a == null || v == null ? null : a - v;
+        if (d != null){ d = pc ? Math.round(d * 100) / 100 : Math.round(d); if (d === 0) d = 0; }
+        const ok = d != null && Math.abs(d) <= (pc ? 0.01 : 1);
+        return { html: `<td class="v">${f(v)}</td><td class="v ${d != null && !ok ? "neg" : "dif"}">${d == null ? "–" : pc ? d.toFixed(2) + "%" : fmt(d)}</td>`, st: d == null ? null : ok };
+      };
+      const A = cmp(p.ex ? e : undefined), B = cmp(p.gr ? gs : undefined), sts = [A.st, B.st].filter(v => v != null);
+      if ((p.ex ? e : undefined) === undefined && (p.gr ? gs : undefined) === undefined) return "";
+      const st = !sts.length ? null : sts.every(Boolean);
+      if (st === false) k++;
+      return `<tr><td class="lb">${lab}${note ? `<small>${esc(note)}</small>` : ""}</td><td class="v">${f(a)}</td>${A.html}${B.html}
+        <td class="st ${st == null ? "" : st ? "good" : "bad"}">${st == null ? "n/a" : st ? "OK" : "Diff"}</td></tr>`;
+    }).join("");
+    if (k) bad++;
+    const src = [p.ex ? "Executive: " + esc(p.ex.name) : "no Executive Summary", p.gr ? "Grand Summary: " + esc(p.gr.name) : "no Grand Summary"].join(" · ");
+    return `<tr class="ph"><td colspan="7">${esc(p.name)} <span>— ${src} · ${k ? k + " difference" + (k > 1 ? "s" : "") : "all match"}</span></td></tr>${tr}`;
   }).join("");
   const noEx = ps.filter(p => p.pl && !p.ex).map(p => p.name), noGr = ps.filter(p => p.pl && !p.gr).map(p => p.name), noPl = ps.filter(p => !p.pl).map(p => p.name);
   return `<div class="sheetwrap"><div class="sheet pl ck">
     <div class="shead"><div class="co">Company :ALSHOROUK<br>Department : Cost Control Dep.</div><div class="ttl">P&amp;L vs Executive &amp; Grand Summary Check</div>${LOGO}</div>
     <div class="pfdate">${both.length} project${both.length === 1 ? "" : "s"} checked · <b>${bad ? bad + " with differences" : "all match"}</b></div>
-    ${both.length ? `<table class="pft ckt"><tr class="hd"><th>Item</th><th>P&amp;L</th><th>Summary</th><th>Difference</th><th>Check</th></tr>${blocks}</table>` : ""}
-    <div class="pfnote">Difference = P&amp;L − Executive or Grand Summary. OK when within 1 (0.01% for percentages).
+    ${both.length ? `<table class="pft ckt"><tr class="hd"><th>Item</th><th>P&amp;L</th><th>Executive<br>Summary</th><th>Difference</th><th>Grand<br>Summary</th><th>Difference</th><th>Check</th></tr>${blocks}</table>` : ""}
+    <div class="pfnote">Difference = P&amp;L − that report. Check is OK when every difference in the row is within 1 (0.01% for percentages); blank = not in that report.
       ${noEx.length ? "<br>No Executive Summary loaded: " + noEx.map(esc).join(", ") + "." : ""}${noGr.length ? "<br>No Grand Summary loaded: " + noGr.map(esc).join(", ") + "." : ""}${noPl.length ? "<br>No P&amp;L loaded: " + noPl.map(esc).join(", ") + "." : ""}</div>
   </div></div>`;
 }
