@@ -485,7 +485,7 @@ table.anmx tr.tot td{border-top:2px solid #0c1f5c;font-weight:700}
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.15.0 · 2026-12-09</span></div>
+  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.15.1 · 2026-12-13</span></div>
   <label class="psel msel"><span>Month</span><select id="msel"></select></label>
   <label class="psel"><span>Project</span><select id="psel"></select></label>
   <nav class="ttabs"><button class="tab" data-t="pl">P&amp;L Report</button><button class="tab" data-t="ex">Executive Summary</button><button class="tab" data-t="gr">Grand Summary</button><button class="tab" data-t="pf">Portfolio</button><button class="tab" data-t="an">Analysis</button></nav>
@@ -1046,6 +1046,7 @@ async function loadBuffers(files){
       const items = await extractItems(f.buf);
       const text = items.map(i => i.s).join(" ");
       if (/Cost Report Grand Summary/i.test(text) || (/Cost Code/i.test(text) && /Package/i.test(text) && /\bVAC\b/.test(text) && !/Divisions/i.test(text))){
+        if (!HAS_GR) throw new Error("not recognised as a P&L or Executive Summary report");
         const gr = parseGR(items);
         if (!gr.name) gr.name = f.name.replace(/\.pdf$/i,"");
         useMonth(grMonth(gr) || state.month || monthKey(new Date().toDateString()));
@@ -1063,7 +1064,7 @@ async function loadBuffers(files){
         ex.file = f.name; ex.link = (state.ex[ex.name] || {}).link || null;
         state.ex[ex.name] = ex; touch();
         const p = projects().find(p => p.ex === ex); if (p) state.sel = p.key;
-      } else throw new Error("not recognised as a P&L, Executive Summary or Grand Summary report");
+      } else throw new Error("not recognised as a P&L" + (HAS_GR ? ", Executive Summary or Grand Summary" : " or Executive Summary") + " report");
     } catch(e){ messages.push(`${f.name}: ${e.message || e}`); }
   }
   save(); render();
@@ -1419,6 +1420,8 @@ function projects(M = state){
 }
 
 /* ---------- carry forward: projects with no new report this month keep last month's reports ---------- */
+const COPY_GR = false; // Grand Summary in the saved copy: set to true once every project has one
+const HAS_GR = !!document.querySelector('.tab[data-t="gr"]'); // a saved copy has no Grand Summary tab
 const RT = ["pl", "ex", "gr"];
 function carryList(){
   if (!state.month) return null;
@@ -1459,7 +1462,7 @@ function cfRender(){
   el.innerHTML = `<div class="gqh"><b>Carry forward to ${monthLabel(state.month)}</b><span>· no new report this month, last loaded in ${monthLabel(C.k)}</span><button class="gqx" data-cfx title="Close">&times;</button></div><div class="gqb">
     <div class="gqq">Choose the projects to copy from ${monthLabel(C.k)}</div>
     ${C.miss.map(p => `<div class="gqr"><span class="nm">${esc(p.name)}</span><span class="why">${info(p)}</span>${seg(p.key, CF.ch[p.key])}</div>`).join("")}
-    <div class="cfnote">The copy keeps its ${monthShort(C.k)} figures and report date and is tagged <span class="dft cf">${monthShort(C.k).toUpperCase()}</span>. All its reports are copied (P&amp;L, Executive and Grand Summary). Uploading a new report later replaces it.</div></div>
+    <div class="cfnote">The copy keeps its ${monthShort(C.k)} figures and report date and is tagged <span class="dft cf">${monthShort(C.k).toUpperCase()}</span>. All its reports are copied (P&amp;L${HAS_GR ? ", Executive and Grand Summary" : " and Executive Summary"}). Uploading a new report later replaces it.</div></div>
     <div class="gqf"><span>${n("use")} Carry · ${n("skip")} Skip</span><button class="gsb2" data-cfx>Cancel</button><button class="gsb1" data-cfgo ${n("use") ? "" : "disabled"}>Carry forward${n("use") ? " (" + n("use") + ")" : ""}</button></div>`;
 }
 
@@ -1480,7 +1483,7 @@ function renderSide(ps){
     const gp = p.pl ? plGet(p.pl, /^eac gross profit %/i) : p.ex ? (p.ex.bottom.gpPct || "") : "";
     return `<div class="pitem ${p.key === state.sel ? "sel" : ""}" data-k="${esc(p.key)}">
       <div class="n"><span class="dot ${st ? statusKind(st) : ""}"></span><span style="flex:1">${esc(p.name)}</span>
-        ${p.pl && p.pl.draft ? `<span class="tag dr" title="Google Sheet still ongoing">DRAFT</span>` : ""}${cfOf(p) ? `<span class="tag cf" title="No new report this month – carried from ${monthLabel(cfOf(p))}">${monthShort(cfOf(p)).toUpperCase()}</span>` : ""}${rtag(p, "pl", "P&amp;L")}${rtag(p, "ex", "EXE")}${rtag(p, "gr", "GS")}<button class="rm" data-rm="${esc(p.key)}" title="Remove this project">&times;</button></div>
+        ${p.pl && p.pl.draft ? `<span class="tag dr" title="Google Sheet still ongoing">DRAFT</span>` : ""}${cfOf(p) ? `<span class="tag cf" title="No new report this month – carried from ${monthLabel(cfOf(p))}">${monthShort(cfOf(p)).toUpperCase()}</span>` : ""}${rtag(p, "pl", "P&amp;L")}${rtag(p, "ex", "EXE")}${HAS_GR ? rtag(p, "gr", "GS") : ""}<button class="rm" data-rm="${esc(p.key)}" title="Remove this project">&times;</button></div>
       <div class="s"><span>${esc(p.pl ? p.pl.client : p.ex ? "Executive summary only" : "Grand summary only")}</span><span>${gp ? "GP " + esc(gp) : ""}</span></div>
     </div>`; }).join("");
   renderCarry();
@@ -1990,7 +1993,7 @@ function renderInner(){
     return;
   }
   if (!p){
-    $("main").innerHTML = msgs + `<div class="empty"><b>No reports loaded yet</b>Drop your Project P&amp;L, Executive Summary and Grand Summary PDFs anywhere on this page.<br>Each file is read on this computer and the project is detected automatically.<br><button class="addbtn" data-add>Add PDF reports</button></div>`;
+    $("main").innerHTML = msgs + `<div class="empty"><b>No reports loaded yet</b>Drop your Project P&amp;L${HAS_GR ? ", Executive Summary and Grand Summary" : " and Executive Summary"} PDFs anywhere on this page.<br>Each file is read on this computer and the project is detected automatically.<br><button class="addbtn" data-add>Add PDF reports</button></div>`;
     return;
   }
   const missing = t => `<div class="empty"><b>${t} not loaded for this project</b>Drop the PDF anywhere on this page, or use the edit (pencil) button at the top right.<br><button class="addbtn" data-add>Add PDF reports</button></div>`;
@@ -2248,7 +2251,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape"){ if (CF){ CF
 function buildCopy(){
   const doc = document.documentElement.cloneNode(true);
   const q = s => doc.querySelector(s);
-  ["#main", "#plist", "#psel", "#pagestyle"].forEach(s => { const el = q(s); if (el) el.innerHTML = ""; });
+  ["#main", "#plist", "#psel", "#pagestyle", "#carry", "#cfpop"].forEach(s => { const el = q(s); if (el) el.innerHTML = ""; });
   q("body").removeAttribute("class");
   const ck = q("#ckbtn"); if (ck) ck.remove();
   [".gsbox2", "#gsdlg", "#gsq", "#gsqpop"].forEach(s => { const el = q(s); if (el) el.remove(); }); // Google Sheet refresh stays with the owner
@@ -2262,12 +2265,20 @@ function buildCopy(){
     delete pl.draft; delete pl.src; delete pl.gsRows;
     if (/^Google Sheet/.test(pl.file || "")) pl.file = "";
   }
+  if (!COPY_GR){ // Grand Summary not collected for every project yet: leave it out of the copy completely
+    const t = q('.tab[data-t="gr"]'); if (t) t.remove();
+    if (dz) dz.innerHTML = dz.innerHTML.replace("P&amp;L, Executive Summary and Grand Summary PDFs", "P&amp;L and Executive Summary PDFs");
+    const ti = q("title"); if (ti) ti.textContent = "Project Reports";
+    if (data.tab === "gr") data.tab = "pl";
+    if (/^gr:/.test(data.sel || "")) data.sel = null;
+    for (const [k, m] of Object.entries(data.months || {})){ delete m.gr; if (!Object.keys(m.pl || {}).length && !Object.keys(m.ex || {}).length) delete data.months[k]; }
+  }
   q("#embedded").textContent = JSON.stringify(data).replace(/</g, "\\u003c");
   return "<!DOCTYPE html>\n" + doc.outerHTML;
 }
 window.buildCopy = buildCopy;
 $("savecopy").addEventListener("click", () => {
-  if (!projects().length){ alert("Load at least one report first."); return; }
+  if (!projects().some(p => p.pl || p.ex || COPY_GR)){ alert("Load at least one P&L or Executive Summary first."); return; }
   const d = new Date(), pad = n => String(n).padStart(2, "0");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([buildCopy()], { type: "text/html" }));
