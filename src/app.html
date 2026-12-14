@@ -834,6 +834,8 @@ function parseEX(rawItems){
 const GR_COLS = [["pre", /^prelim/i], ["bac", /^bac$/i], ["eac", /^eac$/i], ["vac", /^vac$/i], ["fi", /^forecasting( indi[c]?tor)?$/i],
   ["ev", /^(ev|bcwp)$/i], ["ac", /^ac$/i], ["cv", /^cv$/i], ["ti", /^to date/i], ["pkg", /^package$/i]];
 const GR_NUM = ["pre", "bac", "eac", "vac", "ev", "ac", "cv"];
+// not table rows: the colour key and the second line of the budget heading, when printed over the table
+const grNoise = s => /^([1-4]-?(yellow|red|black|green)\(|budget-?rev\d+$)/i.test(s.replace(/\s/g, ""));
 const grIsNum = s => /^\(?-?[\d,]+(\.\d+)?\)?$/.test(s) || /^[-–]$/.test(s);
 function parseGR(items){
   // every page repeats the table header, each page at its own scale: read the columns page by page
@@ -847,8 +849,8 @@ function parseGR(items){
     const band = items.filter(i => Math.abs(i.y - cc.y) <= 14), H = {};
     for (const [k, re] of GR_COLS){ const h = band.find(i => re.test(i.s)); if (h) H[k] = h; }
     if (H.ev && !evh) evh = H.ev; if (H.bac && mid == null) mid = ctr(H.bac);
-    const left = H.pre ? H.pre.x - 4 : H.bac ? H.bac.x - 60 : cc.x + 200, codeMax = cc.x + cc.w + 10;
-    const body = items.filter(i => i.y > cc.y + 3 && i.y < next && (!tot || i.y <= tot.y + 4) && !(Math.abs(i.y - cc.y) <= 6 && band.includes(i)));
+    const left = H.pre ? H.pre.x - 4 : H.bac ? H.bac.x - 60 : cc.x + 200, codeMax = cc.x + cc.w + 2; // names never start before the end of the Cost Code heading, however small the page is printed
+    const body = items.filter(i => !grNoise(i.s) && i.y > cc.y + 3 && i.y < next && (!tot || i.y <= tot.y + 4) && !(Math.abs(i.y - cc.y) <= 6 && band.includes(i)));
     // figures are right-aligned: the columns are the groups of right edges, in the order of the header
     const cl = [];
     for (const e of body.filter(i => grIsNum(i.s) && i.s.length > 1 && R(i) > left).map(R).sort((a, b) => a - b)){
@@ -874,7 +876,11 @@ function parseGR(items){
     const name = g("pkg"), cd = [...new Set(code)].join(" ").trim();
     const v = {}; for (const [k] of GR_COLS) if (k !== "pkg") v[k] = g(k);
     const hasV = Object.values(v).some(Boolean);
-    if (!name && !cd && !hasV) continue;
+    if (!hasV && !cd && (!name || grNoise(name))) continue;
+    const last = rows[rows.length - 1];
+    if (!cd && v.pre && last && last.type === "pk" && !last.v.pre && !GR_NUM.some(k => k !== "pre" && v[k])){ // second line of a two-line name took the budget figure with it
+      last.v.pre = v.pre; if (name) last.name += " " + name; continue;
+    }
     if (!hasV && !cd && rows.length && !/^total$/i.test(name)){ rows[rows.length - 1].name += " " + name; continue; } // wrapped package name
     const sec = /^(direct|indirect|sponsorship)$/i, isSec = sec.test(cd) || (!cd && sec.test(name));
     const type = /^total$/i.test(name) ? "tot" : isSec ? "sec" : !cd ? "sub" : "pk";

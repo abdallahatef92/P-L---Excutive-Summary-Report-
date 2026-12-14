@@ -3,6 +3,13 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.15.2 – 2026-12-14
+- **Grand Summary reading** fixed for reports printed at a small scale (Badya):
+  - Package names no longer land in the Cost Code column.
+  - When a package name takes two lines, the Preliminary Budget figure stays on the package's own row instead of dropping to a separate one (SP-10, SP-11, SP-16, SP-19).
+  - The colour key ("4 - Green") no longer shows as a table row (DIST).
+  - Reports already loaded keep the old reading: upload the PDF again to correct them.
+
 ## 1.15.1 – 2026-12-13
 - **Saved copy**: the Grand Summary is left out for now (tab, GS tags and the data itself), because not every project has one yet. The app itself is unchanged. To include it again, set `COPY_GR` to `true` in `src/app.html`.
 
