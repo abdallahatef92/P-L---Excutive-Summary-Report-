@@ -384,6 +384,9 @@ body.dragging main{outline:3px dashed var(--accent);outline-offset:-10px}
 .cgleg{margin-top:10px;font-size:13px;color:#42526f}
 .cgi[data-cgk]{cursor:pointer}.sheet.pf.cg .pft tr.cgi[data-cgk]:hover td.pn{background:#f1f5fd}
 .cgx{display:inline-block;width:0;height:0;border:4px solid transparent;border-left:6px solid #8a94a8;margin:0 5px 0 4px;transition:transform .12s}.cgg[data-cgc]{cursor:pointer}.sheet.pf.cg .pft tr.cgg[data-cgc]:hover td.pn{background:#dbe2ef}.cgg .cgx{border-left-color:#0c1f5c;margin-left:0}.sheet.pf.cg .pft tr.cgi td.pn{padding-left:20px}
+.cgsel{font:600 14px "Segoe UI",Arial,sans-serif;padding:7px 10px;border:1px solid #b9c4da;border-radius:8px;background:#fff;color:#0c1f5c;min-width:300px;max-width:420px}.vbar .cgs[for]{margin-left:4px}.cgsub{color:#5b6577;font-size:14px;margin-top:3px}
+.sheet.pf.cgw .pft td.pn,.sheet.pf.cgw .pft td.cl{min-width:230px}.cgbt{min-width:260px}.cgb{position:relative;height:16px;margin:0 6px}.cgb i{position:absolute;top:0;height:16px;border-radius:2px;background:#2a8a57}.cgb i.o{background:#c4352b}.cgb:before{content:"";position:absolute;left:var(--z);top:-5px;bottom:-5px;border-left:1px solid #98a2b3}
+@media print{.cgb i,.cgb:before{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .cgi.on .cgx,.cgg.on .cgx{transform:rotate(90deg) translate(2px,2px)}
 .sheet.pf.cg .pft tr.cgl td{background:#fafbfd;font-size:13.5px;padding-top:3px;padding-bottom:3px}.sheet.pf.cg .pft tr.cgl td.cl{padding-left:26px;color:#42526f}.sheet.pf.cg .pft tr.cgl small{color:#8a94a8;font-size:12px}
 .sheet.pf.cg .pft td.hg,.cgk.hg{background:#e0f2e7}.sheet.pf.cg .pft td.h1,.cgk.h1{background:#fdf0ee}.sheet.pf.cg .pft td.h2,.cgk.h2{background:#fad3cc}.sheet.pf.cg .pft td.h3,.cgk.h3{background:#f2a497}
@@ -619,7 +622,7 @@ function adopt(d){
   const has = d => d && (d.months || (d.pl && d.ex));
   if (has(emb) && !(ls && ls.snap === emb.snap)) adopt(emb); else adopt(has(ls) ? ls : null);
 }
-const ser = () => JSON.stringify({ months:state.months, month:state.month, sel:state.sel, tab:state.tab, anb:state.anb, snap:state.snap, pfv:state.pfv, plv:state.plv, cmp:state.cmp, cgv:state.cgv, cgm:state.cgm, cgc:state.cgc, gs:state.gs });
+const ser = () => JSON.stringify({ months:state.months, month:state.month, sel:state.sel, tab:state.tab, anb:state.anb, snap:state.snap, pfv:state.pfv, plv:state.plv, cmp:state.cmp, cgv:state.cgv, cgm:state.cgm, cgw:state.cgw, cgp:state.cgp, cgc:state.cgc, gs:state.gs });
 const save = () => { try { localStorage.setItem(KEY, ser()); } catch(e){} dbSave(); };
 
 /* ---------- data file: one local JSON file holds every month ---------- */
@@ -1850,9 +1853,22 @@ function cgData(ps, side){
   return { P, items, tot, groups, noMep };
 }
 const CG_M = [["vac", "VAC"], ["cv", "CV"], ["bac", "BAC"], ["eac", "EAC"], ["ev", "EV"], ["ac", "Actual cost"]];
+/* Project by item: one item (or a whole section, or the total) – a row per project, a column per measure */
+const cgSum = l => l.reduce((a, o) => { CG_F.forEach(f => a[f] += o[f]); return a; }, { bac: 0, eac: 0, ev: 0, ac: 0 });
+function cgPick(D, side){ // every choice: { k, name, sec, p: figures per project, parts: what is behind it }
+  const S = side === "i" ? "Indirect" : "Direct", out = [{ k: "*", name: "Total " + S, sec: "", p: D.tot, parts: [...D.groups.map(([n, l]) => [n, l.map(x => x[0])]), ...(D.items[CG_NOSEC] ? [[CG_NOSEC, [CG_NOSEC]]] : [])] }];
+  for (const [n, l] of D.groups){
+    const p = {}; l.forEach(([k]) => Object.entries(D.items[k].p).forEach(([i, o]) => p[i] = p[i] ? cgSum([p[i], o]) : { ...o }));
+    out.push({ k: "#" + n, name: n, sec: n, all: true, p, parts: l.map(([k, name]) => [name, [k]]) });
+    l.forEach(([k, name, code]) => out.push({ k, name, code, sec: n, p: D.items[k].p, parts: null }));
+  }
+  return out;
+}
+const cgHas = o => CG_F.some(f => Math.abs(o[f]) >= .5);
 function renderCG(ps){
   const side = state.cgv === "i" ? "i" : "d", ms = CG_M.some(m => m[0] === state.cgm) ? state.cgm : "vac", ml = CG_M.find(m => m[0] === ms)[1], D = cgData(ps, side), { P, items, tot } = D;
-  const bar = `<div class="vbar">${vSwitch("data-cgv", side, ["d", "Direct"], ["i", "Indirect"])}<span class="cgs">Project columns show</span>${vSwitch("data-cgm", ms, ...CG_M)}<span class="cgs">Sections</span><span class="vsw"><button data-cgall="0">Expand all</button><button data-cgall="1">Collapse all</button></span></div>`;
+  const byP = state.cgw === "p", vw = vSwitch("data-cgw", byP ? "p" : "i", ["i", "All items"], ["p", "Project by item"]);
+  const bar = `<div class="vbar">${vw}${vSwitch("data-cgv", side, ["d", "Direct"], ["i", "Indirect"])}<span class="cgs">Project columns show</span>${vSwitch("data-cgm", ms, ...CG_M)}<span class="cgs">Sections</span><span class="vsw"><button data-cgall="0">Expand all</button><button data-cgall="1">Collapse all</button></span></div>`;
   const shut = state.cgc || {};
   const get = (o, m) => m === "vac" ? o.bac - o.eac : m === "cv" ? o.ev - o.ac : o[m];
   const sum = l => l.reduce((a, o) => { CG_F.forEach(f => a[f] += o[f]); return a; }, { bac: 0, eac: 0, ev: 0, ac: 0 });
@@ -1880,6 +1896,29 @@ function renderCG(ps){
   const all = D.groups.flatMap(g => g[1]).filter(([k]) => !k.startsWith(CG_HID)).map(([k, n]) => [n, get(sum(Object.values(items[k].p)), "vac")]).sort((a, b) => a[1] - b[1])[0], wp = P.map((p, i) => [p.name, get(tot[i], "vac")]).sort((a, b) => a[1] - b[1])[0];
   const vac = get(T, "vac"), cv = get(T, "cv"), cpi = T.ac ? T.ev / T.ac : null, S = side === "i" ? "Indirect" : "Direct";
   const card = (l, v, t, k = "") => `<div class="kc ${k}"><div class="l">${l}</div><div class="kv">${v}</div><div class="s">${t}</div></div>`, M = v => mm(v) === "0.0" ? "–" : v < 0 ? `<span class="negv">(${mm(v)}M)</span>` : mm(v) + "M";
+  if (byP){
+    const L = cgPick(D, side), it = L.find(x => x.k === (state.cgp || {})[side]) || L[0], opt = x => `<option value="${esc(x.k)}"${x === it ? " selected" : ""}>${esc(x.all ? "All " + x.name : x.name)}${x.code ? " · " + esc(x.code) : ""}</option>`;
+    const R = P.map((p, i) => ({ p, i, o: it.p[i] })).filter(r => r.o && cgHas(r.o)).sort((a, b) => get(a.o, "vac") - get(b.o, "vac") || b.o.bac - a.o.bac), X = cgSum(R.map(r => r.o));
+    const vs = R.map(r => get(r.o, "vac")), lo = Math.min(0, ...vs), hi = Math.max(0, ...vs), span = hi - lo || 1, z = -lo / span * 100;
+    const ht = o => { const v = get(o, "vac"), r = share(v, o.bac); return mm(v) === "0.0" ? "" : v > 0 ? "hg" : r <= -.2 ? "h3" : r <= -.05 ? "h2" : "h1"; };
+    const vb = v => { const w = Math.abs(v) / span * 100; return `<div class="cgb" style="--z:${z.toFixed(2)}%"><i class="${v < 0 ? "o" : ""}" style="left:${(v < 0 ? z - w : z).toFixed(2)}%;width:${w.toFixed(2)}%"></i></div>`; };
+    const tr = (cls, name, o, at = "", b = false) => `<tr class="${cls}"${at}>${name}${c(o.bac, "sep")}${c(o.eac)}${c(get(o, "vac"), "b " + (b ? ht(o) : ""))}${pct(get(o, "vac"), o.bac)}<td class="sep cgbt">${b ? vb(get(o, "vac")) : ""}</td>${c(o.ev, "sep")}${c(o.ac)}${c(get(o, "cv"))}<td class="v">${o.ac > 0 && mm(o.ac) !== "0.0" ? (o.ev / o.ac).toFixed(2) : ""}</td><td class="v sep">${o.bac > 0 ? Math.round(o.ev / o.bac * 100) + "%" : ""}</td></tr>`;
+    const behind = r => it.parts ? it.parts.map(([n, ks]) => [n, "", cgSum(ks.map(k => items[k] && items[k].p[r.i]).filter(Boolean))]) : items[it.k].lines.filter(l => l.i === r.i).map(l => [l.name, l.code, l]);
+    const rowsP = R.map(r => { const k = "P|" + side + it.k + "|" + r.p.name, on = cgOpen.has(k);
+      return tr("cgi" + (on ? " on" : ""), `<td class="pn"><i class="cgx"></i>${nm(r.p)}</td>`, r.o, ` data-cgk="${esc(k)}" title="Show what is behind this figure"`, true) + (on ? behind(r).filter(([, , o]) => cgHas(o)).map(([n, cd, o]) => tr("cgl", `<td class="cl">${esc(n)} <small>${esc(cd)}</small></td>`, o)).join("") : ""); }).join("");
+    const V = get(X, "vac"), C = get(X, "cv"), w = R[0], wv = w ? get(w.o, "vac") : 0, ov = vs.filter(v => v < -50000).length, none = P.filter((p, i) => !R.some(r => r.i === i)).map(p => p.name), nog = ps.filter(p => !p.gr).map(p => p.name), S = side === "i" ? "Indirect" : "Direct";
+    const K = (l, v, t, k = "") => `<div class="kc ${k}"><div class="l">${l}</div><div class="kv">${v}</div><div class="s">${t}</div></div>`, M = v => mm(v) === "0.0" ? "–" : v < 0 ? `<span class="negv">(${mm(v)}M)</span>` : mm(v) + "M";
+    return `<div class="sheetwrap"><div class="sheet pf cg cgw"><div class="vbar">${vw}${vSwitch("data-cgv", side, ["d", "Direct"], ["i", "Indirect"])}<label class="cgs" for="cgpick">Item</label><select id="cgpick" class="cgsel">${opt(L[0])}${D.groups.map(([n]) => `<optgroup label="${esc(n)}">${L.filter(x => x.sec === n).map(opt).join("")}</optgroup>`).join("")}</select></div>
+    <div class="pfhead"><div><div class="co">ALSHOROUK · Cost Control Dep.</div><div class="ttl">Project by Item – ${esc(it.name)}</div><div class="cgsub">${S} cost${it.sec && !it.all ? " · " + esc(it.sec) : ""}${it.code ? " · " + esc(it.code) : ""}</div></div>
+      <div class="pfr"><div class="pfdate">Cut off<br><b>${esc(monthLabel(state.month))}</b><br><span class="pfunit">EGP millions</span></div>${LOGO}</div></div>
+    <div class="pfk">${K("BAC", M(X.bac), `${R.length} project${R.length === 1 ? "" : "s"}`)}${K("EAC", M(X.eac), X.bac > 0 ? (X.eac / X.bac * 100).toFixed(1) + "% of BAC" : "")}${K("VAC", M(V), "BAC − EAC", V < 0 ? "bad" : "good")}${K("CPI to date", X.ac > 0 ? (X.ev / X.ac).toFixed(2) : "–", "CV " + M(C), X.ac > 0 && X.ev < X.ac ? "bad" : "good")}${K("Over budget", ov, `of ${R.length} project${R.length === 1 ? "" : "s"}`, ov ? "bad" : "good")}${K("Largest overrun", wv < -50000 ? M(wv) : "–", wv < -50000 ? esc(w.p.name) : "", wv < -50000 ? "bad" : "good")}</div>
+    <table class="pft"><tr class="hd grp"><th></th><th colspan="5" class="sep">Forecast</th><th colspan="4" class="sep">To date</th><th class="sep">Progress</th></tr>
+      <tr class="hd"><th>Project</th><th class="sep">BAC</th><th>EAC</th><th>VAC</th><th>VAC %</th><th class="sep">Overrun | Saving</th><th class="sep">EV</th><th>AC</th><th>CV</th><th>CPI</th><th class="sep">EV / BAC</th></tr>
+      ${rowsP}${tr("tot", `<td class="pn">${/^Total/.test(it.name) ? "" : "Total "}${esc(it.name)}</td>`, X)}</table>
+    <div class="cgleg"><span class="cgk hg">Saving</span><span class="cgk h1">Overrun under 5%</span><span class="cgk h2">5–20%</span><span class="cgk h3">Over 20%</span><span>of the project's BAC for this item.</span></div>
+    <div class="pfnote">${["Projects are in order of overrun, largest first. Select a project to see what is behind its figure.", none.length ? `No such item in the Grand Summary of: ${none.map(esc).join(", ")}.` : "", it.k.startsWith(CG_HID) ? "The part of the section's total that has no package line in the PDF." : "", nog.length ? `Not included, no Grand Summary loaded: ${nog.map(esc).join(", ")}.` : ""].filter(Boolean).join("<br>")}</div>
+  </div></div>`;
+  }
   const no = ps.filter(p => !p.gr), who = f => [...new Set(Object.keys(items).filter(f).flatMap(k => Object.keys(items[k].p)))].map(i => P[i].name), hid = who(k => k.startsWith(CG_HID)), nos = who(k => k === CG_NOSEC);
   const noSteel = side === "d" && items["Concrete"] && items["Reinforcement steel"] ? Object.keys(items["Concrete"].p).filter(i => !items["Reinforcement steel"].p[i]).map(i => P[i].name) : [], az = side === "i" ? P.filter(p => p.gr.rows.some(r => /\.IN-/i.test(r.code))).map(p => p.name) : [];
   return `<div class="sheetwrap"><div class="sheet pf cg">${bar}
@@ -2186,6 +2225,7 @@ function renderInner(){
   if (p && state.tab === "cg"){
     document.title = safe(`Consolidated Grand Summary - ${state.cgv === "i" ? "Indirect" : "Direct"} - ${monthLabel(state.month)}`);
     $("main").innerHTML = msgs + (ps.some(p => p.gr) ? renderCG(ps) : `<div class="empty"><b>No Grand Summary loaded in ${monthLabel(state.month)}</b>Drop the Grand Summary PDFs anywhere on this page.<br><button class="addbtn" data-add>Add PDF reports</button></div>`);
+    const tt = state.cgw === "p" && $("main").querySelector(".cgw .ttl"); if (tt) document.title = safe(`${tt.textContent.replace("–", "-")} - ${state.cgv === "i" ? "Indirect" : "Direct"} - ${monthLabel(state.month)}`);
     return;
   }
   if (p && state.tab === "pf"){
@@ -2444,7 +2484,7 @@ $("main").addEventListener("click", e => {
   const h = e.target.closest("[data-cgc]"); if (h){ const c = state.cgc = { ...state.cgc }, k = h.dataset.cgc; if (c[k]) delete c[k]; else c[k] = 1; save(); render(); return; }
   const al = e.target.closest("[data-cgall]"); if (al){ const sd = state.cgv === "i" ? "i" : "d", c = state.cgc = { ...state.cgc }; (sd === "i" ? CG_IND : CG_DIR).forEach(([n]) => { if (al.dataset.cgall === "1") c[sd + n] = 1; else delete c[sd + n]; }); save(); render(); return; }
   const g = e.target.closest("[data-cgk]"); if (g){ const k = g.dataset.cgk; cgOpen.has(k) ? cgOpen.delete(k) : cgOpen.add(k); render(); return; }
-  const v = e.target.closest("[data-cgv],[data-cgm]"); if (v){ if (v.dataset.cgv) state.cgv = v.dataset.cgv; else state.cgm = v.dataset.cgm; save(); render(); return; }
+  const v = e.target.closest("[data-cgv],[data-cgm],[data-cgw]"); if (v){ if (v.dataset.cgw) state.cgw = v.dataset.cgw; else if (v.dataset.cgv) state.cgv = v.dataset.cgv; else state.cgm = v.dataset.cgm; save(); render(); return; }
   const r = e.target.closest(".pft tr[data-k]");
   if (r){ const p = projects().find(q => q.key === r.dataset.k); if (p){ state.sel = p.key; state.tab = p.pl ? "pl" : p.ex ? "ex" : "gr"; save(); render(); window.scrollTo(0, 0); } }
 });
@@ -2465,7 +2505,7 @@ function buildCopy(){
   const sheet = q(".sheet"); if (sheet) sheet.style.zoom = "";
   const data = Object.assign(JSON.parse(ser()), { snap: "copy-" + Date.now() });
   if (data.tab === "ck" || data.tab === "cg") data.tab = "pl";
-  const cg = q('.tab[data-t="cg"]'); if (cg) cg.remove(); delete data.cgv; delete data.cgm; delete data.cgc; // the consolidated report stays in the tool
+  const cg = q('.tab[data-t="cg"]'); if (cg) cg.remove(); delete data.cgv; delete data.cgm; delete data.cgw; delete data.cgp; delete data.cgc; // the consolidated report stays in the tool
   delete data.gs; // never send the Google Sheet link
   // the copy shows the figures only: no DRAFT marks, no Google Sheet source notes
   for (const m of Object.values(data.months || {})) for (const pl of Object.values(m.pl || {})){
@@ -2495,14 +2535,67 @@ $("savecopy").addEventListener("click", () => {
 });
 $("print").addEventListener("click", () => { anPrep(); setTimeout(() => window.print(), 150); });
 $("xlsx").addEventListener("click", () => exportExcel().catch(e => alert("Excel export failed: " + (e.message || e))));
+/* "Project by item" in Excel: the item is a drop-down, the projects sort themselves by overrun. The figures of every item are on the hidden sheet "Data" */
+function cgItemSheet(wb, ps, cur, { fill, line, font, RED, NAVY, HEAT }){
+  const LB = [], IT = []; let names = [];
+  for (const side of ["d", "i"]){ const D = cgData(ps, side); names = D.P.map(p => p.name);
+    for (const x of cgPick(D, side)){ const lab = [side === "i" ? "Indirect" : "Direct", x.sec, x.k === "*" ? "Total" : x.all ? "All " + x.name : x.name].filter(Boolean).join(" › ");
+      if (x.k === ((state.cgp || {})[cur] || "*") && side === cur) LB.sel = IT.length; LB.push(lab); IT.push(x.p); } }
+  const P = names.length, sel = LB.sel || 0, ws = wb.addWorksheet("Project by item", { pageSetup: { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 1, horizontalCentered: true, margins: { left: .3, right: .3, top: .4, bottom: .45, header: .2, footer: .2 } }, headerFooter: { oddFooter: "&L&8Project by item&R&8Page &P of &N" } });
+  const ds = wb.addWorksheet("Data", { state: "hidden" }), t0 = P + 5, t1 = t0 + LB.length - 1, ltr = c => ds.getColumn(c).letter;
+  // Data: rows 2–P+1 the chosen item per project (name, BAC, EAC, EV, AC, has it, sort key); below, every item × project
+  ds.getCell(1, 1).value = { formula: `MATCH('Project by item'!$B$5,$A$${t0}:$A$${t1},0)`, result: sel + 1 };
+  LB.forEach((l, n) => { ds.getCell(t0 + n, 1).value = l; names.forEach((_, i) => { const o = IT[n][i]; if (o && cgHas(o)) CG_F.forEach((f, m) => { ds.getCell(t0 + n, 2 + m * P + i).value = Math.round(o[f]); }); }); });
+  const now = names.map((n, i) => { const o = IT[sel][i]; return o && cgHas(o) ? { n, i, ...Object.fromEntries(CG_F.map(f => [f, Math.round(o[f])])) } : { n, i, no: 1, bac: 0, eac: 0, ev: 0, ac: 0 }; }), key = o => o.no ? 1e15 + o.i : o.bac - o.eac + o.i / 1000;
+  now.forEach((o, i) => { const r = i + 2, at = m => `INDEX($${ltr(2 + m * P + i)}$${t0}:$${ltr(2 + m * P + i)}$${t1},$A$1)`;
+    ds.getCell(r, 1).value = o.n; CG_F.forEach((f, m) => { ds.getCell(r, 2 + m).value = { formula: `N(${at(m)})`, result: o[f] }; });
+    ds.getCell(r, 6).value = { formula: `IF(ISNUMBER(${at(0)}),1,0)`, result: o.no ? 0 : 1 }; ds.getCell(r, 7).value = { formula: `IF(F${r}=1,B${r}-C${r}+${i}/1000,1E+15+${i})`, result: key(o) }; });
+  const rng = c => `Data!$${c}$2:$${c}$${P + 1}`, S = [...now].sort((a, b) => key(a) - key(b)), nR = now.filter(o => !o.no).length;
+  ws.columns = [2, 34, 12, 12, 12, 10, 38, 12, 12, 12, 8, 10, 4].map(w => ({ width: w })); ws.getColumn(13).hidden = true;
+  const put = (r, c, v, o = {}) => Object.assign(ws.getCell(r, c), { value: v, ...o }), mid = h => ({ horizontal: h, vertical: "middle" }), fx = (formula, result) => ({ formula, result });
+  put(1, 2, "ALSHOROUK · Cost Control Dep.", { font: font({ color: "5B6577" }) }); put(2, 2, "Project by Item", { font: font({ size: 18, bold: true, color: NAVY }), alignment: { vertical: "middle" } }); put(3, 2, `Cut off: ${monthLabel(state.month)}    ·    EGP millions`, { font: font({ bold: true, color: "5B6577" }) });
+  for (let c = 2; c <= 12; c++) ws.getCell(3, c).border = { bottom: line(NAVY, "medium") };
+  const im = /src="(data:image[^"]+)"/.exec(LOGO); if (im) ws.addImage(wb.addImage({ base64: im[1], extension: "jpeg" }), { tl: { col: 10.3, row: .1 }, ext: { width: 116, height: 52 } });
+  ws.getRow(2).height = 28; ws.getRow(3).height = 20; ws.getRow(4).height = 18; ws.getRow(5).height = 28; ws.getRow(6).height = 10;
+  put(4, 2, "Choose an item from the list  ▾", { font: font({ size: 9, bold: true, color: "5B6577" }), alignment: { vertical: "bottom" } });
+  ws.mergeCells(5, 2, 5, 5); const yl = line("C9A227"); put(5, 2, LB[sel], { font: font({ size: 12, bold: true, color: NAVY }), fill: fill("FFF6D6"), alignment: { ...mid("left"), indent: 1 }, border: { top: yl, bottom: yl, left: yl, right: yl } });
+  ws.getCell(5, 2).dataValidation = { type: "list", allowBlank: false, formulae: [`Data!$A$${t0}:$A$${t1}`], showErrorMessage: true, errorTitle: "Item", error: "Choose an item from the list" };
+  // head
+  [[2, 2, "", 0], [3, 7, "FORECAST", 1], [8, 11, "TO DATE", 1], [12, 12, "PROGRESS", 1]].forEach(([a, b, t]) => { if (b > a) ws.mergeCells(7, a, 7, b); ws.getCell(7, a).value = t; });
+  ["Project", "BAC", "EAC", "VAC", "VAC %", "Overrun / saving", "EV", "AC", "CV", "CPI", "EV / BAC"].forEach((t, i) => put(8, i + 2, t));
+  const sep = c => c === 3 || c === 7 || c === 8 || c === 12;
+  for (const r of [7, 8]) for (let c = 2; c <= 12; c++) Object.assign(ws.getCell(r, c), { fill: fill(r === 7 ? NAVY : "2F4A8A"), font: font({ bold: true, size: r === 7 ? 9 : 10, color: "FFFFFF" }), alignment: { ...mid(c === 2 ? "left" : "center"), indent: c === 2 ? 1 : 0 }, border: { left: line("FFFFFF", sep(c) ? "medium" : "hair") } });
+  ws.getRow(7).height = 19; ws.getRow(8).height = 24;
+  const r0 = 9, rT = r0 + P, MF = '#,##0.0,,;\\(#,##0.0,,\\);"–"', PF = '0.0%;\\(0.0%\\);"–"', cut = x => Math.abs(x) < 50000 ? 0 : x, big = Math.max(1, ...S.filter(o => !o.no).map(o => Math.abs(o.bac - o.eac)));
+  const line1 = (r, o, tot) => {
+    const g = (c, f, v, nf) => put(r, c, fx(tot ? f : `IF($M${r}=0,"",${f})`, o.no ? "" : v), { numFmt: nf }), raw = tot ? c => `SUM(${rng(c)})` : c => `INDEX(${rng(c)},$M${r})`, B = raw("B"), E = raw("C"), V = raw("D"), A = raw("E"), z = x => `IF(ABS(${x})<50000,0,${x})`, d = o.bac - o.eac, cv = o.ev - o.ac;
+    g(3, z(B), cut(o.bac), MF); g(4, z(E), cut(o.eac), MF); g(5, z(`(${B}-${E})`), cut(d), MF); g(6, `IF(${B}>0,(${B}-${E})/${B},"")`, o.bac > 0 ? d / o.bac : "", PF);
+    if (!tot) g(7, `REPT("█",ROUND(ABS(${B}-${E})/MAX(1,MAX(INDEX((${rng("F")}=1)*ABS(${rng("B")}-${rng("C")}),0)))*24,0))`, "█".repeat(Math.round(Math.abs(d) / big * 24)));
+    g(8, z(V), cut(o.ev), MF); g(9, z(A), cut(o.ac), MF); g(10, z(`(${V}-${A})`), cut(cv), MF); g(11, `IF(${A}>=50000,${V}/${A},"")`, o.ac >= 50000 ? o.ev / o.ac : "", "0.00"); g(12, `IF(${B}>0,${V}/${B},"")`, o.bac > 0 ? o.ev / o.bac : "", "0%");
+    for (let c = 2; c <= 12; c++){ const e = ws.getCell(r, c); e.font = font({ bold: tot || c === 5 || c === 2, size: c === 7 ? 9 : tot ? 10.5 : 10, color: tot || c === 2 ? NAVY : "1D2433" }); e.alignment = c === 2 ? { ...mid("left"), indent: 1 } : c === 7 ? mid("left") : mid("right");
+      if (tot) e.fill = fill("D3DBEA"); e.border = { top: tot ? line(NAVY, "medium") : line("E3E6EC"), bottom: tot ? line(NAVY, "medium") : line("E3E6EC"), ...(sep(c) ? { left: line("B9C4DA", "medium") } : {}) }; }
+    ws.getRow(r).height = tot ? 24 : 20;
+  };
+  S.forEach((o, n) => { const r = r0 + n; put(r, 13, fx(`IF(${n + 1}>SUM(${rng("F")}),0,MATCH(SMALL(${rng("G")},${n + 1}),${rng("G")},0))`, o.no ? 0 : o.i + 1)); put(r, 2, fx(`IF($M${r}=0,"",INDEX(${rng("A")},$M${r}))`, o.no ? "" : o.n)); line1(r, o, false); });
+  put(rT, 2, fx(`"Total, "&SUM(${rng("F")})&" projects"`, `Total, ${nR} projects`)); line1(rT, cgSum(now), true);
+  const bg = c => ({ fill: { type: "pattern", pattern: "solid", bgColor: { argb: "FF" + c } } }), red = { font: { color: { argb: "FF" + RED } } };
+  ws.addConditionalFormatting({ ref: `C${r0}:L${rT}`, rules: [{ type: "expression", priority: 1, formulae: [`AND(ISNUMBER(C${r0}),C${r0}<0)`], style: red }] });
+  ws.addConditionalFormatting({ ref: `G${r0}:G${rT - 1}`, rules: [{ type: "expression", priority: 2, formulae: [`AND(ISNUMBER($E${r0}),$E${r0}<0)`], style: { font: { color: { argb: "FFC4352B" } } } }, { type: "expression", priority: 3, formulae: [`AND(ISNUMBER($E${r0}),$E${r0}>0)`], style: { font: { color: { argb: "FF2A8A57" } } } }] });
+  const q = `IF(ISNUMBER($F${r0}),$F${r0},-1)`, lost = `AND(ISNUMBER($E${r0}),$E${r0}<0,`;
+  ws.addConditionalFormatting({ ref: `E${r0}:E${rT - 1}`, rules: [[`AND(ISNUMBER($E${r0}),$E${r0}>0)`, "hg"], [`${lost}${q}<=-0.2)`, "h3"], [`${lost}${q}<=-0.05)`, "h2"], [`${lost}${q}>-0.05)`, "h1"]].map(([f, h], i) => ({ type: "expression", priority: 4 + i, formulae: [f], style: bg(HEAT[h]) })) });
+  let r = rT + 2; ["Saving", "Overrun under 5%", "5–20%", "Over 20%"].forEach((t, i) => put(r, 3 + i, t, { fill: fill(HEAT[["hg", "h1", "h2", "h3"][i]]), font: font({ size: 8, bold: true }), alignment: { ...mid("center"), wrapText: true } }));
+  put(r, 2, "Colours: share of the project's BAC", { font: font({ size: 9, bold: true, color: "5B6577" }), alignment: { ...mid("left"), indent: 1 } }); ws.getRow(r).height = 24; r += 2;
+  put(r, 2, "Projects sort themselves by overrun, largest first. A project without the chosen item is not listed.", { font: font({ size: 9, color: "5B6577" }), alignment: { indent: 1 } });
+  ws.views = [{ state: "frozen", ySplit: 8, showGridLines: false, zoomScale: 100 }]; ws.pageSetup.printArea = "B1:L" + r;
+}
 /* Consolidated Grand Summary to Excel: laid out like the report, one sheet for Direct and one for Indirect, with sections that fold */
 async function exportCG(){
-  const ps = projects(), cur = state.cgv === "i" ? "i" : "d", shut = state.cgc || {}, wb = new ExcelJS.Workbook(), FN = "Segoe UI";
+  const ps = projects(), cur = state.cgv === "i" ? "i" : "d", view = state.cgw, shut = state.cgc || {}, wb = new ExcelJS.Workbook(), FN = "Segoe UI";
   const fill = c => ({ type: "pattern", pattern: "solid", fgColor: { argb: "FF" + c } }), line = (c, style = "thin") => ({ style, color: { argb: "FF" + c } }), font = (o = {}) => ({ name: FN, size: 10, ...o, color: { argb: "FF" + (o.color || "1D2433") } });
   const RED = "C00000", NAVY = "0C1F5C", M1 = '[>=50000]#,##0.0,,;[<=-50000]\\(#,##0.0,,\\);"–"', HEAT = { hg: "E0F2E7", h1: "FDF0EE", h2: "FAD3CC", h3: "F2A497" };
   for (const side of ["d", "i"]){
     const box = document.createElement("div"); // the report itself, every section open
-    state.cgv = side; state.cgc = {}; try { box.innerHTML = renderCG(ps); } finally { state.cgv = cur; state.cgc = shut; }
+    state.cgv = side; state.cgc = {}; state.cgw = "i"; try { box.innerHTML = renderCG(ps); } finally { state.cgv = cur; state.cgc = shut; state.cgw = view; }
     const q = s => box.querySelector(s), P = box.querySelectorAll("th.cgp").length, code = side === "i" ? 1 : 0, ncol = 1 + code + 8 + P, c1 = 2 + code, cP = c1 + 8, title = q(".ttl").textContent.trim();
     const ws = wb.addWorksheet(side === "i" ? "Indirect" : "Direct", { properties: { outlineProperties: { summaryBelow: false, summaryRight: false } },
       pageSetup: { paperSize: 8, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 1, horizontalCentered: true, margins: { left: .3, right: .3, top: .4, bottom: .45, header: .2, footer: .2 } },
@@ -2583,8 +2676,9 @@ async function exportCG(){
     ws.views = [{ state: "frozen", xSplit: 1 + code, ySplit: 10, showGridLines: false, zoomScale: 90 }];
     ws.pageSetup.printArea = "A1:" + ws.getColumn(ncol).letter + (r - 1);
   }
+  cgItemSheet(wb, ps, cur, { fill, line, font, RED, NAVY, HEAT });
   wb.calcProperties.fullCalcOnLoad = true;
-  wb.views = [{ activeTab: cur === "i" ? 1 : 0, firstSheet: 0, visibility: "visible" }];
+  wb.views = [{ activeTab: view === "p" ? 2 : cur === "i" ? 1 : 0, firstSheet: 0, visibility: "visible" }];
   // ExcelJS writes pageSetUpPr before outlinePr (Excel refuses the file) and marks every grouped row as collapsed: put both right in the sheet XML
   const add = wb.xlsx.addWorksheets;
   wb.xlsx.addWorksheets = function(zip, model){
@@ -2733,6 +2827,10 @@ async function exportExcel(){
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   window.__lastXlsx = buf;
 }
+$("main").addEventListener("change", e => {
+  if (e.target.id !== "cgpick") return;
+  state.cgp = { ...state.cgp, [state.cgv === "i" ? "i" : "d"]: e.target.value }; save(); render(); const n = $("cgpick"); if (n) n.focus();
+});
 $("main").addEventListener("change", e => {
   if (e.target.id !== "grlink") return;
   const p = projects().find(p => p.key === state.sel); if (!p || !p.gr) return;
