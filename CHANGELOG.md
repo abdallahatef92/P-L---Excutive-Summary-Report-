@@ -3,6 +3,11 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.16.1 – 2026-12-14
+- **Consolidated Grand Summary**
+  - Amounts with no package line in the PDF now sit in their own section (Civil, Architectural, MEP…) as "Not itemised in the PDF", instead of one row at the bottom. When a PDF has no MEP group at all, the rest of its Direct total is placed under MEP works, with a note. An amount that belongs to no group stays above the Total as "Not in any section of the PDF".
+  - Section headings fold: select a heading to show or hide its items, or use Expand all / Collapse all. Printing and Excel follow what is shown.
+
 ## 1.16.0 – 2026-12-14
 - **Consolidated Grand Summary** (new "Consolidated GS" tab): every project's Grand Summary items in one report, with Direct and Indirect apart. Each item shows BAC, EAC, VAC, AC, CV and CPI for all projects, then one column per project (VAC, CV, BAC, EAC or Actual cost), coloured by size of overrun. Select an item to see the lines behind it. Prints on one A3 page and exports to Excel.
   - Direct items are matched by name, because the projects use different codes. Indirect items follow the standard SF / SP / TR / SE / SS / CO codes; AZAD's own codes are placed under the nearest standard code.
