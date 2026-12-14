@@ -3,6 +3,15 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.16.0 – 2026-12-14
+- **Consolidated Grand Summary** (new "Consolidated GS" tab): every project's Grand Summary items in one report, with Direct and Indirect apart. Each item shows BAC, EAC, VAC, AC, CV and CPI for all projects, then one column per project (VAC, CV, BAC, EAC or Actual cost), coloured by size of overrun. Select an item to see the lines behind it. Prints on one A3 page and exports to Excel.
+  - Direct items are matched by name, because the projects use different codes. Indirect items follow the standard SF / SP / TR / SE / SS / CO codes; AZAD's own codes are placed under the nearest standard code.
+  - Each project's items add up to its own Direct and Indirect figures. Amounts with no line in the PDF are shown as "Rows missing from the PDFs".
+  - It stays in the tool: the saved copy does not include it.
+- **Figures check** on every Grand Summary: VAC, CV, package groups, Direct, Indirect and the Total are recalculated from the PDF's own figures, and only the differences are listed ("Wrong" or "Review") and outlined in the report.
+- **Recalculated figures**: shows the report with the wrong figures replaced, marked * with a note of the original. **Save recalculated PDF** prints that version. The figures read from the PDF are never changed.
+- **Printing** a long Grand Summary now always fits one A3 page.
+
 ## 1.15.2 – 2026-12-14
 - **Grand Summary reading** fixed for reports printed at a small scale (Badya):
   - Package names no longer land in the Cost Code column.

@@ -198,6 +198,25 @@ select{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6
   background:#1d2433;color:#fff;font:400 12px/1.45 "Segoe UI",Arial,sans-serif;padding:7px 10px;border-radius:6px;box-shadow:0 4px 14px #0003}
 @media print{.sheet .plt .pp{border-bottom:0}}
 /* Grand Summary ("Cost Report Grand Summary") */
+.gk{max-width:1320px;box-sizing:border-box;margin:0 auto 14px;background:#fff;border:1px solid #dfe5f0;border-left:4px solid #d0432a;border-radius:10px;font-size:13px;color:#22304f;overflow:hidden}
+.gk.ok{border-left-color:#2e9e5b}
+.gkh{display:flex;align-items:center;gap:9px;padding:10px 14px;cursor:pointer;list-style:none}.gkh::-webkit-details-marker{display:none}.gk.ok .gkh{cursor:default}
+details.gk>.gkh::after{content:"▾";margin-left:auto;color:#6f7f9f;transition:transform .15s}details.gk:not([open])>.gkh::after{transform:rotate(-90deg)}
+.gki{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;background:#d0432a;color:#fff;font-weight:700;font-size:12px}.gk.ok .gki{background:#2e9e5b}
+.gk table{width:100%;border-collapse:collapse}.gk th{font-weight:600;color:#5d6c8c;text-align:left;padding:6px 10px;background:#f5f7fb;border-top:1px solid #e6ebf4}
+.gk td{padding:7px 10px;border-top:1px solid #eef1f7;vertical-align:top}.gk .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.gk td.b{font-weight:600}.gk td i{color:#b03a22}
+.gk td small{display:block;color:#6b7897;font-size:11.5px}.gk tr[data-grc]{cursor:pointer}.gk tr[data-grc]:hover td{background:#f5f8ff}
+.gkt{display:inline-block;min-width:48px;text-align:center;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:700}.gkt.bad{background:#fde4df;color:#a92c16}.gkt.rev{background:#fff0d2;color:#8a5a00}
+.gko{padding:9px 14px;border-top:1px solid #eef1f7;color:#5d6c8c}.gko button{font:inherit;color:#1b4aa0;background:#eef3fd;border:0;border-radius:20px;padding:3px 10px;margin-left:6px;cursor:pointer}
+@media screen{.sheet.gr .gt td.gx{box-shadow:inset 0 0 0 2px #d0432a}.sheet.gr .gt td.gw{box-shadow:inset 0 0 0 2px #e39a12}.sheet.gr .gt td.hit{animation:grhit 1.6s}}
+@keyframes grhit{0%,60%{background:#ffe27a;color:#111}}
+@media print{.gk{display:none!important}}
+.gkb{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid #eef1f7;color:#5d6c8c;flex-wrap:wrap}.gkb button{font:inherit;cursor:pointer}
+.gks{display:inline-flex;border:1px solid #cfd8ea;border-radius:8px;overflow:hidden}.gks button{border:0;background:#fff;color:#42526f;padding:5px 11px}.gks button.on{background:#14285a;color:#fff;font-weight:600}
+.gkn{flex:1}.gkp{border:0;border-radius:8px;background:#1b4aa0;color:#fff;font-weight:600;padding:6px 13px}
+.sheet.gr .gt td.gc{position:relative;font-weight:700}.sheet.gr .gt td.gc::after{content:"*";position:absolute;right:1px;top:1px;font-size:11px}
+@media screen{.sheet.gr .gt td.gc{box-shadow:inset 0 0 0 2px #2e9e5b}}
+.gnote{margin-top:9px;font-size:11.5px;color:#333}
 .sheet.gr{width:1320px;padding:24px 28px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.25}
 .gsh2{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:20px;margin-bottom:10px}
 .sheet .gbox{width:auto;border-collapse:collapse;font-size:12px}
@@ -356,6 +375,19 @@ body.dragging main{outline:3px dashed var(--accent);outline-offset:-10px}
   .sheet.pl{width:800px;max-width:none;padding:14px 26px 18px}
   .sheet.pl .shead{margin:0 0 26px}
 }
+/* ===== consolidated Grand Summary ===== */
+.sheet.cg .vbar{display:flex;align-items:center;gap:10px}.cgs{color:#5b6577;font-size:14px;margin-left:14px}
+.sheet.pf.cg .pft td{padding:5px 7px}.sheet.pf.cg .pft td.pn,.sheet.pf.cg .pft td.cl{white-space:nowrap;max-width:none;min-width:250px;font-weight:500}
+.sheet.pf.cg .pft td.pn em{font-style:normal;font-weight:400;font-size:12px;color:#8a94a8;margin-left:8px}
+.sheet.pf.cg .pft th.cgp{min-width:74px;max-width:96px;white-space:normal}
+.sheet.pf.cg .pft tr.cgg td{background:#e8ecf3;font-weight:700}.sheet.pf.cg .pft tr.cgg td.pn{font-weight:700}
+.cgleg{margin-top:10px;font-size:13px;color:#42526f}
+.cgi[data-cgk]{cursor:pointer}.sheet.pf.cg .pft tr.cgi[data-cgk]:hover td.pn{background:#f1f5fd}
+.cgx{display:inline-block;width:0;height:0;border:4px solid transparent;border-left:6px solid #8a94a8;margin:0 5px 0 4px;transition:transform .12s}.cgi.on .cgx{transform:rotate(90deg) translate(2px,2px)}
+.sheet.pf.cg .pft tr.cgl td{background:#fafbfd;font-size:13.5px;padding-top:3px;padding-bottom:3px}.sheet.pf.cg .pft tr.cgl td.cl{padding-left:26px;color:#42526f}.sheet.pf.cg .pft tr.cgl small{color:#8a94a8;font-size:12px}
+.sheet.pf.cg .pft td.hg,.cgk.hg{background:#e0f2e7}.sheet.pf.cg .pft td.h1,.cgk.h1{background:#fdf0ee}.sheet.pf.cg .pft td.h2,.cgk.h2{background:#fad3cc}.sheet.pf.cg .pft td.h3,.cgk.h3{background:#f2a497}
+.sheet.pf.cg .pft td.h3 .negv{color:#8f1410}.cgk{display:inline-block;padding:2px 10px;border-radius:4px;margin-right:6px;font-weight:600}
+@media print{.cgx{display:none}.sheet.cg td,.cgk{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 /* ===== portfolio sheet ===== */
 .sheet.pf{width:max-content;padding:20px 24px 18px;font-family:"Segoe UI",Arial,sans-serif;color:#1d2433}
 .pfhead{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:3px solid #0c1f5c;padding-bottom:12px}
@@ -488,7 +520,7 @@ table.anmx tr.tot td{border-top:2px solid #0c1f5c;font-weight:700}
   <div class="brand">Project Reports <span class="ver" title="App version and build date">v__VERSION__</span></div>
   <label class="psel msel"><span>Month</span><select id="msel"></select></label>
   <label class="psel"><span>Project</span><select id="psel"></select></label>
-  <nav class="ttabs"><button class="tab" data-t="pl">P&amp;L Report</button><button class="tab" data-t="ex">Executive Summary</button><button class="tab" data-t="gr">Grand Summary</button><button class="tab" data-t="pf">Portfolio</button><button class="tab" data-t="an">Analysis</button></nav>
+  <nav class="ttabs"><button class="tab" data-t="pl">P&amp;L Report</button><button class="tab" data-t="ex">Executive Summary</button><button class="tab" data-t="gr">Grand Summary</button><button class="tab" data-t="cg">Consolidated GS</button><button class="tab" data-t="pf">Portfolio</button><button class="tab" data-t="an">Analysis</button></nav>
   <span class="grow"></span>
   <button class="ibtn gsq" id="gsq" hidden title="Refresh from Google Sheet" aria-label="Refresh from Google Sheet"><svg viewBox="0 0 16 20" width="15" height="19" aria-hidden="true"><path d="M2 0h8l6 6v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2z" fill="#0F9D58"/><path d="M10 0l6 6h-4a2 2 0 0 1-2-2z" fill="#87CEAC"/><rect x="3.5" y="9" width="9" height="7" rx=".6" fill="#fff"/><path d="M3.5 11.5h9M3.5 14h9M7 9v7" stroke="#0F9D58" stroke-width="1"/></svg><svg class="gqa" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button>
   <button class="ibtn" id="savecopy" title="Save a copy with the data inside (to send to someone)" aria-label="Save a copy with data"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg></button>
@@ -561,7 +593,7 @@ function cmpMonth(){
 const cmpPicker = (k) => { const ks = monthKeys().filter(x => Object.keys(state.months[x].pl || {}).length);
   const opt = (sel, skip) => ks.filter(x => x !== skip).slice().reverse().map(x => `<option value="${x}" ${x === sel ? "selected" : ""}>${monthLabel(x)}</option>`).join("");
   return `<span class="cmpk"><select data-cmpa>${opt(state.month)}</select><span>compared with</span><select data-cmpb>${opt(k, state.month)}</select></span>`; };
-const vSwitch = (attr, cur, a, b) => `<span class="vsw">${[a, b].map(([v, t]) => `<button ${attr}="${v}" class="${cur === v ? "on" : ""}">${t}</button>`).join("")}</span>`;
+const vSwitch = (attr, cur, ...l) => `<span class="vsw">${l.map(([v, t]) => `<button ${attr}="${v}" class="${cur === v ? "on" : ""}">${t}</button>`).join("")}</span>`;
 // variance cell: sense 1 = higher is better, -1 = higher is worse, 0 = neutral
 function dCell(v, sense, txt, x = ""){
   if (v == null || !isFinite(v)) return `<td class="v ${x}"></td>`;
@@ -586,7 +618,7 @@ function adopt(d){
   const has = d => d && (d.months || (d.pl && d.ex));
   if (has(emb) && !(ls && ls.snap === emb.snap)) adopt(emb); else adopt(has(ls) ? ls : null);
 }
-const ser = () => JSON.stringify({ months:state.months, month:state.month, sel:state.sel, tab:state.tab, anb:state.anb, snap:state.snap, pfv:state.pfv, plv:state.plv, cmp:state.cmp, gs:state.gs });
+const ser = () => JSON.stringify({ months:state.months, month:state.month, sel:state.sel, tab:state.tab, anb:state.anb, snap:state.snap, pfv:state.pfv, plv:state.plv, cmp:state.cmp, cgv:state.cgv, cgm:state.cgm, gs:state.gs });
 const save = () => { try { localStorage.setItem(KEY, ser()); } catch(e){} dbSave(); };
 
 /* ---------- data file: one local JSON file holds every month ---------- */
@@ -1557,6 +1589,72 @@ function renderEX(ex, ps){
   return html;
 }
 
+/* recalculate a Grand Summary from its own figures: VAC, CV, package groups, sections and the Total */
+const GR_LBL = ex => ({ pre: "Preliminary Budget", bac: "BAC", eac: "EAC", vac: "VAC", ev: ex.ev || "EV", ac: "AC", cv: "CV" });
+function grCheck(g){
+  const N = s => { const x = num(s); return isNaN(x) ? null : x; }, out = [], fix = new Map(), L = GR_LBL(g);
+  const val = (r, k) => fix.has(r) && k in fix.get(r) ? fix.get(r)[k] : N(r.v[k]) || 0;
+  const add = (r, k, want, how, tol, bad, hint) => { const pdf = N(r.v[k]), d = (pdf || 0) - want;
+    if (Math.abs(d) > tol && !out.some(o => o.r === r && o.k === k)) out.push({ r, k, i: g.rows.indexOf(r), pdf, want, d, how, bad, hint: hint || "" }); };
+  for (const r of g.rows){
+    if (r.calc) continue;
+    for (const [k, a, b] of [["vac", "bac", "eac"], ["cv", "ev", "ac"]]){
+      if (N(r.v[a]) == null && N(r.v[b]) == null) continue;
+      const w = (N(r.v[a]) || 0) - (N(r.v[b]) || 0), n = out.length;
+      add(r, k, w, `${L[a]} − ${L[b]}`, 2, true, N(r.v[k]) == null ? "blank in the PDF" : "");
+      if (out.length > n) fix.set(r, { ...fix.get(r), [k]: w }); // one wrong cell is reported once, not again in its totals
+    }
+  }
+  const sum = (p, ch, what, bad) => {
+    if (!ch.length || p.calc) return;
+    const own = ch.filter(r => !ch.some(o => o !== r && o.code && r.code.startsWith(o.code + "-"))); // without the detail rows of another row
+    for (const k of GR_NUM){
+      const S = l => l.reduce((a, r) => a + val(r, k), 0), v = val(p, k), tol = Math.max(2, ch.length / 2 + 1);
+      const a = S(ch), b = S(own), w = Math.abs(v - b) < Math.abs(v - a) ? b : a, d = v - w;
+      const same = Math.abs(d) > tol && d < 0 && ch.find(r => Math.abs(val(r, k) + d) <= 2);
+      add(p, k, w, what, tol, bad, same ? `same as “${same.name}”: not added in` : d > 0 && !bad ? "rows missing from the PDF, or not filled in" : d > 0 ? "includes an amount not shown in the PDF" : "");
+    }
+  };
+  let sec = null, subs = [], sub = null, pk = [];
+  const endSub = () => { if (sub) sum(sub, pk, "sum of its packages", false); sub = null; pk = []; };
+  const endSec = () => { endSub(); if (sec) sum(sec, subs, "sum of its groups", false); sec = null; subs = []; };
+  for (const r of g.rows){
+    if (r.type === "sec"){ endSec(); sec = r; } else if (r.type === "tot") endSec();
+    else if (r.type === "sub"){ endSub(); sub = r; subs.push(r); } else pk.push(r);
+  }
+  endSec();
+  const t = grTotal(g), secs = g.rows.filter(r => r.type === "sec");
+  if (t) sum(t, secs, secs.map(r => r.code).join(" + "), true);
+  return out.sort((a, b) => b.bad - a.bad || a.i - b.i);
+}
+const grN = x => x == null ? "" : Math.abs(x) < .5 ? "-" : x < 0 ? "(" + Math.abs(Math.round(x)).toLocaleString("en-US") + ")" : Math.round(x).toLocaleString("en-US");
+let grOpen = true;
+function renderGRK(ex, ck, ps){
+  const L = GR_LBL(ex), oth = ps.filter(p => p.gr && p.gr !== ex).map(p => [p, grCheck(p.gr).length]).filter(x => x[1]);
+  const other = oth.length ? `<div class="gko">Also to check: ${oth.map(([p, n]) => `<button data-grp="${esc(p.key)}">${esc(p.name)} <b>${n}</b></button>`).join("")}</div>` : "";
+  if (!ck.length) return `<div class="gk ok"><div class="gkh"><span class="gki">✓</span><b>Figures check</b><span>All figures add up.</span></div>${other}</div>`;
+  const nb = ck.filter(c => c.bad).length, nw = ck.length - nb;
+  return `<details class="gk" id="grk" ${grOpen ? "open" : ""}><summary class="gkh"><span class="gki">!</span><b>Figures check</b><span>${[nb ? `${nb} wrong` : "", nw ? `${nw} to review` : ""].filter(Boolean).join(", ")}. The other figures add up.</span></summary>
+    ${nb ? `<div class="gkb"><span>Report shows</span><span class="gks"><button data-grfix="0" class="${ex.fixed ? "" : "on"}">Figures as in the PDF</button><button data-grfix="1" class="${ex.fixed ? "on" : ""}">Recalculated figures</button></span>
+      <span class="gkn">${ex.fixed ? `${nb === 1 ? "The wrong figure is" : `The ${nb} wrong figures are`} replaced and marked * in the report. ${nw ? "Figures to review stay as printed." : ""}` : ""}</span>
+      <button class="gkp" data-grpdf>Save recalculated PDF</button></div>` : ""}
+    <table><tr><th></th><th>Row</th><th>Column</th><th class="r">In the PDF</th><th class="r">Calculated</th><th class="r">Difference</th><th>How it is calculated</th></tr>
+    ${ck.map(c => `<tr data-grc="${c.i}-${c.k}"><td><span class="gkt ${c.bad ? "bad" : "rev"}">${c.bad ? "Wrong" : "Review"}</span></td><td class="b">${esc([c.r.type === "pk" ? c.r.code : "", c.r.name].filter(Boolean).join(" "))}</td><td>${L[c.k]}</td>
+      <td class="r">${c.pdf == null ? "<i>blank</i>" : grN(c.pdf)}</td><td class="r b">${grN(c.want)}</td><td class="r">${grN(c.d)}</td><td>${esc(c.how)}${c.hint && c.pdf != null ? `<small>${esc(c.hint)}</small>` : ""}</td></tr>`).join("")}</table>${other}</details>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-grp]"); if (b){ state.sel = b.dataset.grp; render(); return; }
+  const fx = e.target.closest("[data-grfix],[data-grpdf]");
+  if (fx){
+    const p = projects().find(p => p.key === state.sel); if (!p || !p.gr) return;
+    const pdf = "grpdf" in fx.dataset; p.gr.fixed = pdf || fx.dataset.grfix === "1"; save(); render();
+    if (pdf) $("print").click();
+    return;
+  }
+  const r = e.target.closest("[data-grc]"), c = r && document.getElementById("grc-" + r.dataset.grc);
+  if (c){ c.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" }); c.classList.remove("hit"); void c.offsetWidth; c.classList.add("hit"); }
+});
+document.addEventListener("toggle", e => { if (e.target.id === "grk") grOpen = e.target.open; }, true);
 const grInd = s => { const m = /\b([YRBG])$/.exec(String(s || "").trim()); return m ? "i" + m[1] : s ? "iO" : ""; };
 function renderGR(ex, ps){
   const I = ex.info || {};
@@ -1564,9 +1662,15 @@ function renderGR(ex, ps){
   const cur = (ps.find(p => p.gr === ex && p.pl) || {}).key || "none";
   let html = opts.length ? `<div class="link">Grand Summary “${esc(ex.name)}” belongs to
     <select id="grlink"><option value="none">— not linked —</option>${opts.map(n => `<option ${n === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>` : "";
-  const n = v => `<td class="n">${esc(v || "")}</td>`, ind = v => `<td class="ind ${grInd(v)}">${esc(v || "")}</td>`;
+  const ck = grCheck(ex); html += renderGRK(ex, ck, ps);
+  const n = (r, k) => { const c = ck.find(c => c.r === r && c.k === k);
+    const fx = c && c.bad && ex.fixed;
+    return `<td class="n${c ? fx ? " gc" : c.bad ? " gx" : " gw" : ""}"${c ? ` id="grc-${c.i}-${k}" title="${fx ? `In the PDF: ${c.pdf == null ? "blank" : grN(c.pdf)}` : `Calculated: ${grN(c.want)} (${esc(c.how)})`}"` : ""}>${esc(fx ? grN(c.want) : r.v[k] || "")}</td>`; };
+  const fixed = ex.fixed ? ck.filter(c => c.bad) : [];
+  const note = fixed.length ? `<div class="gnote"><b>* Recalculated from the figures in this report:</b> ${fixed.map(c => `${esc(c.r.name)} – ${GR_LBL(ex)[c.k]} = ${esc(c.how)} = ${grN(c.want)} (${c.pdf == null ? "blank" : grN(c.pdf)} in the original)`).join("; ")}</div>` : "";
+  const ind = v => `<td class="ind ${grInd(v)}">${esc(v || "")}</td>`;
   const row = r => `<tr class="g${r.type}"><td class="cd">${esc(r.type === "sec" ? r.code : r.type === "tot" ? "" : r.code)}</td><td class="pk">${esc(r.name)}${r.calc ? `<small class="gcalc">calculated: ${esc(r.calc)} – not in the PDF</small>` : ""}</td>
-    ${n(r.v.pre)}${n(r.v.bac)}${n(r.v.eac)}${n(r.v.vac)}${ind(r.v.fi)}<td class="gap"></td>${n(r.v.ev)}${n(r.v.ac)}${n(r.v.cv)}${ind(r.v.ti)}</tr>`;
+    ${n(r, "pre")}${n(r, "bac")}${n(r, "eac")}${n(r, "vac")}${ind(r.v.fi)}<td class="gap"></td>${n(r, "ev")}${n(r, "ac")}${n(r, "cv")}${ind(r.v.ti)}</tr>`;
   html += `<div class="sheetwrap"><div class="sheet gr">
     <div class="gsh2">
       <table class="gbox"><tr><td>Project</td><td><b>${esc(I.project)}</b></td></tr><tr><td>Cut off Date</td><td><b>${esc(I.cutoff)}</b></td></tr></table>
@@ -1581,9 +1685,117 @@ function renderGR(ex, ps){
       <tr class="hd"><th>Cost Code</th><th>Package</th><th>Preliminary<br>Budget-Rev01</th><th>BAC</th><th>EAC</th><th class="vh">VAC</th><th>Forecasting Indicator</th><th class="gap"></th><th>${esc(ex.ev || "EV")}</th><th>AC</th><th class="vh">CV</th><th>To Date Indicator</th></tr>
       ${ex.rows.map(row).join("")}
     </table>
-    <div class="gfoot"><span>ALSHOROUK · Cost Control Dep.</span><span>${esc(ex.file || "")}</span></div>
+    ${note}<div class="gfoot"><span>ALSHOROUK · Cost Control Dep.</span><span>${esc(ex.file || "")}</span></div>
   </div></div>`;
   return html;
+}
+
+/* ===== Consolidated Grand Summary: every project's items side by side, Direct and Indirect apart ===== */
+const CG_DIR = [["Civil works", ["Earthwork", "Concrete", "Reinforcement steel"]],
+  ["Architectural works", ["Masonry", "Insulation (thermal & moisture)", "Metals", "Wood, plastics & composites", "Doors & windows", "Finishes", "Specialties & furnishings"]],
+  ["MEP works", ["Mechanical & plumbing", "Electrical & low current", "MEP (not split)"]],
+  ["Other direct", ["External works & fences", "Provisional sums & added scope", "Fluctuation & adjustments", "Other items"]]];
+function cgDirect(r, sub){ // the projects use different codes for the same work, so Direct is matched by name
+  const n = r.name.toLowerCase().trim(), is = re => re.test(n);
+  if (/fluct/i.test(sub) || is(/fluct|vat adj/)) return "Fluctuation & adjustments";
+  if (/add scope|provisional/i.test(sub) || is(/provisional sum/)) return "Provisional sums & added scope";
+  if (is(/excavat|backfill|replacement|earthwork|site construction/)) return "Earthwork";
+  if (is(/steel reinf|rft|reinforced steel|reinforcement steel/) || (/civil/i.test(sub) && is(/^steel/))) return "Reinforcement steel";
+  if (is(/concrete/)) return "Concrete";
+  if (is(/mason/)) return "Masonry";
+  if (is(/insul|moisture|thermal/)) return "Insulation (thermal & moisture)";
+  if (is(/wood|trim/)) return "Wood, plastics & composites";
+  if (is(/door|opening|window/)) return "Doors & windows";
+  if (is(/metal|structural steel/)) return "Metals";
+  if (is(/mep /)) return "MEP (not split)";
+  if (is(/plaster|paint|floor|finish|tile|gypsum|cladding|countertop/)) return "Finishes";
+  if (is(/special(i)?ties|furnish/)) return "Specialties & furnishings";
+  if (is(/plumb|mech|hvac|fire|wet net|utilit/)) return "Mechanical & plumbing";
+  if (is(/elec|light current|commun/)) return "Electrical & low current";
+  if (is(/exterior|external|fence|landscape/)) return "External works & fences";
+  return "Other items";
+}
+const CG_IND = [["Personnel and manning", "SF", { "SF-01": "Staff salaries", "SF-01-01": "Company labor", "SF-02": "In-direct labor", "SF-03": "Arab fees & site guarding" }],
+  ["Site preliminaries", "SP", { "SP-01": "Mobilization / de-mob", "SP-02": "Staff / labor accommodation", "SP-03": "Temporary roads & leveling", "SP-09": "Offices furniture (inc. air conditions)", "SP-10": "Water & wastewater networks", "SP-11": "Power & lighting networks", "SP-14": "Sign boards / temporary fences / marketing", "SP-15": "IT expense", "SP-16": "Office consumables & stationery", "SP-17": "Hospitality & welfare", "SP-18": "Medical expenses, first aid", "SP-19": "Monthly consumption (water, power, telephone…)", "SP-20": "Safety gear & tools", "SP-28": "Tips & other expenses", "SP-29": "Printing, papers, toners", "SP-x": "Other, no matching code" }],
+  ["Transportation", "TR", { "TR-01": "Transportation expenses", "TR-02": "Material transportation" }],
+  ["Equipment, vehicles & tools", "SE", { "SE-01": "Tower / mobile cranes", "SE-03": "Loaders / forklift", "SE-05": "Buckets / bobcat", "SE-07": "Trucks / trailer", "SE-08": "Vibrators / welding / air compressors", "SE-11": "Generators", "SE-12": "Surveying equipment", "SE-13": "Light scaffolding", "SE-14": "Safety gear & tools", "SE-16": "FW / steel workshop equipment", "SE-17": "Other equipment, tools & consumables", "SE-18": "Fuel & oils", "SE-19": "Spare parts & maintenance", "SE-20": "Wooden formwork", "SE-x": "Other, no matching code" }],
+  ["Engineering / site support", "SS", { "SS-01": "Design fees / shop drawings / consultancy", "SS-02": "Laboratory", "SS-03": "Geotechnical reports / soil tests" }],
+  ["Owner / consultant expenses", "CO", { "CO-01": "Client & engineer expenses", "CO-02": "Owner / consultant deductions", "CO-03": "Client mobilization" }]];
+// AZAD has its own indirect codes (R-AZAD.IN-…): the nearest standard code for each
+const CG_AZ = { "02-1": "SF-01", "03-1": "SE-x", "03-2": "SE-19", "03-3": "SE-18", "03-4-05": "SE-x", "03-4": "SF-02", "04-0-01": "SP-01", "04-1": "SP-x", "04-2": "SP-x", "04-3": "SP-09", "04-4": "SP-16", "04-5": "SP-19", "04-6": "SP-19", "04-7": "SP-17", "04-8": "SP-14", "04-9": "SE-17",
+  "05-1": "SS-02", "05-2-06": "SF-03", "05-2": "SF-02", "05-3": "SP-02", "05-4": "SP-02", "05-5": "SP-20", "05-6": "SP-x", "05-7": "SS-01", "05-8": "SE-13", "05-9": "SE-13", "06-1": "SP-x", "06-2": "TR-02", "06-3": "SP-28" };
+function cgIndirect(r){
+  const c = r.code.toUpperCase().replace(/\s+/g, ""), z = /\.IN-(.+)$/.exec(c);
+  if (z){ let k = z[1]; while (k && !CG_AZ[k]) k = k.replace(/-?[^-]*$/, ""); return CG_AZ[k] || "SP-x"; }
+  const m = /^(SF|SP|TR|SE|SS|CO)-?0*(\d+)(-\d+)?$/.exec(c);
+  return m ? m[1] + "-" + m[2].padStart(2, "0") + (m[3] || "") : "SP-x";
+}
+const CG_F = ["bac", "eac", "ev", "ac"], CG_HID = "Not itemised in the PDF", cgOpen = new Set();
+function cgData(ps, side){
+  const N = s => { const x = num(s); return isNaN(x) ? 0 : x; }, re = side === "i" ? /^ind/i : /^direct/i, P = ps.filter(p => p.gr), items = {}, names = {}, tot = {};
+  const put = (k, i, o, line) => { const it = items[k] = items[k] || { p: {}, lines: [] }, a = it.p[i] = it.p[i] || { bac: 0, eac: 0, ev: 0, ac: 0 }; CG_F.forEach(f => a[f] += o[f]); if (line) it.lines.push({ i, ...o, ...line }); };
+  P.forEach((p, i) => {
+    const pk = []; let sec = "", sub = "";
+    for (const r of p.gr.rows){ if (r.type === "sec"){ sec = r.code || r.name; sub = ""; if (re.test(sec)) tot[i] = Object.fromEntries(CG_F.map(f => [f, N(r.v[f])])); } else if (r.type === "sub") sub = r.name; else if (r.type === "pk" && re.test(sec)) pk.push({ r, sub }); }
+    const own = Object.fromEntries(CG_F.map(f => [f, 0]));
+    for (const { r, sub } of pk){
+      const ch = pk.filter(x => x.r !== r && r.code && x.r.code.startsWith(r.code + "-")); // a row that only adds up the rows below it
+      if (ch.length && N(r.v.bac) + N(r.v.eac) && ["bac", "eac"].every(f => Math.abs(N(r.v[f]) - ch.reduce((a, x) => a + N(x.r.v[f]), 0)) <= ch.length)) continue;
+      const o = Object.fromEntries(CG_F.map(f => [f, N(r.v[f])])), k = side === "i" ? cgIndirect(r) : cgDirect(r, sub);
+      CG_F.forEach(f => own[f] += o[f]); if (!names[k]) names[k] = r.name;
+      put(k, i, o, { code: r.code, name: r.name });
+    }
+    // rows hidden in the PDF: keep them, so each project still ends at its own Direct / Indirect figure
+    const t = tot[i] = tot[i] || own, d = Object.fromEntries(CG_F.map(f => [f, Math.abs(t[f] - own[f]) > 100 ? t[f] - own[f] : 0])); // under 100: rounding
+    if (CG_F.some(f => Math.abs(d[f]) > 1000)) put(CG_HID, i, d);
+  });
+  const groups = (side === "i" ? CG_IND.map(([n, pre, m]) => [n, [...new Set([...Object.keys(m), ...Object.keys(items).filter(k => k.startsWith(pre + "-"))])].sort((a, b) => a.endsWith("x") - b.endsWith("x") || a.localeCompare(b)).map(k => [k, m[k] || names[k], k.endsWith("x") ? "" : k])]) : CG_DIR.map(([n, l]) => [n, l.map(k => [k, k, ""])]))
+    .map(([n, l]) => [n, l.filter(([k]) => items[k] && Object.values(items[k].p).some(o => CG_F.some(f => o[f])))]).filter(g => g[1].length);
+  return { P, items, tot, groups };
+}
+const CG_M = [["vac", "VAC"], ["cv", "CV"], ["bac", "BAC"], ["eac", "EAC"], ["ac", "Actual cost"]];
+function renderCG(ps){
+  const side = state.cgv === "i" ? "i" : "d", ms = CG_M.some(m => m[0] === state.cgm) ? state.cgm : "vac", ml = CG_M.find(m => m[0] === ms)[1], D = cgData(ps, side), { P, items, tot } = D;
+  const bar = `<div class="vbar">${vSwitch("data-cgv", side, ["d", "Direct"], ["i", "Indirect"])}<span class="cgs">Project columns show</span>${vSwitch("data-cgm", ms, ...CG_M)}</div>`;
+  const get = (o, m) => m === "vac" ? o.bac - o.eac : m === "cv" ? o.ev - o.ac : o[m];
+  const sum = l => l.reduce((a, o) => { CG_F.forEach(f => a[f] += o[f]); return a; }, { bac: 0, eac: 0, ev: 0, ac: 0 });
+  const mm = v => Math.abs(v / 1e6).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const txt = v => mm(v) === "0.0" ? "–" : v < 0 ? `<span class="negv">(${mm(v)})</span>` : mm(v);
+  const FM = ` data-f='#,##0;[Red](#,##0);"–"'`;
+  const c = (v, x = "") => `<td class="v ${x}" data-r="${Math.round(v)}"${FM}>${txt(v)}</td>`;
+  const share = (v, b) => b > 0 ? v / b : v < 0 ? -1 : 0;
+  const heat = o => { if (ms !== "vac" && ms !== "cv") return ""; const v = get(o, ms); if (mm(v) === "0.0") return ""; const r = share(v, ms === "vac" ? o.bac : o.ev); return v > 0 ? "hg" : r <= -.2 ? "h3" : r <= -.05 ? "h2" : "h1"; };
+  const pct = (v, b, x = "") => `<td class="v ${x}">${b > 0 && Math.abs(v / b) >= .0005 ? v < 0 ? `<span class="negv">(${Math.abs(v / b * 100).toFixed(1)}%)</span>` : (v / b * 100).toFixed(1) + "%" : ""}</td>`;
+  const left = o => c(o.bac, "sep") + c(o.eac) + c(get(o, "vac"), "b") + pct(get(o, "vac"), o.bac) + c(o.ac, "sep") + c(get(o, "cv")) + `<td class="v c">${o.ac > 0 ? (o.ev / o.ac).toFixed(2) : ""}</td>`;
+  const cells = (pp, h = true) => P.map((p, i) => pp[i] ? c(get(pp[i], ms), (i ? "" : "sep ") + (h ? heat(pp[i]) : "")) : `<td class="v${i ? "" : " sep"}"></td>`).join("");
+  const T = sum(Object.values(tot)), nm = p => esc(p.name) + cfTag(p), rowOf = (k, name, code) => {
+    const it = items[k], o = sum(Object.values(it.p)), on = cgOpen.has(side + k), can = it.lines.length;
+    let h = `<tr class="cgi${on ? " on" : ""}"${can ? ` data-cgk="${esc(side + k)}" title="Show the lines behind this item"` : ""}><td class="pn">${can ? `<i class="cgx"></i>` : ""}${esc(name)}${code ? `<em>${esc(code)}</em>` : ""}</td>${left(o)}${cells(it.p)}</tr>`;
+    if (on) h += it.lines.filter(l => CG_F.some(f => l[f])).sort((a, b) => (a.bac - a.eac) - (b.bac - b.eac)).map(l => `<tr class="cgl"><td class="cl">${esc(P[l.i].name)} <small>${esc(l.code)} ${esc(l.name)}</small></td>${left(l)}${P.map((p, i) => i === l.i ? c(get(l, ms), i ? "" : "sep") : `<td class="${i ? "" : "sep"}"></td>`).join("")}</tr>`).join("");
+    return h;
+  };
+  const body = D.groups.map(([n, l]) => {
+    const pp = {}; l.forEach(([k]) => Object.entries(items[k].p).forEach(([i, o]) => pp[i] = pp[i] ? sum([pp[i], o]) : { ...o }));
+    return `<tr class="cgg"><td class="pn">${esc(n)}</td>${left(sum(Object.values(pp)))}${cells(pp, false)}</tr>` + l.map(([k, name, code]) => rowOf(k, name, code)).join("");
+  }).join("") + (items[CG_HID] ? `<tr class="cgg"><td class="pn">Rows missing from the PDFs</td>${left(sum(Object.values(items[CG_HID].p)))}${cells(items[CG_HID].p, false)}</tr>` : "");
+  const all = D.groups.flatMap(g => g[1]).map(([k, n]) => [n, get(sum(Object.values(items[k].p)), "vac")]).sort((a, b) => a[1] - b[1])[0], wp = P.map((p, i) => [p.name, get(tot[i], "vac")]).sort((a, b) => a[1] - b[1])[0];
+  const vac = get(T, "vac"), cv = get(T, "cv"), cpi = T.ac ? T.ev / T.ac : null, S = side === "i" ? "Indirect" : "Direct";
+  const card = (l, v, t, k = "") => `<div class="kc ${k}"><div class="l">${l}</div><div class="kv">${v}</div><div class="s">${t}</div></div>`, M = v => mm(v) === "0.0" ? "–" : v < 0 ? `<span class="negv">(${mm(v)}M)</span>` : mm(v) + "M";
+  const no = ps.filter(p => !p.gr), hid = items[CG_HID] ? Object.keys(items[CG_HID].p).map(i => P[i].name) : [];
+  const noSteel = side === "d" && items["Concrete"] && items["Reinforcement steel"] ? Object.keys(items["Concrete"].p).filter(i => !items["Reinforcement steel"].p[i]).map(i => P[i].name) : [], az = side === "i" ? P.filter(p => p.gr.rows.some(r => /\.IN-/i.test(r.code))).map(p => p.name) : [];
+  return `<div class="sheetwrap"><div class="sheet pf cg">${bar}
+    <div class="pfhead"><div><div class="co">ALSHOROUK · Cost Control Dep.</div><div class="ttl">Consolidated Grand Summary – ${S} Cost</div></div>
+      <div class="pfr"><div class="pfdate">Cut off<br><b>${esc(monthLabel(state.month))}</b><br><span class="pfunit">EGP millions</span></div>${LOGO}</div></div>
+    <div class="pfk">${card(S + " BAC", M(T.bac), `${P.length} project${P.length > 1 ? "s" : ""}`)}${card(S + " EAC", M(T.eac), T.bac ? (T.eac / T.bac * 100).toFixed(1) + "% of BAC" : "")}${card("VAC", M(vac), "BAC − EAC", vac < 0 ? "bad" : "good")}
+      ${card("CPI to date", cpi == null ? "" : cpi.toFixed(2), "CV " + M(cv), cpi != null && cpi < 1 ? "bad" : "good")}${all ? card("Largest overrun: item", M(Math.min(0, all[1])), esc(all[0]), all[1] < 0 ? "bad" : "") : ""}${wp ? card("Largest overrun: project", M(Math.min(0, wp[1])), esc(wp[0]), wp[1] < 0 ? "bad" : "") : ""}</div>
+    <table class="pft"><tr class="hd grp"><th></th><th colspan="4" class="sep">All projects: forecast</th><th colspan="3" class="sep">All projects: to date</th><th colspan="${P.length}" class="sep">${ml} by project</th></tr>
+      <tr class="hd"><th>Item</th><th class="sep">BAC</th><th>EAC</th><th>VAC</th><th>VAC %</th><th class="sep">AC</th><th>CV</th><th>CPI</th>${P.map((p, i) => `<th class="cgp${i ? "" : " sep"}">${nm(p)}</th>`).join("")}</tr>
+      ${body}<tr class="tot"><td class="pn">Total ${S}</td>${left(T)}${cells(tot, false)}</tr></table>
+    <div class="cgleg">${ms === "vac" || ms === "cv" ? `<span class="cgk hg">Saving</span><span class="cgk h1">Overrun under 5%</span><span class="cgk h2">5–20%</span><span class="cgk h3">Over 20%</span><span>of the item's ${ms === "vac" ? "BAC" : "earned value"}. </span>` : ""}<span>Blank: the project has no such item.</span></div>
+    <div class="pfnote">${[side === "d" ? "Projects use different codes for direct work, so items are matched by name. Select an item to see the lines behind it." : "Items follow the standard indirect codes. Select an item to see the lines behind it.",
+      noSteel.length ? `${noSteel.map(esc).join(", ")}: no separate steel line, so concrete may include it.` : "", az.length ? `${az.map(esc).join(", ")} uses its own indirect codes; each line is placed under the nearest standard code.` : "",
+      hid.length ? `${hid.map(esc).join(", ")}: part of the total has no line in the PDF and is shown as “Rows missing from the PDFs”.` : "", no.length ? `Not included, no Grand Summary loaded: ${no.map(p => esc(p.name)).join(", ")}.` : ""].filter(Boolean).join("<br>")}</div>
+  </div></div>`;
 }
 
 function renderPFC(ps, ck){
@@ -1793,7 +2005,17 @@ function fitPrint(){
     hgt = el.offsetHeight;
   }
   el.classList.remove("pm");
-  el.style.setProperty("--pz", (Math.min(pw / W, ph / hgt) * 0.985).toFixed(4));
+  let z = Math.min(pw / W, ph / hgt) * 0.985;
+  if (el.classList.contains("gr")){ // many small rows: heights round up when scaled down, so measure the scaled sheet and shrink until it fits
+    const box = el.parentElement, cs = getComputedStyle(box), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), room = ph * 0.975;
+    el.classList.add("pm");
+    for (let k = 0; k < 8; k++){
+      el.style.zoom = z; const h = box.clientHeight - pad + 24 * z; // 24 = the version line, only there in print
+      if (h <= room) break; z *= Math.min(0.995, room / h);
+    }
+    el.style.zoom = ""; el.classList.remove("pm");
+  }
+  el.style.setProperty("--pz", z.toFixed(4));
 }
 /* every negative figure: red, in brackets, whole numbers rounded */
 const NEG_RE = /(^|[^\w.,%)])(?:-\s?(\d[\d,]*(?:\.\d+)?)(%?)|\((\d[\d,]*(?:\.\d+)?)(%?)\))(?![\w.,])/g;
@@ -1830,13 +2052,13 @@ function addVer(){ const v = document.querySelector(".ver"); $("main").querySele
 function render(){ if (CF) cfRender(); gsStatus(); renderInner(); addVer(); markNegatives($("main")); drawAN(projects()); fitPrint(); fitScreen(); }
 function renderInner(){
   const ps = projects();
-  if (state.tab === "ck" && !$("ckbtn")) state.tab = "pl";
+  if (state.tab === "ck" && !$("ckbtn") || state.tab === "cg" && !document.querySelector('.tab[data-t="cg"]')) state.tab = "pl";
   if (!ps.find(p => p.key === state.sel)) state.sel = ps.length ? ps[0].key : null;
   renderSide(ps);
-  $("pagestyle").textContent = `@page{size:${state.tab === "ex" || state.tab === "gr" || state.tab === "pf" || state.tab === "an" ? "A3 landscape" : "A4 portrait"};margin:0}`;
-  $("xlsx").hidden = !(state.tab === "pf" || state.tab === "ck");
+  $("pagestyle").textContent = `@page{size:${state.tab === "ex" || state.tab === "gr" || state.tab === "cg" || state.tab === "pf" || state.tab === "an" ? "A3 landscape" : "A4 portrait"};margin:0}`;
+  $("xlsx").hidden = !(state.tab === "pf" || state.tab === "ck" || state.tab === "cg");
   const sel = $("psel");
-  sel.disabled = !ps.length || state.tab === "pf" || state.tab === "ck" || state.tab === "an";
+  sel.disabled = !ps.length || state.tab === "cg" || state.tab === "pf" || state.tab === "ck" || state.tab === "an";
   sel.innerHTML = ps.length ? ps.map(p => `<option value="${esc(p.key)}" ${p.key === state.sel ? "selected" : ""}>${esc(p.name)}${p.pl ? "" : p.ex ? " (Executive only)" : " (Grand Summary only)"}</option>`).join("") : `<option>No projects loaded</option>`;
   document.querySelectorAll(".topbar .tab").forEach(t => t.classList.toggle("on", t.dataset.t === state.tab));
   const keys = monthKeys(), ms = $("msel");
@@ -1849,7 +2071,7 @@ function renderInner(){
   const p = ps.find(p => p.key === state.sel);
   // the browser uses the page title as the default file name when saving as PDF
   const safe = s => String(s).replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
-  document.title = p ? safe(p.name + " - " + (state.tab === "pl" ? "P&L Report" : state.tab === "gr" ? "Grand Summary" : "Executive Summary")
+  document.title = p ? safe(p.name + " - " + (state.tab === "pl" ? "P&L Report" : state.tab === "gr" ? "Grand Summary" + (p.gr && p.gr.fixed && grCheck(p.gr).some(c => c.bad) ? " (recalculated)" : "") : "Executive Summary")
     + (state.tab === "pl" && p.pl && p.pl.date ? " - " + p.pl.date : "")) : "Project Reports";
   if (p && state.tab === "ck"){
     document.title = "P&L vs Executive and Grand Summary Check";
@@ -1859,6 +2081,11 @@ function renderInner(){
   if (p && state.tab === "an"){
     document.title = safe("Portfolio Analysis" + (Object.values(state.pl)[0] ? " - " + Object.values(state.pl).map(x => x.date).sort((a, b) => new Date(b) - new Date(a))[0] : ""));
     $("main").innerHTML = msgs + renderAN(ps);
+    return;
+  }
+  if (p && state.tab === "cg"){
+    document.title = safe(`Consolidated Grand Summary - ${state.cgv === "i" ? "Indirect" : "Direct"} - ${monthLabel(state.month)}`);
+    $("main").innerHTML = msgs + (ps.some(p => p.gr) ? renderCG(ps) : `<div class="empty"><b>No Grand Summary loaded in ${monthLabel(state.month)}</b>Drop the Grand Summary PDFs anywhere on this page.<br><button class="addbtn" data-add>Add PDF reports</button></div>`);
     return;
   }
   if (p && state.tab === "pf"){
@@ -2114,6 +2341,8 @@ document.addEventListener("click", e => { if (e.target.closest("[data-dbconnect]
 (async () => { if (!DB.supported) return dbStatus(); const h = await kvGet("dbHandle"); if (h) await dbAttach(h, false); else dbStatus(); render(); })();
 $("main").addEventListener("click", e => {
   if (e.target.closest("[data-add]")) $("file").click();
+  const g = e.target.closest("[data-cgk]"); if (g){ const k = g.dataset.cgk; cgOpen.has(k) ? cgOpen.delete(k) : cgOpen.add(k); render(); return; }
+  const v = e.target.closest("[data-cgv],[data-cgm]"); if (v){ if (v.dataset.cgv) state.cgv = v.dataset.cgv; else state.cgm = v.dataset.cgm; save(); render(); return; }
   const r = e.target.closest(".pft tr[data-k]");
   if (r){ const p = projects().find(q => q.key === r.dataset.k); if (p){ state.sel = p.key; state.tab = p.pl ? "pl" : p.ex ? "ex" : "gr"; save(); render(); window.scrollTo(0, 0); } }
 });
@@ -2133,7 +2362,8 @@ function buildCopy(){
   const dz = q("#drop"); if (dz) dz.innerHTML = dz.innerHTML.replace(" (a Google Sheet .xlsx works too)", "");
   const sheet = q(".sheet"); if (sheet) sheet.style.zoom = "";
   const data = Object.assign(JSON.parse(ser()), { snap: "copy-" + Date.now() });
-  if (data.tab === "ck") data.tab = "pl";
+  if (data.tab === "ck" || data.tab === "cg") data.tab = "pl";
+  const cg = q('.tab[data-t="cg"]'); if (cg) cg.remove(); delete data.cgv; delete data.cgm; // the consolidated report stays in the tool
   delete data.gs; // never send the Google Sheet link
   // the copy shows the figures only: no DRAFT marks, no Google Sheet source notes
   for (const m of Object.values(data.months || {})) for (const pl of Object.values(m.pl || {})){
@@ -2167,7 +2397,7 @@ async function exportExcel(){
   const sheet = document.querySelector(".sheet"), tbl = sheet && sheet.querySelector(".pft"); if (!tbl) return;
   const isCk = state.tab === "ck", title = sheet.querySelector(".ttl").textContent.trim();
   const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet(isCk ? "Check" : "Portfolio", {
+  const ws = wb.addWorksheet(isCk ? "Check" : state.tab === "cg" ? (state.cgv === "i" ? "Indirect" : "Direct") : "Portfolio", {
     views: [{ showGridLines: false }],
     pageSetup: { paperSize: 9, orientation: isCk ? "portrait" : "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0,
       horizontalCentered: true, margins: { left: 0.3, right: 0.3, top: 0.45, bottom: 0.5, header: 0.2, footer: 0.25 } },
