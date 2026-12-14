@@ -1328,7 +1328,8 @@ function projects(M = state){
 }
 
 /* ---------- carry forward: projects with no new report this month keep last month's reports ---------- */
-const COPY_GR = false; // Grand Summary in the saved copy: set to true once every project has one
+const COPY_GR = true; // Grand Summary in the saved copy: set to false to leave it out (tab, tags and data)
+const IS_OWN = !!document.querySelector('.tab[data-t="cg"]'); // the tool itself: a saved copy has no consolidated report and no figures check
 const HAS_GR = !!document.querySelector('.tab[data-t="gr"]'); // a saved copy has no Grand Summary tab
 const RT = ["pl", "ex", "gr"];
 function carryList(){
@@ -1663,9 +1664,8 @@ function renderGR(ex, ps){
   const cur = (ps.find(p => p.gr === ex && p.pl) || {}).key || "none";
   let html = opts.length ? `<div class="link">Grand Summary “${esc(ex.name)}” belongs to
     <select id="grlink"><option value="none">— not linked —</option>${opts.map(n => `<option ${n === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>` : "";
-  const ck = grCheck(ex); html += renderGRK(ex, ck, ps);
-  const n = (r, k) => { const c = ck.find(c => c.r === r && c.k === k);
-    const fx = c && c.bad && ex.fixed;
+  const ck = grCheck(ex); if (IS_OWN) html += renderGRK(ex, ck, ps);
+  const n = (r, k) => { const f0 = ck.find(c => c.r === r && c.k === k), fx = f0 && f0.bad && ex.fixed, c = IS_OWN || fx ? f0 : null;
     return `<td class="n${c ? fx ? " gc" : c.bad ? " gx" : " gw" : ""}"${c ? ` id="grc-${c.i}-${k}" title="${fx ? `In the PDF: ${c.pdf == null ? "blank" : grN(c.pdf)}` : `Calculated: ${grN(c.want)} (${esc(c.how)})`}"` : ""}>${esc(fx ? grN(c.want) : r.v[k] || "")}</td>`; };
   const fixed = ex.fixed ? ck.filter(c => c.bad) : [];
   const note = fixed.length ? `<div class="gnote"><b>* Recalculated from the figures in this report:</b> ${fixed.map(c => `${esc(c.r.name)} – ${GR_LBL(ex)[c.k]} = ${esc(c.how)} = ${grN(c.want)} (${c.pdf == null ? "blank" : grN(c.pdf)} in the original)`).join("; ")}</div>` : "";
