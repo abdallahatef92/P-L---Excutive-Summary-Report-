@@ -3,6 +3,12 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.16.3 – 2026-12-14
+- **Excel of the Consolidated Grand Summary** is now laid out like the report: section headings with their own totals and shading, items indented under them, codes in their own column, the summary cards, the colour scale and the notes.
+  - One workbook with a Direct sheet and an Indirect sheet. It opens on the one you were viewing.
+  - Sections fold with the + and − at the left edge. Sections you closed in the tool arrive closed, and opened items bring their project lines.
+  - Figures show in EGP millions and keep their full value in the cell. Headings stay in view when scrolling, and each sheet prints on one A3 page.
+
 ## 1.16.2 – 2026-12-14
 - **Saved copy**: the Grand Summary of each project is included again (tab, GS tags and data). The Consolidated Grand Summary and the Figures check stay in the tool only. A report set to "Recalculated figures" is saved with those figures, marked * with the note.
 

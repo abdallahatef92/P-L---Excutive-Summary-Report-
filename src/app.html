@@ -2408,11 +2408,95 @@ $("savecopy").addEventListener("click", () => {
 });
 $("print").addEventListener("click", () => { anPrep(); setTimeout(() => window.print(), 150); });
 $("xlsx").addEventListener("click", () => exportExcel().catch(e => alert("Excel export failed: " + (e.message || e))));
+/* Consolidated Grand Summary to Excel: laid out like the report, one sheet for Direct and one for Indirect, with sections that fold */
+async function exportCG(){
+  const ps = projects(), cur = state.cgv === "i" ? "i" : "d", shut = state.cgc || {}, wb = new ExcelJS.Workbook(), FN = "Segoe UI";
+  const fill = c => ({ type: "pattern", pattern: "solid", fgColor: { argb: "FF" + c } }), line = (c, style = "thin") => ({ style, color: { argb: "FF" + c } }), font = (o = {}) => ({ name: FN, size: 10, ...o, color: { argb: "FF" + (o.color || "1D2433") } });
+  const RED = "C00000", NAVY = "0C1F5C", M1 = '[>=50000]#,##0.0,,;[<=-50000]\\(#,##0.0,,\\);"–"', HEAT = { hg: "E0F2E7", h1: "FDF0EE", h2: "FAD3CC", h3: "F2A497" };
+  for (const side of ["d", "i"]){
+    const box = document.createElement("div"); // the report itself, every section open
+    state.cgv = side; state.cgc = {}; try { box.innerHTML = renderCG(ps); } finally { state.cgv = cur; state.cgc = shut; }
+    const q = s => box.querySelector(s), P = box.querySelectorAll("th.cgp").length, code = side === "i" ? 1 : 0, ncol = 1 + code + 7 + P, c1 = 2 + code, cP = c1 + 7, title = q(".ttl").textContent.trim();
+    const ws = wb.addWorksheet(side === "i" ? "Indirect" : "Direct", { properties: { outlineProperties: { summaryBelow: false, summaryRight: false } },
+      pageSetup: { paperSize: 8, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 1, horizontalCentered: true, margins: { left: .3, right: .3, top: .4, bottom: .45, header: .2, footer: .2 } },
+      headerFooter: { oddFooter: "&L&8" + title + "&R&8Page &P of &N" } });
+    ws.columns = Array.from({ length: ncol }, (_, i) => ({ width: i === 0 ? 43 : code && i === 1 ? 10 : i >= cP - 1 ? 12 : 11 }));
+    // heading
+    Object.assign(ws.getCell(1, 1), { value: "ALSHOROUK · Cost Control Dep.", font: font({ color: "5B6577" }) });
+    Object.assign(ws.getCell(2, 1), { value: title, font: font({ size: 18, bold: true, color: NAVY }), alignment: { vertical: "middle" } });
+    Object.assign(ws.getCell(3, 1), { value: `Cut off: ${monthLabel(state.month)}    ·    EGP millions`, font: font({ bold: true, color: "5B6577" }) });
+    ws.getRow(2).height = 28; ws.getRow(3).height = 20;
+    for (let c = 1; c <= ncol; c++) ws.getCell(3, c).border = { bottom: line(NAVY, "medium") };
+    const img = q(".logo img"); if (img && ncol > 9) ws.addImage(wb.addImage({ base64: img.src, extension: "jpeg" }), { tl: { col: ncol - 1.35, row: 0.1 }, ext: { width: 116, height: 52 } });
+    // summary cards
+    const cards = [...box.querySelectorAll(".kc")], slots = [[1, 1 + code], [c1, c1 + 1], [c1 + 2, c1 + 3], [c1 + 4, c1 + 6], ...(P >= 6 ? [[cP, cP + 2], [cP + 3, cP + 5]] : [])];
+    cards.slice(0, slots.length).forEach((k, i) => { const [a, b] = slots[i], bad = k.classList.contains("bad"), t = x => k.querySelector(x).textContent.trim();
+      [[".l", 5, { size: 9, color: "5B6577" }], [".kv", 6, { size: 15, bold: true, color: bad ? RED : NAVY }], [".s", 7, { size: 9, color: "5B6577" }]].forEach(([x, r, f]) => {
+        if (b > a) ws.mergeCells(r, a, r, b);
+        Object.assign(ws.getCell(r, a), { value: x === ".l" ? t(x).toUpperCase() : t(x), font: font(f), alignment: { vertical: "middle", horizontal: "left", indent: 1 } });
+        const e = ws.getCell(r, a); e.fill = fill("F7F9FC"); e.border = { left: line(bad ? RED : NAVY, "thick") }; // merged cells share one style
+      }); });
+    ws.getRow(5).height = 17; ws.getRow(6).height = 25; ws.getRow(7).height = 17; ws.getRow(8).height = 8;
+    // table head
+    const ml = [...box.querySelectorAll("tr.grp th")].pop().textContent.trim();
+    [[1, 1 + code, ""], [c1, c1 + 3, "ALL PROJECTS: FORECAST"], [c1 + 4, c1 + 6, "ALL PROJECTS: TO DATE"], [cP, ncol, ml.toUpperCase()]].forEach(([a, b, t]) => { if (b > a) ws.mergeCells(9, a, 9, b); ws.getCell(9, a).value = t; });
+    ["Item", ...(code ? ["Code"] : []), "BAC", "EAC", "VAC", "VAC %", "AC", "CV", "CPI", ...[...box.querySelectorAll("th.cgp")].map(t => t.textContent.trim())].forEach((t, i) => ws.getCell(10, i + 1).value = t);
+    const sep = c => c === c1 || c === c1 + 4 || c === cP;
+    for (const r of [9, 10]) for (let c = 1; c <= ncol; c++) Object.assign(ws.getCell(r, c), { fill: fill(r === 9 ? NAVY : "2F4A8A"), font: font({ bold: true, size: r === 9 ? 9 : 10, color: "FFFFFF" }), alignment: { horizontal: c === 1 ? "left" : "center", vertical: "middle", wrapText: true, indent: c === 1 ? 1 : 0 }, border: { left: line("FFFFFF", sep(c) ? "medium" : "hair") } });
+    ws.getRow(9).height = 19; ws.getRow(10).height = 33;
+    // rows
+    let r = 11, off = false;
+    for (const tr of box.querySelectorAll(".pft tr:not(.hd)")){
+      const k = tr.classList, g = k.contains("cgg"), tot = k.contains("tot"), ln = k.contains("cgl"), row = ws.getRow(r), td = [...tr.cells], em = td[0].querySelector("em"), bold = g || tot;
+      if (g) off = !!shut[tr.dataset.cgc]; if (tot) off = false;
+      const name = td[0].cloneNode(true); name.querySelectorAll("em").forEach(x => x.remove());
+      const put = (c, v, o) => { const e = ws.getCell(r, c); e.value = v; Object.assign(e, o); };
+      put(1, name.textContent.replace(/\s+/g, " ").trim(), { font: font({ bold, size: ln ? 9 : bold ? 10.5 : 10, color: bold ? NAVY : ln ? "5B6577" : "1D2433" }), alignment: { vertical: "middle", indent: bold ? 1 : ln ? 5 : 3 } });
+      if (code) put(2, em ? em.textContent : "", { font: font({ size: 9, color: "8A94A8" }), alignment: { vertical: "middle", horizontal: "center" } });
+      td.slice(1).forEach((t, i) => {
+        const c = c1 + i, txt = t.textContent.trim(); let v = null, fmt = null, neg = false;
+        if (t.dataset.r != null){ v = +t.dataset.r; neg = v <= -50000; fmt = Math.abs(v) < 50000 ? '"–";"–";"–"' : M1; }
+        else if (txt){ v = parseFloat(txt.replace(/[(),%]/g, "")); neg = txt[0] === "("; if (neg) v = -v; if (txt.includes("%")){ v = Math.round(v * 10) / 1000; fmt = "0.0%;\\(0.0%\\)"; } else fmt = "0.00"; }
+        put(c, v, { font: font({ bold: bold || i === 2, size: ln ? 9 : 10, color: neg ? RED : bold ? NAVY : ln ? "5B6577" : "1D2433" }), alignment: { horizontal: "right", vertical: "middle" } });
+        if (fmt) ws.getCell(r, c).numFmt = fmt;
+        const h = !bold && Object.keys(HEAT).find(x => t.classList.contains(x)); if (h) ws.getCell(r, c).fill = fill(HEAT[h]);
+      });
+      for (let c = 1; c <= ncol; c++){ const e = ws.getCell(r, c); if (bold || ln) e.fill = fill(tot ? "D3DBEA" : g ? "E8ECF3" : "FAFBFD");
+        e.border = { top: g ? line("9FB0D0") : tot ? line(NAVY, "medium") : line("E3E6EC"), bottom: tot ? line(NAVY, "medium") : line("E3E6EC"), ...(sep(c) ? { left: line("B9C4DA", "medium") } : {}) }; }
+      row.height = tot ? 24 : g ? 22 : ln ? 15.5 : 18;
+      if (!bold){ row.outlineLevel = ln ? 2 : 1; if (off) row.hidden = true; }
+      r++;
+    }
+    // colour key and notes
+    r++;
+    if (q(".cgleg .cgk")) [...box.querySelectorAll(".cgk")].forEach((k, i) => { const e = ws.getCell(r, c1 + i * 2), h = Object.keys(HEAT).find(x => k.classList.contains(x)); ws.mergeCells(r, c1 + i * 2, r, c1 + i * 2 + 1); Object.assign(e, { value: k.textContent, fill: fill(HEAT[h]), font: font({ size: 9, bold: true }), alignment: { horizontal: "center", vertical: "middle" } }); });
+    const what = q(".cgleg .cgk") ? `Colours: share of the item's ${state.cgm === "cv" ? "earned value" : "BAC"}` : "Blank: the project has no such item";
+    Object.assign(ws.getCell(r, 1), { value: what, font: font({ size: 9, bold: true, color: "5B6577" }), alignment: { vertical: "middle", indent: 1 } }); ws.getRow(r).height = 18; r += 2;
+    for (const t of q(".pfnote").innerHTML.split(/<br\s*\/?>/i)){ const d = document.createElement("div"); d.innerHTML = t; ws.mergeCells(r, 1, r, ncol);
+      Object.assign(ws.getCell(r, 1), { value: d.textContent.replace(/ Select an item to see the lines behind it\./, " Use the + and − at the left edge to open or close a section."), font: font({ size: 9, color: "5B6577" }), alignment: { vertical: "middle", indent: 1 } }); r++; }
+    ws.views = [{ state: "frozen", xSplit: 1 + code, ySplit: 10, showGridLines: false, zoomScale: 90 }];
+    ws.pageSetup.printArea = "A1:" + ws.getColumn(ncol).letter + (r - 1);
+  }
+  wb.views = [{ activeTab: cur === "i" ? 1 : 0, firstSheet: 0, visibility: "visible" }];
+  // ExcelJS writes pageSetUpPr before outlinePr (Excel refuses the file) and marks every grouped row as collapsed: put both right in the sheet XML
+  const add = wb.xlsx.addWorksheets;
+  wb.xlsx.addWorksheets = function(zip, model){
+    const fix = x => x.replace(/(<pageSetUpPr[^>]*\/>)(<outlinePr[^>]*\/>)/, "$2$1").replace(/outlineLevelRow="\d"/, 'outlineLevelRow="2"').replace(/(<row [^>]*?) collapsed="1"/g, "$1")
+      .replace(/<row (?![^>]*outlineLevel)([^>]*)>(?=(?:(?!<\/row>)[\s\S])*<\/row><row [^>]*hidden="1")/g, '<row $1 collapsed="1">');
+    return add.call(this, { append: (d, o) => zip.append(typeof d === "string" && /worksheets\/sheet\d+\.xml$/.test(o.name) ? fix(d) : d, o) }, model);
+  };
+  const buf = await wb.xlsx.writeBuffer(), a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  a.download = `Consolidated Grand Summary - ${monthLabel(state.month)}.xlsx`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  window.__lastXlsx = buf;
+}
 async function exportExcel(){
+  if (state.tab === "cg") return exportCG();
   const sheet = document.querySelector(".sheet"), tbl = sheet && sheet.querySelector(".pft"); if (!tbl) return;
   const isCk = state.tab === "ck", title = sheet.querySelector(".ttl").textContent.trim();
   const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet(isCk ? "Check" : state.tab === "cg" ? (state.cgv === "i" ? "Indirect" : "Direct") : "Portfolio", {
+  const ws = wb.addWorksheet(isCk ? "Check" : "Portfolio", {
     views: [{ showGridLines: false }],
     pageSetup: { paperSize: 9, orientation: isCk ? "portrait" : "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0,
       horizontalCentered: true, margins: { left: 0.3, right: 0.3, top: 0.45, bottom: 0.5, header: 0.2, footer: 0.25 } },
