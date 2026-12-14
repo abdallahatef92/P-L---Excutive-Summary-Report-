@@ -864,11 +864,11 @@ function parseEX(rawItems){
 }
 
 /* ---------- Grand Summary parser ("Cost Report Grand Summary", A- Budget Versus Actual) ---------- */
-const GR_COLS = [["pre", /^prelim/i], ["bac", /^bac$/i], ["eac", /^eac$/i], ["vac", /^vac$/i], ["fi", /^forecasting( indi[c]?tor)?$/i],
-  ["ev", /^(ev|bcwp)$/i], ["ac", /^ac$/i], ["cv", /^cv$/i], ["ti", /^to date/i], ["pkg", /^package$/i]];
+const GR_COLS = [["pre", /^(prelim|original budget)/i], ["bac", /^bac$/i], ["eac", /^eac$/i], ["vac", /^vac$/i], ["fi", /^forecasting( indi[c]?tor)?$/i],
+  ["ev", /^(ev|bcwp)$/i], ["ac", /^(ac|total cost)$/i], ["cv", /^cv$/i], ["ti", /^to date/i], ["pkg", /^package$/i]];
 const GR_NUM = ["pre", "bac", "eac", "vac", "ev", "ac", "cv"];
-// not table rows: the colour key and the second line of the budget heading, when printed over the table
-const grNoise = s => /^([1-4]-?(yellow|red|black|green)\(|budget-?rev\d+$)/i.test(s.replace(/\s/g, ""));
+// not table rows: the colour key and the second line of a heading, when printed over the table
+const grNoise = s => /^([1-4]-?(yellow|red|black|green)\(|budget-?rev\d+$|indica?tor$)/i.test(s.replace(/\s/g, ""));
 const grIsNum = s => /^\(?-?[\d,]+(\.\d+)?\)?$/.test(s) || /^[-–]$/.test(s);
 function parseGR(items){
   // every page repeats the table header, each page at its own scale: read the columns page by page
@@ -943,6 +943,76 @@ function parseGR(items){
     start: near(/^project start date$/i, 1e4), finish: near(/^expected finish$/i, 1e4), contract: near(/^contract value$/i, 1e4) };
   return { kind: "gs", name: info.project, info, ev: evh ? evh.s.toUpperCase() : "EV", rows };
 }
+/* A project reported in packages (Mountain View): one Direct page per package and one Indirect report for all of them.
+   g.d = the packages as read, g.ind = the Indirect report, g.rows = the packages added up + Indirect + Total, laid out like any other Grand Summary */
+const GR_SPLIT = [{ name: "Mountain View", re: /^(mv(ic|lg)|podm?)\b|mountain ?view/i, pk: { MVIC: "I-City", MVLG: "Lagoon", PODM: "Podiums" } }];
+const grSplit = s => GR_SPLIT.find(g => g.re.test(String(s || "").trim()));
+let grPk = ""; // the package on screen, "" = all together
+const grShown = g => g && g.d && g.d.find(x => x.name === grPk) || g;
+function parseGRD(items){ // the packages of a Direct report, or null when it is an ordinary Grand Summary
+  const pages = {}; items.forEach(i => { const k = Math.floor(i.y / 5000); (pages[k] = pages[k] || []).push(i); });
+  const out = [];
+  for (const l of Object.values(pages)){
+    if (!l.some(i => /^cost code$/i.test(i.s))) continue;
+    const g = parseGR(l); if (!g.name || !grSplit(g.name) || g.rows.some(r => /^indirect$/i.test(r.code))) return null;
+    const hd = l.find(i => /^cost code$/i.test(i.s)).y, date = re => (l.filter(i => i.y < hd && re.test(i.s)).sort((a, b) => b.x - a.x)[0] || {}).s || "";
+    if (!g.info.start) g.info.start = date(/^\d{1,2}-[a-z]{3}-\d{2}$/i); if (!/\d/.test(g.info.finish)) g.info.finish = date(/^[a-z]{3,9}-\d{2}$/i);
+    if (!/\d/.test(g.info.contract)) g.info.contract = "";
+    g.rows = g.rows.filter(r => r.type !== "tot"); out.push(g);
+  }
+  return out.length ? out : null;
+}
+const GRI_COLS = [["bac", /^budget$/i], ["ev", /^ev$/i], ["ac", /^total actual$/i], ["cv", /^cv$/i], ["etc", /^etc$/i], ["eac", /^eac$/i], ["vac", /^vac$/i]];
+function parseGRI(items){ // "Indirect Report": Cost Code, Description, Budget, EV, Total Actual, CV, ETC, EAC, VAC
+  const dl = items.find(i => /^description$/i.test(i.s)); // the words of a heading can be apart in the PDF ("Cost" "Code"): join them
+  if (dl){ const h = items.filter(i => Math.abs(i.y - dl.y) <= 14).sort((a, b) => a.x - b.x), m = []; for (const i of h){ const l = m[m.length - 1]; if (l && Math.abs(l.y - i.y) < 3 && i.x - l.x - l.w < 6){ l.s += " " + i.s; l.w = i.x + i.w - l.x; } else m.push({ ...i }); } items = items.filter(i => !h.includes(i)).concat(m); }
+  const hd = items.find(i => /^cost code$/i.test(i.s)); if (!hd) throw new Error("could not find the Cost Code table of the Indirect report");
+  const R = i => i.x + i.w, H = {}; for (const [k, re] of GRI_COLS){ H[k] = items.find(i => re.test(i.s) && Math.abs(i.y - hd.y) <= 14); if (!H[k]) throw new Error(`Indirect report: column ${k.toUpperCase()} not found`); }
+  const tot = items.filter(i => /^total$/i.test(i.s) && i.y > hd.y).sort((a, b) => b.y - a.y)[0]; if (!tot) throw new Error("Indirect report: the Total line was not found");
+  const body = items.filter(i => i.y > hd.y + 5 && i.y < tot.y + 8 && !GRI_COLS.some(([, re]) => re.test(i.s)) && !/^(cost code|description)$/i.test(i.s));
+  const codeRe = /^[A-Z]{2}-\d{2}(-\d{2})?$/, left = H.bac.x - 25, isV = i => grIsNum(i.s) && R(i) > left;
+  const ks = GRI_COLS.map(c => c[0]), mid = i => i.x + i.w / 2, edge = ks.slice(1).map((k, i) => (mid(H[ks[i]]) + mid(H[k])) / 2);
+  const rows = toRows(body.filter(isV), 4).filter(r => r.items.length >= 4).map(r => ({ y: r.y, code: "", nm: [], v: {} , it: r.items }));
+  for (const r of rows) for (const i of r.it) r.v[ks[edge.filter(e => mid(i) > e).length]] = i.s;
+  for (const i of body.filter(i => !isV(i))){ // code and description: the nearest line of figures (a long description takes two lines)
+    const r = rows.reduce((a, b) => Math.abs(b.y - i.y) < Math.abs(a.y - i.y) ? b : a); if (codeRe.test(i.s)) r.code = i.s; else r.nm.push(i); }
+  const out = rows.map(r => { const name = toRows(r.nm, 2).map(l => l.items.map(i => i.s).join(" ")).join(" ").replace(/\s+/g, " ").trim(), v = { pre: "", fi: "", ti: "", ...r.v }; delete v.etc;
+    return /^total$/i.test(name) ? { type: "sec", code: "Indirect", name: "Indirect", v } : { type: r.code ? "pk" : "sub", code: r.code, name, v }; });
+  const i = out.findIndex(r => r.type === "sec"); if (i < 0) throw new Error("Indirect report: the Total line was not read"); out.unshift(out.splice(i, 1)[0]);
+  const text = items.map(i => i.s).join(" "), P = /^project ?:? ?(.*)$/i, pi = items.find(i => P.test(i.s) && i.y < hd.y), d = /Data Date ?:? ?(\d{1,2}) ([a-z]+) (\d{4})/i.exec(text);
+  const name = pi ? P.exec(pi.s)[1] || toRows(items.filter(i => Math.abs(i.y - pi.y) < 3 && i.x > pi.x), 3).flatMap(r => r.items).map(i => i.s).join(" ") : "";
+  return { name, cutoff: d ? `${d[2]}-${d[3].slice(2)}` : "", rows: out };
+}
+const grStr = x => Math.abs(x) < .5 ? "-" : x < 0 ? "(" + Math.abs(Math.round(x)).toLocaleString("en-US") + ")" : Math.round(x).toLocaleString("en-US");
+// indicator by the key of the report, for figures that have none of their own
+const grFlag = (a, b) => { const x = num(a), y = num(b), p = isNaN(x) ? 0 : x, q = isNaN(y) ? 0 : y, r = q ? p / q : p ? 9 : 1; return Math.abs(p - q) < 1 ? "On Budget" : r > 1 ? "Under Budget G" : "OVER BUDGET " + (r >= .85 ? "Y" : r >= .65 ? "R" : "B"); };
+function grJoin(g){ // build g.rows from the packages and the Indirect report
+  const val = s => { const x = num(s); return isNaN(x) ? 0 : x; }, rows = [], top = [], d = g.d || [];
+  const add = (type, code, name, l) => { const v = {}; for (const k of GR_NUM) v[k] = l.some(r => r.v[k]) ? grStr(l.reduce((a, r) => a + val(r.v[k]), 0)) : ""; return { type, code, name, v }; };
+  if (d.length){
+    const secs = d.map(p => p.rows.find(r => r.type === "sec")).filter(Boolean), subs = [];
+    for (const p of d){ let s = null; for (const r of p.rows){
+      if (r.type === "sub"){ s = subs.find(x => norm(x.name) === norm(r.name)); if (!s) subs.push(s = { name: r.name, l: [], pk: [] }); s.l.push(r); }
+      else if (r.type === "pk" && s){ let k = s.pk.find(x => x.code === r.code); if (!k) s.pk.push(k = { code: r.code, name: r.name, l: [] }); if (r.name.length > k.name.length) k.name = r.name; k.l.push(r); (k.by = k.by || []).push({ n: p.name, r }); } } }
+    const D = add("sec", "Direct", "Direct", secs); top.push(D); rows.push(D);
+    for (const s of subs){ rows.push(add("sub", "", s.name, s.l)); for (const k of s.pk) rows.push({ ...add("pk", k.code, k.name, k.l), by: k.by.map(({ n, r }) => ({ n, v: Object.fromEntries(["bac", "eac", "ev", "ac"].map(f => [f, val(r.v[f])])) })) }); }
+  }
+  if (g.ind){ const l = g.ind.rows.map(r => ({ ...r, v: { ...r.v } })); top.push(l[0]); rows.push(...l); }
+  const T = add("tot", "", "Total", top); if (g.ind) T.v.pre = ""; T.calc = top.map(r => r.code).join(" + "); rows.push(T); // the Indirect report has no original budget
+  for (const r of rows){ r.v.fi = grFlag(r.v.bac, r.v.eac); r.v.ti = grFlag(r.v.ev, r.v.ac); }
+  g.rows = rows; g.ev = d.length ? d[0].ev : "EV";
+  const I = d.map(p => p.info), day = s => { const t = new Date(String(s).replace(/^([a-z]+)-(\d{2})$/i, "1-$1-$2").replace(/-/g, " ")); return isNaN(t) ? 0 : +t; }, by = (k, w) => I.map(i => i[k]).filter(day).sort((a, b) => w * (day(a) - day(b)))[0] || "";
+  g.info = { project: g.name, cutoff: (I.find(i => i.cutoff) || {}).cutoff || (g.ind || {}).cutoff || "", start: by("start", 1), finish: by("finish", -1), contract: "" };
+  g.file = [...new Set([...d.map(p => p.file), (g.ind || {}).file].filter(Boolean))].join(" + ");
+  return g;
+}
+function grAddSplit(name, part, file){ // the Direct and the Indirect report arrive as separate files, in any order
+  const g = state.gr[name] && state.gr[name].split ? state.gr[name] : { kind: "gs", name, split: true, link: (state.gr[name] || {}).link || null };
+  if (part.d){ const n = part.d.map(p => ({ ...p, file })); g.d = part.d.length > 1 ? n : [...(g.d || []).filter(p => p.name !== n[0].name), ...n]; const o = Object.keys((grSplit(name) || {}).pk || {}), at = p => (o.indexOf(p.name) + 99) % 99; g.d.sort((a, b) => at(a) - at(b)); }
+  if (part.ind) g.ind = { ...part.ind, file };
+  delete g.fixed; state.gr[name] = grJoin(g); touch(); grPk = "";
+  const p = projects().find(p => p.gr === state.gr[name]); if (p) state.sel = p.key;
+}
 const grTotal = ex => (ex && ex.rows || []).find(r => r.type === "tot");
 const grSec = (ex, re) => (ex && ex.rows || []).find(r => r.type === "sec" && re.test(r.code));
 
@@ -953,8 +1023,15 @@ async function loadBuffers(files){
     try {
       const items = await extractItems(f.buf);
       const text = items.map(i => i.s).join(" ");
-      if (/Cost Report Grand Summary/i.test(text) || (/Cost Code/i.test(text) && /Package/i.test(text) && /\bVAC\b/.test(text) && !/Divisions/i.test(text))){
+      if (HAS_GR && /Indirect Report/i.test(text) && /Cost Code/i.test(text) && /Total Actual/i.test(text)){
+        const ind = parseGRI(items), g = grSplit(ind.name) || grSplit(f.name);
+        if (!g) throw new Error(`Indirect report of “${ind.name}”: it is read only for a project reported in packages (Mountain View). Other projects have the Indirect in their Grand Summary`);
+        useMonth(monthKey(ind.cutoff) || state.month || monthKey(new Date().toDateString()));
+        grAddSplit(g.name, { ind }, f.name);
+      } else if (/Cost Report Grand Summary/i.test(text) || (/Cost Code/i.test(text) && /Package/i.test(text) && /\bVAC\b/.test(text) && !/Divisions/i.test(text))){
         if (!HAS_GR) throw new Error("not recognised as a P&L or Executive Summary report");
+        const d = parseGRD(items);
+        if (d){ useMonth(grMonth(d[0]) || state.month || monthKey(new Date().toDateString())); grAddSplit(grSplit(d[0].name).name, { d }, f.name); continue; }
         const gr = parseGR(items);
         if (!gr.name) gr.name = f.name.replace(/\.pdf$/i,"");
         useMonth(grMonth(gr) || state.month || monthKey(new Date().toDateString()));
@@ -1302,6 +1379,8 @@ const sameName = (a, b) => { a = norm(a); b = norm(b); return !!(a && b && (a ==
 // Grand Summary: same Total EAC and Actual Cost as the P&L (names often differ), else by name
 function grMatch(gr, PL = state.pl){
   const t = grTotal(gr), names = Object.keys(PL);
+  const D = gr.split && grSec(gr, /^direct$/i);
+  if (D){ const hit = names.filter(n => Math.abs(num(plGet(PL[n], /^estimate at completion \(eac\) direct/i)) - num(D.v.eac)) < 3); if (hit.length === 1) return hit[0]; }
   if (t){
     const same = (re, v) => n => { const a = num(plGet(PL[n], re)), b = num(v); return !isNaN(a) && !isNaN(b) && b > 0 && Math.abs(a - b) < 2; };
     for (const f of [n => same(/^estimate at completion \(eac\) - /i, t.v.eac)(n) && same(/^actual cost \(pc\)/i, t.v.ac)(n), same(/^estimate at completion \(eac\) - /i, t.v.eac), same(/^actual cost \(pc\)/i, t.v.ac)]){
@@ -1592,9 +1671,9 @@ function renderEX(ex, ps){
 }
 
 /* recalculate a Grand Summary from its own figures: VAC, CV, package groups, sections and the Total */
-const GR_LBL = ex => ({ pre: "Preliminary Budget", bac: "BAC", eac: "EAC", vac: "VAC", ev: ex.ev || "EV", ac: "AC", cv: "CV" });
+const GR_LBL = ex => ({ pre: ex.split ? "Original Budget" : "Preliminary Budget", bac: "BAC", eac: "EAC", vac: "VAC", ev: ex.ev || "EV", ac: "AC", cv: "CV" });
 function grCheck(g){
-  const N = s => { const x = num(s); return isNaN(x) ? null : x; }, out = [], fix = new Map(), L = GR_LBL(g);
+  const N = s => { const x = num(s); return isNaN(x) ? null : x; }, out = [], fix = new Map(), L = GR_LBL(g), T0 = g.split ? 5 : 2; // packages added up: each brings its own rounding
   const val = (r, k) => fix.has(r) && k in fix.get(r) ? fix.get(r)[k] : N(r.v[k]) || 0;
   const add = (r, k, want, how, tol, bad, hint) => { const pdf = N(r.v[k]), d = (pdf || 0) - want;
     if (Math.abs(d) > tol && !out.some(o => o.r === r && o.k === k)) out.push({ r, k, i: g.rows.indexOf(r), pdf, want, d, how, bad, hint: hint || "" }); };
@@ -1603,7 +1682,7 @@ function grCheck(g){
     for (const [k, a, b] of [["vac", "bac", "eac"], ["cv", "ev", "ac"]]){
       if (N(r.v[a]) == null && N(r.v[b]) == null) continue;
       const w = (N(r.v[a]) || 0) - (N(r.v[b]) || 0), n = out.length;
-      add(r, k, w, `${L[a]} − ${L[b]}`, 2, true, N(r.v[k]) == null ? "blank in the PDF" : "");
+      add(r, k, w, `${L[a]} − ${L[b]}`, T0, true, N(r.v[k]) == null ? "blank in the PDF" : "");
       if (out.length > n) fix.set(r, { ...fix.get(r), [k]: w }); // one wrong cell is reported once, not again in its totals
     }
   }
@@ -1611,7 +1690,7 @@ function grCheck(g){
     if (!ch.length || p.calc) return;
     const own = ch.filter(r => !ch.some(o => o !== r && o.code && r.code.startsWith(o.code + "-"))); // without the detail rows of another row
     for (const k of GR_NUM){
-      const S = l => l.reduce((a, r) => a + val(r, k), 0), v = val(p, k), tol = Math.max(2, ch.length / 2 + 1);
+      const S = l => l.reduce((a, r) => a + val(r, k), 0), v = val(p, k), tol = Math.max(T0, ch.length / 2 + 1);
       const a = S(ch), b = S(own), w = Math.abs(v - b) < Math.abs(v - a) ? b : a, d = v - w;
       const same = Math.abs(d) > tol && d < 0 && ch.find(r => Math.abs(val(r, k) + d) <= 2);
       add(p, k, w, what, tol, bad, same ? `same as “${same.name}”: not added in` : d > 0 && !bad ? "rows missing from the PDF, or not filled in" : d > 0 ? "includes an amount not shown in the PDF" : "");
@@ -1649,7 +1728,7 @@ document.addEventListener("click", e => {
   const fx = e.target.closest("[data-grfix],[data-grpdf]");
   if (fx){
     const p = projects().find(p => p.key === state.sel); if (!p || !p.gr) return;
-    const pdf = "grpdf" in fx.dataset; p.gr.fixed = pdf || fx.dataset.grfix === "1"; save(); render();
+    const pdf = "grpdf" in fx.dataset; grShown(p.gr).fixed = pdf || fx.dataset.grfix === "1"; save(); render();
     if (pdf) $("print").click();
     return;
   }
@@ -1658,23 +1737,29 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("toggle", e => { if (e.target.id === "grk") grOpen = e.target.open; }, true);
 const grInd = s => { const m = /\b([YRBG])$/.exec(String(s || "").trim()); return m ? "i" + m[1] : s ? "iO" : ""; };
-function renderGR(ex, ps){
-  const I = ex.info || {};
+document.addEventListener("click", e => { const b = e.target.closest("[data-grpk]"); if (b){ grPk = b.dataset.grpk; render(); } });
+function renderGR(g0, ps){
+  const G = g0, sp = G.split && grSplit(G.name), pn = n => sp && sp.pk[n] ? `${sp.pk[n]} (${n})` : n;
+  const ex = grShown(G), I = ex.info || {};
   const opts = Object.keys(state.pl);
-  const cur = (ps.find(p => p.gr === ex && p.pl) || {}).key || "none";
-  let html = opts.length ? `<div class="link">Grand Summary “${esc(ex.name)}” belongs to
+  const cur = (ps.find(p => p.gr === G && p.pl) || {}).key || "none";
+  let html = opts.length ? `<div class="link">Grand Summary “${esc(G.name)}” belongs to
     <select id="grlink"><option value="none">— not linked —</option>${opts.map(n => `<option ${n === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>` : "";
-  const ck = grCheck(ex); if (IS_OWN) html += renderGRK(ex, ck, ps);
+  const ck = grCheck(ex); 
+  if (G.d && G.d.length) html += `<div class="vbar"><span>Show</span>${vSwitch("data-grpk", ex === G ? "" : ex.name, ["", G.d.length > 1 ? "All packages" : "Project"], ...G.d.map(p => [p.name, esc(pn(p.name))]))}${G.ind ? "" : `<span>The Indirect report is not loaded yet: drop its PDF on this page.</span>`}</div>`;
+  else if (G.split) html += `<div class="vbar"><span>The Direct report is not loaded yet: drop its PDF on this page.</span></div>`;
+  if (IS_OWN) html += renderGRK(ex, ck, ps.filter(p => p.gr !== G));
   const n = (r, k) => { const f0 = ck.find(c => c.r === r && c.k === k), fx = f0 && f0.bad && ex.fixed, c = IS_OWN || fx ? f0 : null;
     return `<td class="n${c ? fx ? " gc" : c.bad ? " gx" : " gw" : ""}"${c ? ` id="grc-${c.i}-${k}" title="${fx ? `In the PDF: ${c.pdf == null ? "blank" : grN(c.pdf)}` : `Calculated: ${grN(c.want)} (${esc(c.how)})`}"` : ""}>${esc(fx ? grN(c.want) : r.v[k] || "")}</td>`; };
   const fixed = ex.fixed ? ck.filter(c => c.bad) : [];
   const note = fixed.length ? `<div class="gnote"><b>* Recalculated from the figures in this report:</b> ${fixed.map(c => `${esc(c.r.name)} – ${GR_LBL(ex)[c.k]} = ${esc(c.how)} = ${grN(c.want)} (${c.pdf == null ? "blank" : grN(c.pdf)} in the original)`).join("; ")}</div>` : "";
+  const split = G.split && ex === G ? `<div class="gnote">${G.d && G.d.length ? `Direct: ${G.d.map(p => esc(pn(p.name))).join(" + ")}, added up by cost code. ` : ""}${G.ind ? "Indirect: one report for all packages. " : ""}The indicators follow the key above, calculated from these figures.</div>` : "";
   const ind = v => `<td class="ind ${grInd(v)}">${esc(v || "")}</td>`;
   const row = r => `<tr class="g${r.type}"><td class="cd">${esc(r.type === "sec" ? r.code : r.type === "tot" ? "" : r.code)}</td><td class="pk">${esc(r.name)}${r.calc ? `<small class="gcalc">calculated: ${esc(r.calc)} – not in the PDF</small>` : ""}</td>
     ${n(r, "pre")}${n(r, "bac")}${n(r, "eac")}${n(r, "vac")}${ind(r.v.fi)}<td class="gap"></td>${n(r, "ev")}${n(r, "ac")}${n(r, "cv")}${ind(r.v.ti)}</tr>`;
   html += `<div class="sheetwrap"><div class="sheet gr">
     <div class="gsh2">
-      <table class="gbox"><tr><td>Project</td><td><b>${esc(I.project)}</b></td></tr><tr><td>Cut off Date</td><td><b>${esc(I.cutoff)}</b></td></tr></table>
+      <table class="gbox"><tr><td>Project</td><td><b>${esc(ex === G ? I.project : pn(ex.name))}</b></td></tr><tr><td>Cut off Date</td><td><b>${esc(I.cutoff)}</b></td></tr></table>
       <div class="gttl"><div>Cost Report Grand Summary</div><small>A- Budget Versus Actual</small></div>
       <div class="gright">${LOGO}<table class="gbox"><tr><td>Project Start Date</td><td><b>${esc(I.start)}</b></td></tr><tr><td>Expected Finish</td><td><b>${esc(I.finish)}</b></td></tr>${I.contract ? `<tr><td>Contract Value</td><td><b>${esc(I.contract)}</b></td></tr>` : ""}</table></div>
     </div>
@@ -1683,10 +1768,10 @@ function renderGR(ex, ps){
     <table class="gt">
       <colgroup><col style="width:6.5%"><col style="width:19%"><col><col><col><col><col style="width:10.5%"><col style="width:1%"><col><col><col><col style="width:10.5%"></colgroup>
       <tr class="grp"><th colspan="3"></th><th colspan="3" class="bx">Forecasting Status</th><th></th><th></th><th colspan="3" class="bx">Current Status</th><th></th></tr>
-      <tr class="hd"><th>Cost Code</th><th>Package</th><th>Preliminary<br>Budget-Rev01</th><th>BAC</th><th>EAC</th><th class="vh">VAC</th><th>Forecasting Indicator</th><th class="gap"></th><th>${esc(ex.ev || "EV")}</th><th>AC</th><th class="vh">CV</th><th>To Date Indicator</th></tr>
+      <tr class="hd"><th>Cost Code</th><th>Package</th><th>${G.split ? "Original<br>Budget" : "Preliminary<br>Budget-Rev01"}</th><th>BAC</th><th>EAC</th><th class="vh">VAC</th><th>Forecasting Indicator</th><th class="gap"></th><th>${esc(ex.ev || "EV")}</th><th>AC</th><th class="vh">CV</th><th>To Date Indicator</th></tr>
       ${ex.rows.map(row).join("")}
     </table>
-    ${note}<div class="gfoot"><span>ALSHOROUK · Cost Control Dep.</span><span>${esc(ex.file || "")}</span></div>
+    ${note}${split}<div class="gfoot"><span>ALSHOROUK · Cost Control Dep.</span><span>${esc(ex.file || "")}</span></div>
   </div></div>`;
   return html;
 }
@@ -1700,8 +1785,8 @@ function cgDirect(r, sub){ // the projects use different codes for the same work
   const n = r.name.toLowerCase().trim(), is = re => re.test(n);
   if (/fluct/i.test(sub) || is(/fluct|vat adj/)) return "Fluctuation & adjustments";
   if (/add scope|provisional/i.test(sub) || is(/provisional sum/)) return "Provisional sums & added scope";
-  if (is(/excavat|backfill|replacement|earthwork|site construction/)) return "Earthwork";
-  if (is(/steel reinf|rft|reinforced steel|reinforcement steel/) || (/civil/i.test(sub) && is(/^steel/))) return "Reinforcement steel";
+  if (is(/excavat|backfill|replacement|earth ?work|site construction/)) return "Earthwork";
+  if (is(/steel reinf|rft|reinforced steel|reinforcement steel/) || is(/^reinforcement$/) || (/civil/i.test(sub) && is(/^steel/))) return "Reinforcement steel";
   if (is(/concrete/)) return "Concrete";
   if (is(/mason/)) return "Masonry";
   if (is(/insul|moisture|thermal/)) return "Insulation (thermal & moisture)";
@@ -1734,7 +1819,7 @@ function cgIndirect(r){
 const CG_F = ["bac", "eac", "ev", "ac"], CG_HID = "Not itemised in the PDF", CG_NOSEC = "Not in any section of the PDF", cgOpen = new Set();
 // the section of the report a package group of the PDF belongs to
 const cgSec = (side, sub) => side === "i"
-  ? /personnel|salar/i.test(sub) ? CG_IND[0][0] : /prelim|temporary/i.test(sub) ? CG_IND[1][0] : /equip/i.test(sub) ? CG_IND[3][0] : /transport/i.test(sub) ? CG_IND[2][0] : /engineer|service/i.test(sub) ? CG_IND[4][0] : /owner|consultant/i.test(sub) ? CG_IND[5][0] : ""
+  ? /person|manning|salar/i.test(sub) ? CG_IND[0][0] : /prelim|temporary/i.test(sub) ? CG_IND[1][0] : /equip/i.test(sub) ? CG_IND[3][0] : /transport/i.test(sub) ? CG_IND[2][0] : /engineer|service/i.test(sub) ? CG_IND[4][0] : /owner|consultant/i.test(sub) ? CG_IND[5][0] : ""
   : /civil/i.test(sub) ? CG_DIR[0][0] : /arch/i.test(sub) ? CG_DIR[1][0] : /mep|mechan|electr/i.test(sub) ? CG_DIR[2][0] : CG_DIR[3][0];
 function cgData(ps, side){
   const N = s => { const x = num(s); return isNaN(x) ? 0 : x; }, re = side === "i" ? /^ind/i : /^direct/i, P = ps.filter(p => p.gr), items = {}, names = {}, tot = {}, noMep = [], zero = () => Object.fromEntries(CG_F.map(f => [f, 0]));
@@ -1748,7 +1833,8 @@ function cgData(ps, side){
       if (ch.length && N(r.v.bac) + N(r.v.eac) && ["bac", "eac"].every(f => Math.abs(N(r.v[f]) - ch.reduce((a, x) => a + N(x.r.v[f]), 0)) <= ch.length)) continue;
       const o = Object.fromEntries(CG_F.map(f => [f, N(r.v[f])])), k = side === "i" ? cgIndirect(r) : cgDirect(r, sub ? sub.name : "");
       CG_F.forEach(f => { own[f] += o[f]; if (sub) sub.own[f] += o[f]; }); if (!names[k]) names[k] = r.name;
-      put(k, i, o, { code: r.code, name: r.name });
+      if (r.by){ put(k, i, o); for (const b of r.by) items[k].lines.push({ i, ...b.v, code: b.n + " " + r.code, name: r.name }); } // one line per package
+      else put(k, i, o, { code: r.code, name: r.name });
     }
     // rows hidden in the PDF: keep the amount in its section, so each project still ends at its own Direct / Indirect figure
     const gap = (a, b) => Object.fromEntries(CG_F.map(f => [f, Math.abs(a[f] - b[f]) > 100 ? a[f] - b[f] : 0])), big = d => CG_F.some(f => Math.abs(d[f]) > 1000); // under 100: rounding
@@ -1763,7 +1849,7 @@ function cgData(ps, side){
     .map(([n, l]) => [n, [...l, [CG_HID + "|" + n, CG_HID, ""]].filter(([k]) => items[k] && Object.values(items[k].p).some(o => CG_F.some(f => o[f])))]).filter(g => g[1].length);
   return { P, items, tot, groups, noMep };
 }
-const CG_M = [["vac", "VAC"], ["cv", "CV"], ["bac", "BAC"], ["eac", "EAC"], ["ac", "Actual cost"]];
+const CG_M = [["vac", "VAC"], ["cv", "CV"], ["bac", "BAC"], ["eac", "EAC"], ["ev", "EV"], ["ac", "Actual cost"]];
 function renderCG(ps){
   const side = state.cgv === "i" ? "i" : "d", ms = CG_M.some(m => m[0] === state.cgm) ? state.cgm : "vac", ml = CG_M.find(m => m[0] === ms)[1], D = cgData(ps, side), { P, items, tot } = D;
   const bar = `<div class="vbar">${vSwitch("data-cgv", side, ["d", "Direct"], ["i", "Indirect"])}<span class="cgs">Project columns show</span>${vSwitch("data-cgm", ms, ...CG_M)}<span class="cgs">Sections</span><span class="vsw"><button data-cgall="0">Expand all</button><button data-cgall="1">Collapse all</button></span></div>`;
@@ -1777,12 +1863,13 @@ function renderCG(ps){
   const share = (v, b) => b > 0 ? v / b : v < 0 ? -1 : 0;
   const heat = o => { if (ms !== "vac" && ms !== "cv") return ""; const v = get(o, ms); if (mm(v) === "0.0") return ""; const r = share(v, ms === "vac" ? o.bac : o.ev); return v > 0 ? "hg" : r <= -.2 ? "h3" : r <= -.05 ? "h2" : "h1"; };
   const pct = (v, b, x = "") => `<td class="v ${x}">${b > 0 && Math.abs(v / b) >= .0005 ? v < 0 ? `<span class="negv">(${Math.abs(v / b * 100).toFixed(1)}%)</span>` : (v / b * 100).toFixed(1) + "%" : ""}</td>`;
-  const left = o => c(o.bac, "sep") + c(o.eac) + c(get(o, "vac"), "b") + pct(get(o, "vac"), o.bac) + c(o.ac, "sep") + c(get(o, "cv")) + `<td class="v c">${o.ac > 0 ? (o.ev / o.ac).toFixed(2) : ""}</td>`;
-  const cells = (pp, h = true) => P.map((p, i) => pp[i] ? c(get(pp[i], ms), (i ? "" : "sep ") + (h ? heat(pp[i]) : "")) : `<td class="v${i ? "" : " sep"}"></td>`).join("");
+  const left = o => c(o.bac, "sep") + c(o.eac) + c(get(o, "vac"), "b") + pct(get(o, "vac"), o.bac) + c(o.ev, "sep") + c(o.ac) + c(get(o, "cv")) + `<td class="v c">${o.ac > 0 ? (o.ev / o.ac).toFixed(2) : ""}</td>`;
+  const cb = (o, x) => c(get(o, ms), x).replace("<td ", `<td data-b="${CG_F.map(f => Math.round(o[f])).join()}" `); // the four figures behind a project cell, for the Excel drop-down
+  const cells = (pp, h = true) => P.map((p, i) => pp[i] ? cb(pp[i], (i ? "" : "sep ") + (h ? heat(pp[i]) : "")) : `<td class="v${i ? "" : " sep"}"></td>`).join("");
   const T = sum(Object.values(tot)), nm = p => esc(p.name) + cfTag(p), rowOf = (k, name, code) => {
     const it = items[k], o = sum(Object.values(it.p)), on = cgOpen.has(side + k), can = it.lines.length;
     let h = `<tr class="cgi${on ? " on" : ""}"${can ? ` data-cgk="${esc(side + k)}" title="Show the lines behind this item"` : ""}><td class="pn">${can ? `<i class="cgx"></i>` : ""}${esc(name)}${code ? `<em>${esc(code)}</em>` : ""}</td>${left(o)}${cells(it.p)}</tr>`;
-    if (on) h += it.lines.filter(l => CG_F.some(f => l[f])).sort((a, b) => (a.bac - a.eac) - (b.bac - b.eac)).map(l => `<tr class="cgl"><td class="cl">${esc(P[l.i].name)} <small>${esc(l.code)} ${esc(l.name)}</small></td>${left(l)}${P.map((p, i) => i === l.i ? c(get(l, ms), i ? "" : "sep") : `<td class="${i ? "" : "sep"}"></td>`).join("")}</tr>`).join("");
+    if (on) h += it.lines.filter(l => CG_F.some(f => l[f])).sort((a, b) => (a.bac - a.eac) - (b.bac - b.eac)).map(l => `<tr class="cgl"><td class="cl">${esc(P[l.i].name)} <small>${esc(l.code)} ${esc(l.name)}</small></td>${left(l)}${P.map((p, i) => i === l.i ? cb(l, i ? "" : "sep") : `<td class="${i ? "" : "sep"}"></td>`).join("")}</tr>`).join("");
     return h;
   };
   const body = D.groups.map(([n, l]) => {
@@ -1800,8 +1887,8 @@ function renderCG(ps){
       <div class="pfr"><div class="pfdate">Cut off<br><b>${esc(monthLabel(state.month))}</b><br><span class="pfunit">EGP millions</span></div>${LOGO}</div></div>
     <div class="pfk">${card(S + " BAC", M(T.bac), `${P.length} project${P.length > 1 ? "s" : ""}`)}${card(S + " EAC", M(T.eac), T.bac ? (T.eac / T.bac * 100).toFixed(1) + "% of BAC" : "")}${card("VAC", M(vac), "BAC − EAC", vac < 0 ? "bad" : "good")}
       ${card("CPI to date", cpi == null ? "" : cpi.toFixed(2), "CV " + M(cv), cpi != null && cpi < 1 ? "bad" : "good")}${all ? card("Largest overrun: item", M(Math.min(0, all[1])), esc(all[0]), all[1] < 0 ? "bad" : "") : ""}${wp ? card("Largest overrun: project", M(Math.min(0, wp[1])), esc(wp[0]), wp[1] < 0 ? "bad" : "") : ""}</div>
-    <table class="pft"><tr class="hd grp"><th></th><th colspan="4" class="sep">All projects: forecast</th><th colspan="3" class="sep">All projects: to date</th><th colspan="${P.length}" class="sep">${ml} by project</th></tr>
-      <tr class="hd"><th>Item</th><th class="sep">BAC</th><th>EAC</th><th>VAC</th><th>VAC %</th><th class="sep">AC</th><th>CV</th><th>CPI</th>${P.map((p, i) => `<th class="cgp${i ? "" : " sep"}">${nm(p)}</th>`).join("")}</tr>
+    <table class="pft"><tr class="hd grp"><th></th><th colspan="4" class="sep">All projects: forecast</th><th colspan="4" class="sep">All projects: to date</th><th colspan="${P.length}" class="sep">${ml} by project</th></tr>
+      <tr class="hd"><th>Item</th><th class="sep">BAC</th><th>EAC</th><th>VAC</th><th>VAC %</th><th class="sep">EV</th><th>AC</th><th>CV</th><th>CPI</th>${P.map((p, i) => `<th class="cgp${i ? "" : " sep"}">${nm(p)}</th>`).join("")}</tr>
       ${body}<tr class="tot"><td class="pn">Total ${S}</td>${left(T)}${cells(tot, false)}</tr></table>
     <div class="cgleg">${ms === "vac" || ms === "cv" ? `<span class="cgk hg">Saving</span><span class="cgk h1">Overrun under 5%</span><span class="cgk h2">5–20%</span><span class="cgk h3">Over 20%</span><span>of the item's ${ms === "vac" ? "BAC" : "earned value"}. </span>` : ""}<span>Blank: the project has no such item.</span></div>
     <div class="pfnote">${[side === "d" ? "Projects use different codes for direct work, so items are matched by name. Select an item to see the lines behind it." : "Items follow the standard indirect codes. Select an item to see the lines behind it.",
@@ -2084,7 +2171,7 @@ function renderInner(){
   const p = ps.find(p => p.key === state.sel);
   // the browser uses the page title as the default file name when saving as PDF
   const safe = s => String(s).replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
-  document.title = p ? safe(p.name + " - " + (state.tab === "pl" ? "P&L Report" : state.tab === "gr" ? "Grand Summary" + (p.gr && p.gr.fixed && grCheck(p.gr).some(c => c.bad) ? " (recalculated)" : "") : "Executive Summary")
+  document.title = p ? safe(p.name + " - " + (state.tab === "pl" ? "P&L Report" : state.tab === "gr" ? "Grand Summary" + (p.gr && grShown(p.gr) !== p.gr ? " " + grPk : "") + (p.gr && grShown(p.gr).fixed && grCheck(grShown(p.gr)).some(c => c.bad) ? " (recalculated)" : "") : "Executive Summary")
     + (state.tab === "pl" && p.pl && p.pl.date ? " - " + p.pl.date : "")) : "Project Reports";
   if (p && state.tab === "ck"){
     document.title = "P&L vs Executive and Grand Summary Check";
@@ -2416,7 +2503,7 @@ async function exportCG(){
   for (const side of ["d", "i"]){
     const box = document.createElement("div"); // the report itself, every section open
     state.cgv = side; state.cgc = {}; try { box.innerHTML = renderCG(ps); } finally { state.cgv = cur; state.cgc = shut; }
-    const q = s => box.querySelector(s), P = box.querySelectorAll("th.cgp").length, code = side === "i" ? 1 : 0, ncol = 1 + code + 7 + P, c1 = 2 + code, cP = c1 + 7, title = q(".ttl").textContent.trim();
+    const q = s => box.querySelector(s), P = box.querySelectorAll("th.cgp").length, code = side === "i" ? 1 : 0, ncol = 1 + code + 8 + P, c1 = 2 + code, cP = c1 + 8, title = q(".ttl").textContent.trim();
     const ws = wb.addWorksheet(side === "i" ? "Indirect" : "Direct", { properties: { outlineProperties: { summaryBelow: false, summaryRight: false } },
       pageSetup: { paperSize: 8, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 1, horizontalCentered: true, margins: { left: .3, right: .3, top: .4, bottom: .45, header: .2, footer: .2 } },
       headerFooter: { oddFooter: "&L&8" + title + "&R&8Page &P of &N" } });
@@ -2429,21 +2516,30 @@ async function exportCG(){
     for (let c = 1; c <= ncol; c++) ws.getCell(3, c).border = { bottom: line(NAVY, "medium") };
     const img = q(".logo img"); if (img && ncol > 9) ws.addImage(wb.addImage({ base64: img.src, extension: "jpeg" }), { tl: { col: ncol - 1.35, row: 0.1 }, ext: { width: 116, height: 52 } });
     // summary cards
-    const cards = [...box.querySelectorAll(".kc")], slots = [[1, 1 + code], [c1, c1 + 1], [c1 + 2, c1 + 3], [c1 + 4, c1 + 6], ...(P >= 6 ? [[cP, cP + 2], [cP + 3, cP + 5]] : [])];
+    const cards = [...box.querySelectorAll(".kc")], slots = [[1, 1 + code], [c1, c1 + 1], [c1 + 2, c1 + 3], [c1 + 4, c1 + 7], ...(P >= 6 ? [[cP, cP + 2], [cP + 3, cP + 5]] : [])];
     cards.slice(0, slots.length).forEach((k, i) => { const [a, b] = slots[i], bad = k.classList.contains("bad"), t = x => k.querySelector(x).textContent.trim();
       [[".l", 5, { size: 9, color: "5B6577" }], [".kv", 6, { size: 15, bold: true, color: bad ? RED : NAVY }], [".s", 7, { size: 9, color: "5B6577" }]].forEach(([x, r, f]) => {
         if (b > a) ws.mergeCells(r, a, r, b);
         Object.assign(ws.getCell(r, a), { value: x === ".l" ? t(x).toUpperCase() : t(x), font: font(f), alignment: { vertical: "middle", horizontal: "left", indent: 1 } });
         const e = ws.getCell(r, a); e.fill = fill("F7F9FC"); e.border = { left: line(bad ? RED : NAVY, "thick") }; // merged cells share one style
       }); });
-    ws.getRow(5).height = 17; ws.getRow(6).height = 25; ws.getRow(7).height = 17; ws.getRow(8).height = 8;
+    ws.getRow(5).height = 17; ws.getRow(6).height = 25; ws.getRow(7).height = 17; ws.getRow(8).height = 24;
+    // drop-down: which measure the project columns show. The figures of every measure are in hidden columns at the right
+    const hc = ncol + 2, MN = CG_M.map(m => m[1]), cm = Math.max(0, CG_M.findIndex(m => m[0] === state.cgm)), A = (c, r) => "$" + ws.getColumn(c).letter + (r ? "$" + r : ""), IX = A(hc, 8), SEL = A(cP, 8);
+    const hA = hc + 1, hZ = hc + MN.length * P, kA = hZ + 1, kZ = hZ + 2 * P, GRN = ["hg", "h1", "h2", "h3"]; // hA–hZ: the figures, kA–kZ: the colour of VAC and CV
+    for (let c = ncol + 1; c <= kZ; c++) ws.getColumn(c).hidden = true;
+    ws.mergeCells(8, c1 + 4, 8, c1 + 7); if (P > 1) ws.mergeCells(8, cP, 8, cP + 1);
+    Object.assign(ws.getCell(8, c1 + 4), { value: "Project columns show  ▸", font: font({ bold: true, color: "5B6577" }), alignment: { horizontal: "right", vertical: "middle" } });
+    Object.assign(ws.getCell(8, cP), { value: MN[cm], font: font({ size: 11, bold: true, color: NAVY }), fill: fill("FFF6D6"), alignment: { horizontal: "center", vertical: "middle" }, border: { top: line("C9A227"), bottom: line("C9A227"), left: line("C9A227"), right: line("C9A227") } });
+    ws.getCell(8, cP).dataValidation = { type: "list", allowBlank: false, formulae: [`"${MN.join(",")}"`], showErrorMessage: true, errorTitle: "Measure", error: "Choose a measure from the list", showInputMessage: true, promptTitle: "Project columns show", prompt: "Choose: " + MN.join(", ") };
+    ws.getCell(8, hc).value = { formula: `MATCH(${SEL},{${MN.map(m => `"${m}"`).join(",")}},0)`, result: cm + 1 };
+    const shr = (v, b) => b > 0 ? v / b : v < 0 ? -1 : 0, grade = (v, b) => Math.abs(v) < 50000 ? 0 : v > 0 ? 1 : shr(v, b) <= -.2 ? 4 : shr(v, b) <= -.05 ? 3 : 2;
     // table head
-    const ml = [...box.querySelectorAll("tr.grp th")].pop().textContent.trim();
-    [[1, 1 + code, ""], [c1, c1 + 3, "ALL PROJECTS: FORECAST"], [c1 + 4, c1 + 6, "ALL PROJECTS: TO DATE"], [cP, ncol, ml.toUpperCase()]].forEach(([a, b, t]) => { if (b > a) ws.mergeCells(9, a, 9, b); ws.getCell(9, a).value = t; });
-    ["Item", ...(code ? ["Code"] : []), "BAC", "EAC", "VAC", "VAC %", "AC", "CV", "CPI", ...[...box.querySelectorAll("th.cgp")].map(t => t.textContent.trim())].forEach((t, i) => ws.getCell(10, i + 1).value = t);
+    [[1, 1 + code, ""], [c1, c1 + 3, "ALL PROJECTS: FORECAST"], [c1 + 4, c1 + 7, "ALL PROJECTS: TO DATE"], [cP, ncol, { formula: `UPPER(${SEL})&" BY PROJECT"`, result: MN[cm].toUpperCase() + " BY PROJECT" }]].forEach(([a, b, t]) => { if (b > a) ws.mergeCells(9, a, 9, b); ws.getCell(9, a).value = t; });
+    ["Item", ...(code ? ["Code"] : []), "BAC", "EAC", "VAC", "VAC %", "EV", "AC", "CV", "CPI", ...[...box.querySelectorAll("th.cgp")].map(t => t.textContent.trim())].forEach((t, i) => ws.getCell(10, i + 1).value = t);
     const sep = c => c === c1 || c === c1 + 4 || c === cP;
     for (const r of [9, 10]) for (let c = 1; c <= ncol; c++) Object.assign(ws.getCell(r, c), { fill: fill(r === 9 ? NAVY : "2F4A8A"), font: font({ bold: true, size: r === 9 ? 9 : 10, color: "FFFFFF" }), alignment: { horizontal: c === 1 ? "left" : "center", vertical: "middle", wrapText: true, indent: c === 1 ? 1 : 0 }, border: { left: line("FFFFFF", sep(c) ? "medium" : "hair") } });
-    ws.getRow(9).height = 19; ws.getRow(10).height = 33;
+    ws.getRow(9).height = 19; ws.getRow(10).height = [...box.querySelectorAll("th.cgp")].some(t => t.textContent.trim().length > 20) ? 48 : 33;
     // rows
     let r = 11, off = false;
     for (const tr of box.querySelectorAll(".pft tr:not(.hd)")){
@@ -2459,7 +2555,13 @@ async function exportCG(){
         else if (txt){ v = parseFloat(txt.replace(/[(),%]/g, "")); neg = txt[0] === "("; if (neg) v = -v; if (txt.includes("%")){ v = Math.round(v * 10) / 1000; fmt = "0.0%;\\(0.0%\\)"; } else fmt = "0.00"; }
         put(c, v, { font: font({ bold: bold || i === 2, size: ln ? 9 : 10, color: neg ? RED : bold ? NAVY : ln ? "5B6577" : "1D2433" }), alignment: { horizontal: "right", vertical: "middle" } });
         if (fmt) ws.getCell(r, c).numFmt = fmt;
-        const h = !bold && Object.keys(HEAT).find(x => t.classList.contains(x)); if (h) ws.getCell(r, c).fill = fill(HEAT[h]);
+        if (t.dataset.b){ // a project cell: the measure chosen in the drop-down
+          const [bac, eac, ev, ac] = t.dataset.b.split(",").map(Number), j = c - cP, O = { vac: bac - eac, cv: ev - ac, bac, eac, ev, ac }, e = ws.getCell(r, c), x = `INDEX(${A(hA)}${r}:${A(hZ)}${r},1,(${IX}-1)*${P}+${j + 1})`;
+          CG_M.forEach(([m], i) => { ws.getCell(r, hA + i * P + j).value = O[m]; });
+          if (!bold && !ln) [grade(O.vac, bac), grade(O.cv, ev)].forEach((q, i) => { ws.getCell(r, kA + i * P + j).value = q; });
+          const now = O[CG_M[cm][0]]; e.value = { formula: `IF(ABS(${x})<50000,0,${x})`, result: Math.abs(now) < 50000 ? 0 : now };
+          e.numFmt = '#,##0.0,,;\\(#,##0.0,,\\);"–"'; e.font = font({ bold, size: ln ? 9 : 10, color: bold ? NAVY : ln ? "5B6577" : "1D2433" });
+        }
       });
       for (let c = 1; c <= ncol; c++){ const e = ws.getCell(r, c); if (bold || ln) e.fill = fill(tot ? "D3DBEA" : g ? "E8ECF3" : "FAFBFD");
         e.border = { top: g ? line("9FB0D0") : tot ? line(NAVY, "medium") : line("E3E6EC"), bottom: tot ? line(NAVY, "medium") : line("E3E6EC"), ...(sep(c) ? { left: line("B9C4DA", "medium") } : {}) }; }
@@ -2467,16 +2569,21 @@ async function exportCG(){
       if (!bold){ row.outlineLevel = ln ? 2 : 1; if (off) row.hidden = true; }
       r++;
     }
+    // colours follow the drop-down
+    const c0 = ws.getColumn(cP).letter, ref = `${c0}11:${ws.getColumn(ncol).letter}${r - 1}`, bg = c => ({ fill: { type: "pattern", pattern: "solid", bgColor: { argb: "FF" + c } } });
+    ws.addConditionalFormatting({ ref, rules: [{ type: "expression", priority: 1, formulae: [`AND(ISNUMBER(${c0}11),${c0}11<0)`], style: { font: { color: { argb: "FF" + RED } } } },
+      ...GRN.map((h, i) => ({ type: "expression", priority: i + 2, formulae: [`AND(${IX}<3,INDEX(${A(kA)}11:${A(kZ)}11,1,(MIN(${IX},2)-1)*${P}+COLUMN()-${cP - 1})=${i + 1})`], style: bg(HEAT[h]) }))] });
     // colour key and notes
     r++;
-    if (q(".cgleg .cgk")) [...box.querySelectorAll(".cgk")].forEach((k, i) => { const e = ws.getCell(r, c1 + i * 2), h = Object.keys(HEAT).find(x => k.classList.contains(x)); ws.mergeCells(r, c1 + i * 2, r, c1 + i * 2 + 1); Object.assign(e, { value: k.textContent, fill: fill(HEAT[h]), font: font({ size: 9, bold: true }), alignment: { horizontal: "center", vertical: "middle" } }); });
-    const what = q(".cgleg .cgk") ? `Colours: share of the item's ${state.cgm === "cv" ? "earned value" : "BAC"}` : "Blank: the project has no such item";
+    ["Saving", "Overrun under 5%", "5–20%", "Over 20%"].forEach((t, i) => { const e = ws.getCell(r, c1 + i * 2); ws.mergeCells(r, c1 + i * 2, r, c1 + i * 2 + 1); Object.assign(e, { value: t, fill: fill(HEAT[GRN[i]]), font: font({ size: 9, bold: true }), alignment: { horizontal: "center", vertical: "middle" } }); });
+    const W = ["Colours: share of the item's BAC", "Colours: share of the item's EV", "Colours: shown for VAC and CV"], what = { formula: `CHOOSE(MIN(${IX},3),"${W.join('","')}")`, result: W[Math.min(cm, 2)] };
     Object.assign(ws.getCell(r, 1), { value: what, font: font({ size: 9, bold: true, color: "5B6577" }), alignment: { vertical: "middle", indent: 1 } }); ws.getRow(r).height = 18; r += 2;
     for (const t of q(".pfnote").innerHTML.split(/<br\s*\/?>/i)){ const d = document.createElement("div"); d.innerHTML = t; ws.mergeCells(r, 1, r, ncol);
       Object.assign(ws.getCell(r, 1), { value: d.textContent.replace(/ Select an item to see the lines behind it\./, " Use the + and − at the left edge to open or close a section."), font: font({ size: 9, color: "5B6577" }), alignment: { vertical: "middle", indent: 1 } }); r++; }
     ws.views = [{ state: "frozen", xSplit: 1 + code, ySplit: 10, showGridLines: false, zoomScale: 90 }];
     ws.pageSetup.printArea = "A1:" + ws.getColumn(ncol).letter + (r - 1);
   }
+  wb.calcProperties.fullCalcOnLoad = true;
   wb.views = [{ activeTab: cur === "i" ? 1 : 0, firstSheet: 0, visibility: "visible" }];
   // ExcelJS writes pageSetUpPr before outlinePr (Excel refuses the file) and marks every grouped row as collapsed: put both right in the sheet XML
   const add = wb.xlsx.addWorksheets;

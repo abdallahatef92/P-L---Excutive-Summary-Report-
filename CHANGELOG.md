@@ -3,6 +3,13 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.17.0 – 2026-12-14
+- **Mountain View Grand Summary**: the project reports its Direct in packages (MVIC, MVLG, PODM: one page each) and one Indirect report for all of them. Both PDFs are now read, in any order, and joined into one Grand Summary: Direct (the packages added up by cost code), Indirect and Total.
+  - A switch above the report shows all packages together or one package as in its own page.
+  - It links to the "Mountain View (overall)" P&L and takes its place in the Consolidated Grand Summary as one project; opening a Direct item shows a line per package.
+- **Consolidated Grand Summary**: EV added to the "to date" columns and to the choice of measure for the project columns.
+- **Excel of the consolidated report**: a drop-down above the project columns changes the measure (VAC, CV, BAC, EAC, EV, Actual cost). Figures, title, red overruns and colours follow it.
+
 ## 1.16.3 – 2026-12-14
 - **Excel of the Consolidated Grand Summary** is now laid out like the report: section headings with their own totals and shading, items indented under them, codes in their own column, the summary cards, the colour scale and the notes.
   - One workbook with a Direct sheet and an Indirect sheet. It opens on the one you were viewing.
