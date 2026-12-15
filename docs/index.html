@@ -521,7 +521,7 @@ table.anmx tr.tot td{border-top:2px solid #0c1f5c;font-weight:700}
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.18.0 · 2026-12-14</span></div>
+  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.18.1 · 2026-12-15</span></div>
   <label class="psel msel"><span>Month</span><select id="msel"></select></label>
   <label class="psel"><span>Project</span><select id="psel"></select></label>
   <nav class="ttabs"><button class="tab" data-t="pl">P&amp;L Report</button><button class="tab" data-t="ex">Executive Summary</button><button class="tab" data-t="gr">Grand Summary</button><button class="tab" data-t="cg">Consolidated GS</button><button class="tab" data-t="pf">Portfolio</button><button class="tab" data-t="an">Analysis</button></nav>
@@ -2264,15 +2264,17 @@ function fitPrint(){
   const ex = el.classList.contains("ex") || el.classList.contains("gr"), base = el.classList.contains("gr") ? 1320 : 1240, pf = el.classList.contains("pf"), mm = 96 / 25.4;
   if (el.classList.contains("an")){ el.style.setProperty("--pz", (Math.min(420 * mm / el.offsetWidth, 297 * mm / el.offsetHeight) * 0.975).toFixed(4)); return; }
   if (pf){ el.style.setProperty("--pz", (Math.min((420 - 16) * mm / el.offsetWidth, (297 - 16) * mm / el.offsetHeight) * 0.985).toFixed(4)); return; }
-  const pw = ((ex ? 420 : 210) - 16) * mm, ph = (297 - 16) * mm;
+  const gr = el.classList.contains("gr"), pw = ((gr ? 297 : ex ? 420 : 210) - 16) * mm, ph = ((gr ? 420 : 297) - 16) * mm;
   let W = ex ? base : 800;
   el.style.removeProperty("--pw");
   el.classList.add("pm");
   let hgt = el.offsetHeight;
-  if (ex){ // widen the sheet for print so a tall sheet still fills the A3 landscape page
-    W = Math.round(Math.max(base, Math.min(1700, hgt * pw / ph)));
-    el.style.setProperty("--pw", W + "px");
-    hgt = el.offsetHeight;
+  if (ex){ // widen the sheet for print so a tall sheet still fills the A3 page
+    for (let k = 0; k < (gr ? 5 : 1); k++){ // Grand Summary: a wider sheet unwraps long names, so the sheet gets shorter; repeat until the shape matches the page
+      const w = Math.round(Math.max(base, Math.min(gr ? 2200 : 1700, hgt * pw / ph)));
+      if (k && Math.abs(w - W) < 12) break;
+      W = w; el.style.setProperty("--pw", W + "px"); hgt = el.offsetHeight;
+    }
   }
   el.classList.remove("pm");
   let z = Math.min(pw / W, ph / hgt) * 0.985;
@@ -2325,7 +2327,7 @@ function renderInner(){
   if (state.tab === "ck" && !$("ckbtn") || state.tab === "cg" && !document.querySelector('.tab[data-t="cg"]')) state.tab = "pl";
   if (!ps.find(p => p.key === state.sel)) state.sel = ps.length ? ps[0].key : null;
   renderSide(ps);
-  $("pagestyle").textContent = `@page{size:${state.tab === "ex" || state.tab === "gr" || state.tab === "cg" || state.tab === "pf" || state.tab === "an" ? "A3 landscape" : "A4 portrait"};margin:0}`;
+  $("pagestyle").textContent = `@page{size:${state.tab === "gr" ? "A3 portrait" : state.tab === "ex" || state.tab === "cg" || state.tab === "pf" || state.tab === "an" ? "A3 landscape" : "A4 portrait"};margin:0}`;
   $("xlsx").hidden = !(state.tab === "pf" || state.tab === "ck" || state.tab === "cg");
   const sel = $("psel");
   sel.disabled = !ps.length || state.tab === "cg" || state.tab === "pf" || state.tab === "ck" || state.tab === "an";

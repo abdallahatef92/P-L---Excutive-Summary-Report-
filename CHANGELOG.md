@@ -3,6 +3,9 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.18.1 – 2026-12-15
+- **Grand Summary print**: now one A3 portrait page (was A3 landscape, which left the tall table at under half the page width with very small text). The sheet widens so long names stay on one line; text is about twice as large.
+
 ## 1.18.0 – 2026-12-14
 - **Project by item**, a second view in the Consolidated Grand Summary: choose an item, a whole section or the Direct / Indirect total, and see a row per project with BAC, EAC, VAC, VAC %, a bar of the overrun or saving, EV, AC, CV, CPI and progress (EV / BAC). Projects are in order of overrun. Select a project to see what is behind its figure.
 - **Excel**: a third sheet, "Project by item", with the item as a drop-down (Direct and Indirect). The projects sort themselves by overrun.
