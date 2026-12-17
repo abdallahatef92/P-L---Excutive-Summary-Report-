@@ -1556,7 +1556,7 @@ function plVarCell(label, a, b){
   const t = pc ? Math.abs(v).toFixed(2) + " pp" : small ? Math.abs(v).toFixed(2) : Math.round(Math.abs(v)).toLocaleString("en-US");
   if (/^0(\.0+)?( pp)?$/.test(t)) return `<td class="dv dz">–</td>`;
   const sense = PL_GOOD.test(label) ? 1 : PL_BAD.test(label) ? -1 : 0, k = !sense ? "vn" : (v > 0) === (sense > 0) ? "vu" : "vd";
-  return `<td class="dv ${k}"><span class="pp"${tip(monthShort(state.month) + ": " + a + "\n" + monthShort(cmpMonth()) + ": " + b + "\n" + (v > 0 ? "▲ +" : "▼ −") + t + (k === "vu" ? " (better)" : k === "vd" ? " (worse)" : ""))}><i>${v > 0 ? "▲" : "▼"}</i>${t}</span></td>`;
+  return `<td class="dv ${k}"><span class="pp"${tip(monthShort(state.month) + ": " + a + "\n" + monthShort(cmpMonth()) + ": " + b + "\n" + (v > 0 ? "▲ +" : "▼ −") + t + (/^actual (cost \(pc\)|direct cost|in-direct cost)/i.test(label) ? (v > 0 ? " (increased)" : " (decreased)") : k === "vu" ? " (better)" : k === "vd" ? " (worse)" : ""))}><i>${v > 0 ? "▲" : "▼"}</i>${t}</span></td>`;
 }
 function renderPL(pl){
   const ck = cmpMonth(), vm = state.plv === "var" && ck, bpl = vm ? (state.months[ck].pl || {})[pl.name] : null;
