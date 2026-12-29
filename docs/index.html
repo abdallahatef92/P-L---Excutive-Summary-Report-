@@ -545,7 +545,7 @@ table.anmx tr.tot td{border-top:2px solid #0c1f5c;font-weight:700}
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.20.7 · 2026-12-29</span></div>
+  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.20.8 · 2026-12-29</span></div>
   <label class="psel msel"><span>Month</span><select id="msel"></select></label>
   <label class="psel"><span>Project</span><select id="psel"></select></label>
   <nav class="ttabs"><button class="tab" data-t="pl">P&amp;L Report</button><button class="tab" data-t="ex">Executive Summary</button><button class="tab" data-t="gr">Grand Summary</button><button class="tab" data-t="cg">Consolidated GS</button><button class="tab" data-t="pf">Portfolio</button><button class="tab" data-t="an">Analysis</button></nav>
@@ -934,6 +934,9 @@ function toRows(items, tol){
 function parsePL(items){
   const rows = [];
   let started = false;
+  // some P&Ls add "%" and "VAR" (change since last month) columns to the right of the figures: only the figures are read
+  const pc = items.find(i => i.s.trim() === "%"), vr = pc && items.find(i => /^var$/i.test(i.s.trim()) && Math.abs(i.y - pc.y) < 4 && i.x > pc.x);
+  if (vr){ const cut = pc.x - 25; items = items.filter(i => i.x < cut); }
   for (const r of toRows(items, 4)){
     const its = r.items;
     // older layout: "Report Date : 29/10/2026" is one piece of text, with the cut-off date in "Data Date" below

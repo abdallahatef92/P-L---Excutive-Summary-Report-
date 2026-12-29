@@ -803,6 +803,9 @@ function toRows(items, tol){
 function parsePL(items){
   const rows = [];
   let started = false;
+  // some P&Ls add "%" and "VAR" (change since last month) columns to the right of the figures: only the figures are read
+  const pc = items.find(i => i.s.trim() === "%"), vr = pc && items.find(i => /^var$/i.test(i.s.trim()) && Math.abs(i.y - pc.y) < 4 && i.x > pc.x);
+  if (vr){ const cut = pc.x - 25; items = items.filter(i => i.x < cut); }
   for (const r of toRows(items, 4)){
     const its = r.items;
     // older layout: "Report Date : 29/10/2026" is one piece of text, with the cut-off date in "Data Date" below

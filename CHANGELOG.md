@@ -3,6 +3,9 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.20.8 – 2026-12-29
+- **P&L reading**: a P&L with extra "%" and "VAR" columns to the right of the figures (Sodic East) is read like the others: only the figures are taken. Before, the % and VAR values were stuck onto each value and the name read "SODIC EAST 0".
+
 ## 1.20.7 – 2026-12-29
 - **Executive Summary reading**: division codes with letters in front of the names (EA.31, S.03, A.04, M.21 …) are now read with their row. Before, those Direct rows were dropped: HAPTOWN's November report showed only "Add Scope - VO".
 
