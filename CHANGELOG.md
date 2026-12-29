@@ -3,6 +3,10 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.20.6 – 2026-12-29
+- **P&L reading**: the older P&L layout ("Project P & L", with "Report Date : 29/10/2026" on one line and the cut-off in "Data Date"), used by West Bay and Terrazzo in November, is read now. Before, it stopped with "could not find the Project Name". Its month comes from the Data Date.
+- P&L dates like "30 November 2026 % VAR" (Sodic East) and the Mountain View split report now give the report's month, so they are filed in their own month.
+
 ## 1.20.5 – 2026-12-29
 - **Executive Summary reading**: dates written as 30/Nov/26 (Mountain View) or "Saturday, October 31, 2026" (H5 Mindhaus) are now read. Before, Report Data Date and the contract dates stayed empty and the report was filed in the month shown instead of its own month. Also 30-11-2026 (day first).
 

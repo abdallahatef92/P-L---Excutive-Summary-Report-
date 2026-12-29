@@ -545,7 +545,7 @@ table.anmx tr.tot td{border-top:2px solid #0c1f5c;font-weight:700}
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.20.5 · 2026-12-29</span></div>
+  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.20.6 · 2026-12-29</span></div>
   <label class="psel msel"><span>Month</span><select id="msel"></select></label>
   <label class="psel"><span>Project</span><select id="psel"></select></label>
   <nav class="ttabs"><button class="tab" data-t="pl">P&amp;L Report</button><button class="tab" data-t="ex">Executive Summary</button><button class="tab" data-t="gr">Grand Summary</button><button class="tab" data-t="cg">Consolidated GS</button><button class="tab" data-t="pf">Portfolio</button><button class="tab" data-t="an">Analysis</button></nav>
@@ -735,7 +735,7 @@ function monthKey(v){
   const d = new Date(t); return isNaN(d) ? null : d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
 }
 const monthLabel = k => { if (!k) return ""; const [y, m] = k.split("-"); return MON[+m - 1].replace(/^./, c => c.toUpperCase()) + " " + y; };
-const plMonth = pl => monthKey(pl && pl.date);
+const plMonth = pl => { const d = pl && pl.date; if (!d) return null; const m = /\b\d{1,2} [A-Za-z]{3,9},? \d{4}\b/.exec(d); return monthKey(d) || (m && monthKey(m[0])); }; // "30 November 2026 % VAR"
 const grMonth = gr => monthKey(gr && gr.info && gr.info.cutoff);
 const exMonth = ex => { const r = ((ex && ex.info) || []).find(x => /report data date/i.test(x[0])); return monthKey(r && r[1]); };
 function useMonth(k){
@@ -935,7 +935,10 @@ function parsePL(items){
   const rows = [];
   let started = false;
   for (const r of toRows(items, 4)){
-    const its = r.items; if (its.length < 2) continue;
+    const its = r.items;
+    // older layout: "Report Date : 29/10/2026" is one piece of text, with the cut-off date in "Data Date" below
+    if (its.length === 1 && /^report date\s*:/i.test(its[0].s)){ started = true; rows.push({ label: "Report Date", value: its[0].s.replace(/^report date\s*:\s*/i, ""), inline: true }); continue; }
+    if (its.length < 2) continue;
     let gi = -1, gmax = 12;
     for (let i = 0; i < its.length-1; i++){
       const g = its[i+1].x - (its[i].x + its[i].w);
@@ -948,6 +951,11 @@ function parsePL(items){
     if (started) rows.push({ label, value });
   }
   const get = re => (rows.find(r => re.test(r.label)) || {}).value || "";
+  const rd = rows.find(r => r.inline), dd = get(/^data date/i);
+  if (rd){
+    if (rows.some(r => r !== rd && /^report date/i.test(r.label))) rows.splice(rows.indexOf(rd), 1); // a heading line above the normal Report Date row
+    else { delete rd.inline; if (monthKey(dd)){ rd.value = dd; rows.splice(rows.findIndex(r => /^data date/i.test(r.label)), 1); } } // that layout's Report Date is the day it was typed; the cut-off is the Data Date
+  }
   return { name: get(/^project name/i), client: get(/^client/i), date: get(/^report date/i), rows };
 }
 const plGet = (pl, re) => (pl.rows.find(r => re.test(r.label)) || {}).value || "";
