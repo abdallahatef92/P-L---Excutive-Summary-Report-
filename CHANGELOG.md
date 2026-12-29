@@ -3,6 +3,9 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.20.5 – 2026-12-29
+- **Executive Summary reading**: dates written as 30/Nov/26 (Mountain View) or "Saturday, October 31, 2026" (H5 Mindhaus) are now read. Before, Report Data Date and the contract dates stayed empty and the report was filed in the month shown instead of its own month. Also 30-11-2026 (day first).
+
 ## 1.20.4 – 2026-12-29
 - **Grand Summary reading**: a page whose table heading is printed on two lines ("Cost" above "Code") is now read too. Before, that page was skipped: in ELAN's November PDF the whole second page (Indirect and the Total) was missing.
 
