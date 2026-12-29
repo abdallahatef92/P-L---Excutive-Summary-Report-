@@ -3,6 +3,9 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.20.1 – 2026-12-29
+- **Grand Summary**: the Cost Code column is as wide as the project's longest code, so long codes (e.g. R-AZAD.IN-03-4-01) stay on one line and their rows are normal height, on screen and in print.
+
 ## 1.20.0 – 2026-12-29
 - **Lock a month** (the tool only): the lock next to Month closes the shown month. A PDF dated a locked month (for example a November report whose cut-off date was left at October) replaces nothing there; you are asked to load it into the month you are in (or the next one) or skip it. A report loaded that way keeps its figures and is marked "dated Oct in the PDF" in the project panel until a corrected copy replaces it. "Delete this month" and the Google Sheet quick refresh leave a locked month alone. Locked months show a lock in the Month list.
 - **Undo** (the tool only): the arrow button in the top bar, or Ctrl+Z, takes back the last change to the data: loaded PDFs, a removed report, carry forward, deleting a month, locking or unlocking. Up to 10 steps; the tooltip says what it will undo. The history lasts until the tool is closed or reloaded.
