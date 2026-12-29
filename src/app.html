@@ -362,6 +362,26 @@ body.editing .scrim{display:block}
 body.dragging main{outline:3px dashed var(--accent);outline-offset:-10px}
 @media (max-width:800px){aside{position:fixed;height:100vh}.pmeta{display:none}}
 @media print{.topbar,.scrim{display:none!important}}
+/* ===== project panel (the tool only, never in a saved copy) ===== */
+#rail{position:fixed;left:16px;top:calc(var(--tb,64px) + 14px);bottom:14px;width:318px;z-index:15;display:flex;flex-direction:column;font:13px "Segoe UI",Arial,sans-serif;background:#0c1f5c;color:#dbe4f7;border-radius:12px;box-shadow:0 6px 24px rgba(12,31,92,.25);overflow:hidden}
+body.rail-on main{padding-left:350px}body.rail-min main{padding-left:76px}
+#rail .rh{padding:12px 12px 10px 14px;border-bottom:1px solid #22397a;display:flex;gap:8px;align-items:flex-start}#rail .rh b{color:#fff;font-size:14px;display:block}#rail .rh .m{font-size:12px;color:#9fb0d6;margin-top:2px}
+#rail .rh>div{flex:1;min-width:0}#rail .pr{height:6px;border-radius:3px;background:#22397a;margin-top:9px;overflow:hidden;display:flex}#rail .pr i{background:#3ec07a}#rail .pr i.a{background:#e8a33d}
+#rail .rx{border:1px solid #3a5185;background:none;color:#cfd9ee;border-radius:7px;width:28px;height:28px;cursor:pointer;font-size:15px;line-height:1;padding:0;flex:none}#rail .rx:hover{background:#1e3a72;color:#fff}
+#rail .th,#rail .r{display:grid;grid-template-columns:1fr 28px 28px 28px 58px;gap:2px;align-items:center}
+#rail .th{padding:8px 14px 4px;font-size:10.5px;font-weight:700;letter-spacing:.5px;color:#8fa2c9;text-transform:uppercase}#rail .th span{text-align:center}#rail .th span:first-child{text-align:left}#rail .th span:last-child{text-align:right;line-height:1.1}
+#rail .ls{overflow:auto;flex:1;padding-bottom:6px}#rail .gp{font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:8px 14px 3px;color:#f3b866}#rail .gp.ok{color:#7fd6a4}
+#rail .r{padding:6px 14px;cursor:pointer}#rail .r:hover{background:#162d6a}#rail .r.sel{background:#fff;color:#0c1f5c}
+#rail,#rail .r{text-align:left}#rail .r .n{font-weight:600;min-width:0;overflow-wrap:anywhere;line-height:1.25}#rail .d.cf{font-size:13px}#rail .r small{display:block;font-size:11px;color:#f3b866;font-weight:400;white-space:normal}#rail .r.sel small{color:#9a5b00}
+#rail .d{justify-self:center;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;border:0;padding:0;cursor:pointer;font-family:inherit}
+#rail .d.ok{background:#3ec07a;color:#0c1f5c}#rail .d.cf{background:#e8a33d;color:#0c1f5c}#rail .d.no{background:none;border:1.5px dashed #6f83b3;color:transparent}#rail .r.sel .d.no{border-color:#b9c4da}#rail .d.cur{box-shadow:0 0 0 2px #fff,0 0 0 4px #0c1f5c}#rail .d:hover{transform:scale(1.15)}
+#rail .v{text-align:right;font-variant-numeric:tabular-nums;font-size:12.5px;color:#7fd6a4}#rail .v.neg{color:#ff9b8f}#rail .v.na{color:#6f83b3}#rail .r.sel .v{color:#1b6e2f}#rail .r.sel .v.neg{color:#c00000}
+#rail .rf{border-top:1px solid #22397a;padding:10px 14px;display:flex;gap:11px;font-size:11px;color:#9fb0d6;align-items:center}#rail .rf .d{width:12px;height:12px;display:inline-grid;vertical-align:-2px;margin-right:4px;font-size:8px;cursor:default}#rail .rf .d:hover{transform:none}
+#rail .rf button.add{margin-left:auto;color:#fff;font:inherit;font-weight:600;background:none;border:1px dashed #6f83b3;border-radius:7px;padding:5px 9px;cursor:pointer}#rail .rf button.add:hover{background:#1e3a72}
+#rail.min{width:44px;align-items:center;padding-top:10px;gap:10px}#rail.min .rx{border-color:#3a5185}#rail .vt{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700;letter-spacing:.8px;color:#9fb0d6;font-size:12px;text-transform:uppercase}
+#rail .bd{background:#e8a33d;color:#0c1f5c;font-weight:800;font-size:11px;border-radius:9px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
+@media print{#rail{display:none!important}body.rail-on main,body.rail-min main{padding-left:0}}
+@media screen and (max-width:1100px){body.rail-on main{padding-left:76px}body.rail-on #rail:not(.min){box-shadow:0 10px 40px rgba(12,31,92,.45)}}
 /* ===== print: P&L fills A4 portrait, Executive fills A3 landscape ===== */
 .sheet.pl.pm{width:800px;max-width:none;padding:14px 26px 18px}
 .sheet.pl.pm .shead{margin:0 0 26px}
@@ -2190,7 +2210,49 @@ function fitScreen(){
 }
 addEventListener("resize", () => { clearTimeout(fitScreen.t); fitScreen.t = setTimeout(fitScreen, 120); });
 function addVer(){ const v = document.querySelector(".ver"); $("main").querySelectorAll(".sheet").forEach(sh => { if (!sh.querySelector(".pver")) (sh.classList.contains("an") && sh.querySelector(".pfdate") || sh).insertAdjacentHTML("beforeend", `<div class="pver">Project Reports ${esc(v ? v.textContent.trim() : "")}</div>`); }); }
-function render(){ if (CF) cfRender(); gsStatus(); renderInner(); addVer(); markNegatives($("main")); drawAN(projects()); fitPrint(); fitScreen(); }
+function render(){ if (CF) cfRender(); gsStatus(); renderRail(); renderInner(); addVer(); markNegatives($("main")); drawAN(projects()); fitPrint(); fitScreen(); }
+/* project panel at the left: every project of the month with its P&L / Executive / Grand Summary status (the tool only) */
+let railMin = localStorage.getItem("pr.railMin") === "1";
+function renderRail(){
+  if (!IS_OWN) return;
+  let el = $("rail"); if (!el){ el = document.createElement("nav"); el.id = "rail"; el.setAttribute("aria-label", "Projects"); $("main").before(el); }
+  document.documentElement.style.setProperty("--tb", document.querySelector(".topbar").offsetHeight + "px");
+  const ps = projects(), C = carryList(), on = !!(ps.length || C);
+  el.hidden = !on; document.body.classList.toggle("rail-on", on && !railMin); document.body.classList.toggle("rail-min", on && railMin);
+  if (!on) return;
+  const NM = { pl: "P&L", ex: "Executive Summary", gr: "Grand Summary" }, SH = { pl: "P&L", ex: "EXE", gr: "GS" }, tabs = HAS_GR ? RT : ["pl", "ex"];
+  const why = p => { const c = cfOf(p), m = tabs.filter(t => !p[t]);
+    return [c ? monthLabel(c).split(" ")[0] + " report carried forward" : "", m.length ? (m.length === 1 ? NM[m[0]] : m.map(t => SH[t]).join(", ")) + " missing" : ""].filter(Boolean).join(" · "); };
+  const vac = p => { const D = p.gr && grSec(p.gr, /^direct$/i); if (!D || !D.v) return `<span class="v na">–</span>`;
+    const v = (num(D.v.bac) - num(D.v.eac)) / 1e6; if (isNaN(v)) return `<span class="v na">–</span>`;
+    const t = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    return `<span class="v${v < -0.05 ? " neg" : ""}">${v < -0.05 ? "(" + t + ")" : t}</span>`; };
+  const dot = (p, t) => { const r = p[t], c = !r ? "no" : r.carried ? "cf" : "ok", cur = p.key === state.sel && state.tab === t;
+    return `<button class="d ${c}${cur ? " cur" : ""}" data-rk="${esc(p.key)}" data-rt="${t}" title="${NM[t]}: ${!r ? "not loaded" : r.carried ? "carried from " + monthLabel(r.carried) : "loaded"}">${c === "ok" ? "&#10003;" : c === "cf" ? "&#8634;" : ""}</button>`; };
+  const row = p => { const w = why(p);
+    return `<div class="r${p.key === state.sel && /^(pl|ex|gr)$/.test(state.tab) ? " sel" : ""}" data-rk="${esc(p.key)}" title="${esc(p.name)}"><div class="n">${esc(p.name)}${w ? `<small>${esc(w)}</small>` : ""}</div>${tabs.map(t => dot(p, t)).join("")}${HAS_GR ? vac(p) : "<span></span>"}</div>`; };
+  const miss = C ? C.miss : [], bad = ps.filter(p => why(p)), ok = ps.filter(p => !why(p)), nBad = bad.length + miss.length, all = ps.length + miss.length;
+  const head = `${nBad} need${nBad === 1 ? "s" : ""} attention`;
+  if (railMin){ el.className = "min"; el.innerHTML = `<button class="rx" data-rmin title="Show the project panel" aria-label="Show the project panel">&raquo;</button>${nBad ? `<span class="bd" title="${head}">${nBad}</span>` : ""}<span class="vt">Projects</span>`; return; }
+  el.className = "";
+  const gone = miss.map(p => `<div class="r" data-rcf title="No report loaded this month: carry it forward"><div class="n">${esc(p.name)}<small>No ${esc(monthLabel(state.month).split(" ")[0])} report · last ${esc(monthLabel(C.k))}</small></div>${tabs.map(() => `<span class="d no"></span>`).join("")}<span class="v na">–</span></div>`).join("");
+  el.innerHTML = `<div class="rh"><div><b>Projects · ${esc(monthLabel(state.month))}</b><div class="m">${ok.length} complete${nBad ? " · " + head : ""}</div>
+      <div class="pr"><i style="width:${100 * ok.length / all}%"></i><i class="a" style="width:${100 * nBad / all}%"></i></div></div>
+      <button class="rx" data-rmin title="Hide the project panel" aria-label="Hide the project panel">&laquo;</button></div>
+    <div class="th"><span>Project</span>${tabs.map(t => `<span>${SH[t]}</span>`).join("")}<span>${HAS_GR ? "Direct<br>VAC" : ""}</span></div>
+    <div class="ls">${nBad ? `<div class="gp">Needs attention</div>${bad.map(row).join("")}${gone}` : ""}${ok.length ? `<div class="gp ok">Complete</div>${ok.map(row).join("")}` : ""}</div>
+    <div class="rf"><span><span class="d ok">&#10003;</span>${esc(monthLabel(state.month).split(" ")[0])}</span><span><span class="d cf">&#8634;</span>Carried</span><span><span class="d no"></span>Missing</span><button class="add" data-add>+ Add PDFs</button></div>`;
+}
+document.addEventListener("click", e => {
+  const R = e.target.closest("#rail"); if (!R) return;
+  if (e.target.closest("[data-rmin]")){ railMin = !railMin; localStorage.setItem("pr.railMin", railMin ? "1" : "0"); render(); return; }
+  if (e.target.closest("[data-rcf]")){ cfOpen(); return; }
+  const d = e.target.closest("[data-rt]"), r = e.target.closest("[data-rk]"); if (!r) return;
+  state.sel = r.dataset.rk;
+  if (d) state.tab = d.dataset.rt; else if (!/^(pl|ex|gr)$/.test(state.tab)) state.tab = "pl";
+  save(); render(); scrollTo(0, 0);
+});
+addEventListener("resize", () => { if ($("rail")) document.documentElement.style.setProperty("--tb", document.querySelector(".topbar").offsetHeight + "px"); });
 function renderInner(){
   const ps = projects();
   if (state.tab === "ck" && !$("ckbtn") || state.tab === "cg" && !document.querySelector('.tab[data-t="cg"]')) state.tab = "pl";
@@ -2502,6 +2564,7 @@ function buildCopy(){
   ["#main", "#plist", "#psel", "#pagestyle", "#carry", "#cfpop"].forEach(s => { const el = q(s); if (el) el.innerHTML = ""; });
   q("body").removeAttribute("class");
   const ck = q("#ckbtn"); if (ck) ck.remove();
+  const rl = q("#rail"); if (rl) rl.remove(); // the project panel stays with the owner
   [".gsbox2", "#gsdlg", "#gsq", "#gsqpop"].forEach(s => { const el = q(s); if (el) el.remove(); }); // Google Sheet refresh stays with the owner
   const dz = q("#drop"); if (dz) dz.innerHTML = dz.innerHTML.replace(" (a Google Sheet .xlsx works too)", "");
   const sheet = q(".sheet"); if (sheet) sheet.style.zoom = "";

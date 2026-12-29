@@ -3,6 +3,10 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.19.0 – 2026-12-29
+- **Project panel** at the left (the tool only, never in a saved copy): every project of the month with a dot for P&L, Executive Summary and Grand Summary (loaded, carried forward, missing) and its Direct VAC. Projects that need attention come first, with the reason. Click a project to open it, or a dot to open that report; a project with no report this month opens Carry forward.
+- The « button folds the panel into a narrow strip (with the number of projects that need attention); » opens it again. The choice is remembered. The panel never prints.
+
 ## 1.18.2 – 2026-12-17
 - P&L month comparison: the tooltip on Actual Cost (PC), Actual Direct Cost and Actual In-Direct Cost now says "increased" / "decreased" instead of "worse" / "better".
 
