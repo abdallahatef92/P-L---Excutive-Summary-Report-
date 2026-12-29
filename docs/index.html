@@ -545,7 +545,7 @@ table.anmx tr.tot td{border-top:2px solid #0c1f5c;font-weight:700}
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.20.3 · 2026-12-29</span></div>
+  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.20.4 · 2026-12-29</span></div>
   <label class="psel msel"><span>Month</span><select id="msel"></select></label>
   <label class="psel"><span>Project</span><select id="psel"></select></label>
   <nav class="ttabs"><button class="tab" data-t="pl">P&amp;L Report</button><button class="tab" data-t="ex">Executive Summary</button><button class="tab" data-t="gr">Grand Summary</button><button class="tab" data-t="cg">Consolidated GS</button><button class="tab" data-t="pf">Portfolio</button><button class="tab" data-t="an">Analysis</button></nav>
@@ -1066,7 +1066,13 @@ const grNoise = s => /^([1-4]-?(yellow|red|black|green)\(|budget-?rev\d+$|indica
 const grIsNum = s => /^\(?-?[\d,]+(\.\d+)?\)?$/.test(s) || /^[-–]$/.test(s);
 function parseGR(items){
   // every page repeats the table header, each page at its own scale: read the columns page by page
-  const hs = items.filter(i => /^cost code$/i.test(i.s)).sort((a, b) => a.y - b.y);
+  const hs = items.filter(i => /^cost code$/i.test(i.s));
+  // some pages print the heading on two lines ("Cost" above "Code"): that page's table is read too
+  for (const c of items.filter(i => /^cost$/i.test(i.s))){
+    const d = items.find(i => /^code$/i.test(i.s) && i.y > c.y && i.y - c.y < 20 && Math.abs(i.x + i.w / 2 - (c.x + c.w / 2)) < 15);
+    if (d && !hs.some(h => Math.abs(h.y - d.y) < 30)){ const x = Math.min(c.x, d.x); hs.push({ s: "Cost Code", x, w: Math.max(c.x + c.w, d.x + d.w) - x, y: d.y }); }
+  }
+  hs.sort((a, b) => a.y - b.y);
   if (!hs.length) throw new Error("could not find the Cost Code / Package table");
   const ctr = i => i.x + i.w / 2, R = i => i.x + i.w;
   const tot = items.filter(i => /^total$/i.test(i.s) && i.y > hs[0].y).sort((a, b) => b.y - a.y)[0];

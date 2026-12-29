@@ -3,6 +3,9 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.20.4 – 2026-12-29
+- **Grand Summary reading**: a page whose table heading is printed on two lines ("Cost" above "Code") is now read too. Before, that page was skipped: in ELAN's November PDF the whole second page (Indirect and the Total) was missing.
+
 ## 1.20.3 – 2026-12-29
 - **Grand Summary reading**: a long package name that wraps over several lines in the PDF no longer runs into the rows below it (e.g. SouthMED SP-09 to SP-11, "Water & Wastewater Networks …", "Power & Lighting Networks …"). Each line of a name now goes to the row whose figures are nearest. Figures and codes are read exactly as before. Reports already loaded keep their old names until their PDF is loaded again.
 
