@@ -545,7 +545,7 @@ table.anmx tr.tot td{border-top:2px solid #0c1f5c;font-weight:700}
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.20.2 · 2026-12-29</span></div>
+  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.20.3 · 2026-12-29</span></div>
   <label class="psel msel"><span>Month</span><select id="msel"></select></label>
   <label class="psel"><span>Project</span><select id="psel"></select></label>
   <nav class="ttabs"><button class="tab" data-t="pl">P&amp;L Report</button><button class="tab" data-t="ex">Executive Summary</button><button class="tab" data-t="gr">Grand Summary</button><button class="tab" data-t="cg">Consolidated GS</button><button class="tab" data-t="pf">Portfolio</button><button class="tab" data-t="an">Analysis</button></nav>
@@ -1088,8 +1088,12 @@ function parseGR(items){
       : big.map(c => ({ k: hk.reduce((b, k) => Math.abs(ctr(H[k]) - (c.e - 25)) < Math.abs(ctr(H[b]) - (c.e - 25)) ? k : b, hk[0]), e: c.e }));
     if (!cm.length) return;
     const cvE = (cm.find(c => c.k === "cv") || cm[cm.length - 1]).e;
+    // a long package name wraps over several lines in the PDF, centred on its figures: every line of a name goes to the row
+    // whose figures are nearest (above or below), so a wrapped name does not run into the next rows
+    const p0 = rows.length, free = [];
+    const avg = a => a.reduce((t, y) => t + y, 0) / a.length;
     for (const r of toRows(body, 4)){
-      const code = [], cell = {};
+      const code = [], cell = {}, pcs = [], fy = [];
       for (const it of r.items){
         const isN = grIsNum(it.s);
         if (it.x < codeMax && !(isN && R(it) > left)){ code.push(it.s); continue; }
@@ -1097,6 +1101,7 @@ function parseGR(items){
         if (R(it) <= left || (!isN && ctr(it) < left)) k = "pkg";
         else if (isN){ let b = null; for (const c of cm) if (!b || Math.abs(R(it) - c.e) < Math.abs(R(it) - b.e)) b = c; k = b.k; }
         else k = ctr(it) > cvE ? "ti" : "fi";
+        if (k === "pkg") pcs.push(it); else if (isN) fy.push(it.y);
         (cell[k] = cell[k] || []).push(it.s);
       }
     const g = k => (cell[k] || []).join(" ").replace(/\s+/g, " ").trim();
@@ -1106,15 +1111,23 @@ function parseGR(items){
     if (!hasV && !cd && (!name || grNoise(name))) continue;
     const last = rows[rows.length - 1];
     if (!cd && v.pre && last && last.type === "pk" && !last.v.pre && !GR_NUM.some(k => k !== "pre" && v[k])){ // second line of a two-line name took the budget figure with it
-      last.v.pre = v.pre; if (name) last.name += " " + name; continue;
+      last.v.pre = v.pre; if (last._p) last._p.push(...pcs); else if (name) last.name += " " + name; continue;
     }
-    if (!hasV && !cd && rows.length && !/^total$/i.test(name)){ rows[rows.length - 1].name += " " + name; continue; } // wrapped package name
+    if (!hasV && !cd && rows.length && !/^total$/i.test(name)){ free.push(...pcs); continue; } // a line of a wrapped package name: placed below
     const sec = /^(direct|indirect|sponsorship)$/i, isSec = sec.test(cd) || (!cd && sec.test(name));
     const type = /^total$/i.test(name) ? "tot" : isSec ? "sec" : !cd ? "sub" : "pk";
     if (isSec && v.pre === "-" && !v.bac) v.pre = "";
-    rows.push({ type, code: cd || (isSec ? name : ""), name, v });
+    rows.push({ type, code: cd || (isSec ? name : ""), name, v, _y: avg(fy.length ? fy : r.items.map(i => i.y)), _p: pcs });
   }
+  const cand = rows.slice(p0).filter(r => r.type === "pk" || r.type === "sub");
+  for (const it of free){ let b = null; for (const r of cand) if (!b || Math.abs(r._y - it.y) < Math.abs(b._y - it.y)) b = r;
+    if (b) b._p.push(it); else if (rows.length) rows[rows.length - 1].name += " " + it.s; }
+  for (const r of cand){ // the name again from its lines: top to bottom, each line left to right
+    const ls = []; for (const it of r._p.slice().sort((a, b) => a.y - b.y)){ const l = ls[ls.length - 1]; if (l && it.y - l.y <= 1.5) l.it.push(it); else ls.push({ y: it.y, it: [it] }); }
+    const nm = ls.map(l => l.it.sort((a, b) => a.x - b.x).map(i => i.s).join(" ")).join(" ").replace(/\s+/g, " ").trim();
+    if (nm) r.name = nm; }
   });
+  for (const r of rows){ delete r._y; delete r._p; }
   // header boxes: the value sits right of its label, on the same line or just below
   const near = (re, xmax) => {
     const l = items.find(i => re.test(i.s)); if (!l) return "";

@@ -3,6 +3,9 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.20.3 – 2026-12-29
+- **Grand Summary reading**: a long package name that wraps over several lines in the PDF no longer runs into the rows below it (e.g. SouthMED SP-09 to SP-11, "Water & Wastewater Networks …", "Power & Lighting Networks …"). Each line of a name now goes to the row whose figures are nearest. Figures and codes are read exactly as before. Reports already loaded keep their old names until their PDF is loaded again.
+
 ## 1.20.2 – 2026-12-29
 - **Grand Summary**: the Package column is as wide as the project's longest name (up to 440px), and the sheet grows by the same amount so the figures keep their room. A name longer than that gets a slightly smaller font, so every row stays one line high, on screen and in print.
 
