@@ -380,6 +380,10 @@ body.rail-on main{padding-left:350px}body.rail-min main{padding-left:76px}
 #rail .rf button.add{margin-left:auto;color:#fff;font:inherit;font-weight:600;background:none;border:1px dashed #6f83b3;border-radius:7px;padding:5px 9px;cursor:pointer}#rail .rf button.add:hover{background:#1e3a72}
 #rail.min{width:44px;align-items:center;padding-top:10px;gap:10px}#rail.min .rx{border-color:#3a5185}#rail .vt{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700;letter-spacing:.8px;color:#9fb0d6;font-size:12px;text-transform:uppercase}
 #rail .bd{background:#e8a33d;color:#0c1f5c;font-weight:800;font-size:11px;border-radius:9px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
+.ibtn.lkb.on{background:#e8a33d;border-color:#e8a33d;color:#0c1f5c}.ibtn:disabled{opacity:.35;cursor:default}
+#rail .rlk{font-size:10.5px;font-weight:700;color:#0c1f5c;background:#e8a33d;border-radius:8px;padding:1px 7px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+#rail .d.mv{box-shadow:0 0 0 2px #e8a33d}#rail .d.mv.cur{box-shadow:0 0 0 2px #fff,0 0 0 4px #e8a33d}
+.lkpop{width:min(520px,calc(100vw - 36px))!important;z-index:70}.lkpop .gqb{font-size:13.5px;line-height:1.5}.lkf{font-family:Consolas,monospace;font-size:12.5px;color:#244f9e;background:#eef3fb;border-radius:5px;padding:4px 8px;margin-bottom:8px;word-break:break-all}.lka{display:flex;gap:7px;align-items:center;margin-top:10px;font-size:12.5px;color:#3b4456}
 @media print{#rail{display:none!important}body.rail-on main,body.rail-min main{padding-left:0}}
 @media screen and (max-width:1100px){body.rail-on main{padding-left:76px}body.rail-on #rail:not(.min){box-shadow:0 10px 40px rgba(12,31,92,.45)}}
 /* ===== print: P&L fills A4 portrait, Executive fills A3 landscape ===== */
@@ -541,7 +545,7 @@ table.anmx tr.tot td{border-top:2px solid #0c1f5c;font-weight:700}
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.19.0 · 2026-12-29</span></div>
+  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.20.0 · 2026-12-29</span></div>
   <label class="psel msel"><span>Month</span><select id="msel"></select></label>
   <label class="psel"><span>Project</span><select id="psel"></select></label>
   <nav class="ttabs"><button class="tab" data-t="pl">P&amp;L Report</button><button class="tab" data-t="ex">Executive Summary</button><button class="tab" data-t="gr">Grand Summary</button><button class="tab" data-t="cg">Consolidated GS</button><button class="tab" data-t="pf">Portfolio</button><button class="tab" data-t="an">Analysis</button></nav>
@@ -736,6 +740,22 @@ function useMonth(k){
   if (!state.months[k].gr) state.months[k].gr = {};
   state.month = k; state.pl = state.months[k].pl; state.ex = state.months[k].ex; state.gr = state.months[k].gr;
 }
+const isLocked = k => !!k && undoOwn() && (state.locks || []).includes(k);
+const nextMonth = k => { const [y, m] = k.split("-").map(Number); return m === 12 ? (y + 1) + "-01" : y + "-" + String(m + 1).padStart(2, "0"); };
+// a PDF dated a locked month: ask where it goes (resolves "move" or "skip")
+function lockAsk(file, k, to, more){
+  return new Promise(res => {
+    let el = $("lkpop"); if (!el){ el = document.createElement("div"); el.id = "lkpop"; el.className = "gqpop pop lkpop"; document.body.appendChild(el); }
+    el.hidden = false;
+    el.innerHTML = `<div class="gqh"><b>&#128274; ${esc(monthLabel(k))} is locked</b><button class="gqx" data-lk="skip" title="Skip">&times;</button></div><div class="gqb">
+      <div class="lkf">${esc(file)}</div>
+      <div>This report is dated <b>${esc(monthLabel(k))}</b> in the PDF, and ${esc(monthLabel(k))} is locked, so it will not replace anything there.</div>
+      ${to ? `<div class="cfnote">Load it into <b>${esc(monthLabel(to))}</b> instead if the team forgot to change the cut-off date. Its figures stay as in the PDF; it is marked “dated ${esc(monthLabel(k).split(" ")[0])} in the PDF” until a corrected copy replaces it.</div>` : `<div class="cfnote">The next month is locked too, so it can only be skipped. Unlock a month to load it there.</div>`}
+      ${more ? `<label class="lka"><input type="checkbox" id="lkall"> Same for the other files dated a locked month</label>` : ""}</div>
+      <div class="gqf"><span></span><button class="gsb2" data-lk="skip">Skip</button>${to ? `<button class="gsb1" data-lk="move">Load into ${esc(monthLabel(to))}</button>` : ""}</div>`;
+    el.onclick = e => { const b = e.target.closest("[data-lk]"); if (!b) return; const all = $("lkall") && $("lkall").checked; el.hidden = true; el.onclick = null; res({ ch: b.dataset.lk, all }); };
+  });
+}
 const touch = () => { if (state.month && state.months[state.month]) state.months[state.month].upd = Date.now(); };
 const monthKeys = () => Object.keys(state.months).sort();
 const monthShort = k => { if (!k) return ""; const [y, m] = k.split("-"); return MON[+m - 1].replace(/^./, c => c.toUpperCase()) + "-" + y.slice(2); };
@@ -758,7 +778,7 @@ function dCell(v, sense, txt, x = ""){
 }
 function adopt(d){
   d = d || {};
-  state = { months:{}, month:null, pl:{}, ex:{}, gr:{}, sel:d.sel || null, tab:d.tab || "pl", anb:d.anb, snap:d.snap, pfv:d.pfv, plv:d.plv, cmp:d.cmp, gs:d.gs };
+  state = { months:{}, locks:d.locks || [], month:null, pl:{}, ex:{}, gr:{}, sel:d.sel || null, tab:d.tab || "pl", anb:d.anb, snap:d.snap, pfv:d.pfv, plv:d.plv, cmp:d.cmp, gs:d.gs };
   if (d.months) state.months = d.months;
   else if (d.pl || d.ex){ // older single-month data: file it under its report month
     const k = Object.values(d.pl || {}).map(plMonth).filter(Boolean).sort().pop() || Object.values(d.ex || {}).map(exMonth).filter(Boolean).sort().pop() || monthKey(new Date().toDateString());
@@ -773,8 +793,28 @@ function adopt(d){
   const has = d => d && (d.months || (d.pl && d.ex));
   if (has(emb) && !(ls && ls.snap === emb.snap)) adopt(emb); else adopt(has(ls) ? ls : null);
 }
-const ser = () => JSON.stringify({ months:state.months, month:state.month, sel:state.sel, tab:state.tab, anb:state.anb, snap:state.snap, pfv:state.pfv, plv:state.plv, cmp:state.cmp, cgv:state.cgv, cgm:state.cgm, cgw:state.cgw, cgp:state.cgp, cgc:state.cgc, gs:state.gs });
-const save = () => { try { localStorage.setItem(KEY, ser()); } catch(e){} dbSave(); };
+const ser = () => JSON.stringify({ months:state.months, month:state.month, sel:state.sel, tab:state.tab, anb:state.anb, snap:state.snap, pfv:state.pfv, plv:state.plv, cmp:state.cmp, cgv:state.cgv, cgm:state.cgm, cgw:state.cgw, cgp:state.cgp, cgc:state.cgc, gs:state.gs, locks:state.locks });
+const save = () => { undoTrack(); try { localStorage.setItem(KEY, ser()); } catch(e){} dbSave(); };
+/* ---------- undo (the tool only): every save that changes the data keeps the data as it was before, last 10 ---------- */
+const undoOwn = () => !!document.querySelector('.tab[data-t="cg"]');
+const dataSig = () => JSON.stringify({ months: state.months, locks: state.locks || [] });
+const viewNow = () => ({ month: state.month, sel: state.sel, tab: state.tab });
+let undoStack = [], undoLast = null, undoView = null, undoNote = "";
+function undoTrack(){
+  if (!undoOwn()) return; const d = dataSig();
+  if (undoLast != null && d !== undoLast){ undoStack.push({ data: undoLast, view: undoView, note: undoNote || "the last change" }); if (undoStack.length > 10) undoStack.shift(); }
+  undoLast = d; undoView = viewNow(); undoNote = "";
+}
+function undoDo(){
+  const u = undoStack.pop(); if (!u) return;
+  const d = JSON.parse(u.data); state.months = d.months; state.locks = d.locks || [];
+  useMonth(u.view && state.months[u.view.month] ? u.view.month : monthKeys().pop() || null);
+  if (u.view){ state.sel = u.view.sel; state.tab = u.view.tab; }
+  undoLast = u.data; undoView = viewNow(); CF = null; messages = []; infos = ["Undone: " + u.note + "."];
+  try { localStorage.setItem(KEY, ser()); } catch(e){} dbSave(); render();
+}
+for (const m of Object.values(state.months)) if (!m.gr) m.gr = {};
+undoLast = dataSig(); undoView = viewNow();
 
 /* ---------- data file: one local JSON file holds every month ---------- */
 const DB = { h:null, ok:false, err:"", t:0, saved:null, supported: typeof window.showOpenFilePicker === "function" };
@@ -1173,39 +1213,49 @@ const grSec = (ex, re) => (ex && ex.rows || []).find(r => r.type === "sec" && re
 /* ---------- loading ---------- */
 async function loadBuffers(files){
   messages = []; infos = [];
-  for (const f of files){
+  const here = state.month, memo = {}, done = []; let mv = null, K = null;
+  const gate = async (k0, f, i) => { // the month this file goes to, or null to skip it (its month is locked)
+    const k = k0 || state.month || monthKey(new Date().toDateString()); mv = null;
+    if (!isLocked(k)) return k;
+    let to = here && here !== k && !isLocked(here) ? here : null; if (!to && !isLocked(nextMonth(k))) to = nextMonth(k);
+    const a = memo.all || await lockAsk(f.name, k, to, i < files.length - 1); if (a.all) memo.all = a;
+    if (a.ch === "move" && to){ mv = k; infos.push(`${f.name}: dated ${monthLabel(k)} in the PDF – ${monthLabel(k)} is locked, so it was loaded into ${monthLabel(to)}.`); return to; }
+    infos.push(`${f.name}: skipped – it is dated ${monthLabel(k)}, which is locked.`); return null;
+  };
+  for (const [i, f] of files.entries()){
     try {
       const items = await extractItems(f.buf);
       const text = items.map(i => i.s).join(" ");
       if (HAS_GR && /Indirect Report/i.test(text) && /Cost Code/i.test(text) && /Total Actual/i.test(text)){
         const ind = parseGRI(items), g = grSplit(ind.name) || grSplit(f.name);
         if (!g) throw new Error(`Indirect report of “${ind.name}”: it is read only for a project reported in packages (Mountain View). Other projects have the Indirect in their Grand Summary`);
-        useMonth(monthKey(ind.cutoff) || state.month || monthKey(new Date().toDateString()));
-        grAddSplit(g.name, { ind }, f.name);
+        if (!(K = await gate(monthKey(ind.cutoff), f, i))) continue; useMonth(K);
+        grAddSplit(g.name, { ind }, f.name); if (mv) state.gr[g.name].moved = mv; done.push(g.name + " Indirect");
       } else if (/Cost Report Grand Summary/i.test(text) || (/Cost Code/i.test(text) && /Package/i.test(text) && /\bVAC\b/.test(text) && !/Divisions/i.test(text))){
         if (!HAS_GR) throw new Error("not recognised as a P&L or Executive Summary report");
         const d = parseGRD(items);
-        if (d){ useMonth(grMonth(d[0]) || state.month || monthKey(new Date().toDateString())); grAddSplit(grSplit(d[0].name).name, { d }, f.name); continue; }
+        if (d){ if (!(K = await gate(grMonth(d[0]), f, i))) continue; useMonth(K); const gn = grSplit(d[0].name).name; grAddSplit(gn, { d }, f.name); if (mv) state.gr[gn].moved = mv; done.push(gn + " Grand Summary"); continue; }
         const gr = parseGR(items);
         if (!gr.name) gr.name = f.name.replace(/\.pdf$/i,"");
-        useMonth(grMonth(gr) || state.month || monthKey(new Date().toDateString()));
+        if (!(K = await gate(grMonth(gr), f, i))) continue; useMonth(K); if (mv) gr.moved = mv; done.push(gr.name + " Grand Summary");
         gr.file = f.name; gr.link = (state.gr[gr.name] || {}).link || null;
         state.gr[gr.name] = gr; touch();
         const p = projects().find(p => p.gr === gr); if (p) state.sel = p.key;
       } else if (/Project P&L Report/i.test(text) || /EAC Gross Profit/i.test(text)){
         const pl = parsePL(items);
         if (!pl.name) throw new Error("could not find the Project Name");
-        pl.file = f.name; useMonth(plMonth(pl) || state.month || monthKey(new Date().toDateString())); state.pl[pl.name] = pl; state.sel = pl.name; touch();
+        pl.file = f.name; if (!(K = await gate(plMonth(pl), f, i))) continue; useMonth(K); if (mv) pl.moved = mv; done.push(pl.name + " P&L"); state.pl[pl.name] = pl; state.sel = pl.name; touch();
       } else if (/BCWP/.test(text) && /Divisions/i.test(text)){
         const ex = parseEX(items);
         if (!ex.name) ex.name = f.name.replace(/\.pdf$/i,"");
-        useMonth(exMonth(ex) || state.month || monthKey(new Date().toDateString()));
+        if (!(K = await gate(exMonth(ex), f, i))) continue; useMonth(K); if (mv) ex.moved = mv; done.push(ex.name + " Executive Summary");
         ex.file = f.name; ex.link = (state.ex[ex.name] || {}).link || null;
         state.ex[ex.name] = ex; touch();
         const p = projects().find(p => p.ex === ex); if (p) state.sel = p.key;
       } else throw new Error("not recognised as a P&L" + (HAS_GR ? ", Executive Summary or Grand Summary" : " or Executive Summary") + " report");
     } catch(e){ messages.push(`${f.name}: ${e.message || e}`); }
   }
+  undoNote = done.length === 1 ? done[0] + " loaded into " + monthLabel(state.month) : done.length + " reports loaded";
   save(); render();
 }
 window.loadBuffers = loadBuffers;
@@ -1468,6 +1518,7 @@ async function gsQuick(){
       else if (x.st === "upd") ask.push({ x, why:"now filled in", was:"was skipped", ch:"f" });
       else if (x.st === "part") ask.push({ x, why:`partly filled · ${x.c.n} row${x.c.n > 1 ? "s" : ""}`, was:"was skipped", ch:"o" });
     }
+    if (isLocked(N.key)) auto.length = 0; // a locked month never changes by itself
     const undo = JSON.stringify(state.months[N.key] || null);
     for (const x of auto) gsPut(N.key, x.c.pl, x.app.draft, at);
     state.gs.last = Object.assign({}, state.gs.last, { at, month: ask.some(a => a.tab) ? lastM : N.key, drafts: gsCounts(N.key) });
@@ -1579,7 +1630,7 @@ function carryForward(keys){
   for (const p of C.miss){ if (keys && !keys.includes(p.key)) continue;
     for (const t of RT) if (p[t]) state[t][p[t].name] = cp(p[t]);
     n++; }
-  if (n){ touch(); save(); }
+  if (n){ touch(); undoNote = "carry forward to " + monthLabel(state.month); save(); }
   return n;
 }
 const cfOf = p => RT.map(t => p[t] && p[t].carried).find(Boolean) || null;
@@ -2341,7 +2392,24 @@ function fitScreen(){
 }
 addEventListener("resize", () => { clearTimeout(fitScreen.t); fitScreen.t = setTimeout(fitScreen, 120); });
 function addVer(){ const v = document.querySelector(".ver"); $("main").querySelectorAll(".sheet").forEach(sh => { if (!sh.querySelector(".pver")) (sh.classList.contains("an") && sh.querySelector(".pfdate") || sh).insertAdjacentHTML("beforeend", `<div class="pver">Project Reports ${esc(v ? v.textContent.trim() : "")}</div>`); }); }
-function render(){ if (CF) cfRender(); gsStatus(); renderRail(); renderInner(); addVer(); markNegatives($("main")); drawAN(projects()); fitPrint(); fitScreen(); }
+function render(){ if (CF) cfRender(); gsStatus(); renderOwnBar(); renderRail(); renderInner(); addVer(); markNegatives($("main")); drawAN(projects()); fitPrint(); fitScreen(); }
+/* month lock and undo buttons (the tool only) */
+function renderOwnBar(){
+  if (!IS_OWN) return;
+  if (!$("mlock")){
+    $("msel").closest("label").insertAdjacentHTML("afterend", `<button class="ibtn lkb" id="mlock" aria-label="Lock this month"></button>`);
+    $("savecopy").insertAdjacentHTML("beforebegin", `<button class="ibtn" id="undo" aria-label="Undo"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>`);
+    $("mlock").addEventListener("click", () => { const k = state.month; if (!k) return; const L = state.locks = state.locks || [], on = L.includes(k);
+      if (on) L.splice(L.indexOf(k), 1); else L.push(k); undoNote = (on ? "unlock " : "lock ") + monthLabel(k);
+      messages = []; infos = [on ? monthLabel(k) + " is unlocked: a PDF dated " + monthLabel(k) + " replaces its report again." : monthLabel(k) + " is locked: a PDF dated " + monthLabel(k) + " will not replace anything; you will be asked where it goes."]; save(); render(); });
+    $("undo").addEventListener("click", undoDo);
+  }
+  const b = $("mlock"), on = isLocked(state.month);
+  b.hidden = !state.month; b.classList.toggle("on", on); b.innerHTML = on ? `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>` : `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/></svg>`;
+  b.title = on ? monthLabel(state.month) + " is locked – PDFs dated this month are not loaded into it. Click to unlock." : "Lock " + monthLabel(state.month) + " so a PDF with a wrong date cannot replace its reports";
+  const u = $("undo"), t = undoStack[undoStack.length - 1]; u.disabled = !t; u.title = t ? "Undo: " + t.note + " (Ctrl+Z)" : "Nothing to undo";
+}
+addEventListener("keydown", e => { if (!IS_OWN || !(e.ctrlKey || e.metaKey) || e.shiftKey || String(e.key).toLowerCase() !== "z" || e.target.closest && e.target.closest("input,textarea,select,[contenteditable]")) return; e.preventDefault(); undoDo(); });
 /* project panel at the left: every project of the month with its P&L / Executive / Grand Summary status (the tool only) */
 let railMin = localStorage.getItem("pr.railMin") === "1";
 function renderRail(){
@@ -2352,14 +2420,14 @@ function renderRail(){
   el.hidden = !on; document.body.classList.toggle("rail-on", on && !railMin); document.body.classList.toggle("rail-min", on && railMin);
   if (!on) return;
   const NM = { pl: "P&L", ex: "Executive Summary", gr: "Grand Summary" }, SH = { pl: "P&L", ex: "EXE", gr: "GS" }, tabs = HAS_GR ? RT : ["pl", "ex"];
-  const why = p => { const c = cfOf(p), m = tabs.filter(t => !p[t]);
-    return [c ? monthLabel(c).split(" ")[0] + " report carried forward" : "", m.length ? (m.length === 1 ? NM[m[0]] : m.map(t => SH[t]).join(", ")) + " missing" : ""].filter(Boolean).join(" · "); };
+  const why = p => { const c = cfOf(p), m = tabs.filter(t => !p[t]), w = tabs.filter(t => p[t] && p[t].moved);
+    return [w.length ? w.map(t => SH[t]).join(", ") + " dated " + monthLabel(p[w[0]].moved).split(" ")[0] + " in the PDF" : "", c ? monthLabel(c).split(" ")[0] + " report carried forward" : "", m.length ? (m.length === 1 ? NM[m[0]] : m.map(t => SH[t]).join(", ")) + " missing" : ""].filter(Boolean).join(" · "); };
   const vac = p => { const D = p.gr && grSec(p.gr, /^direct$/i); if (!D || !D.v) return `<span class="v na">–</span>`;
     const v = (num(D.v.bac) - num(D.v.eac)) / 1e6; if (isNaN(v)) return `<span class="v na">–</span>`;
     const t = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     return `<span class="v${v < -0.05 ? " neg" : ""}">${v < -0.05 ? "(" + t + ")" : t}</span>`; };
   const dot = (p, t) => { const r = p[t], c = !r ? "no" : r.carried ? "cf" : "ok", cur = p.key === state.sel && state.tab === t;
-    return `<button class="d ${c}${cur ? " cur" : ""}" data-rk="${esc(p.key)}" data-rt="${t}" title="${NM[t]}: ${!r ? "not loaded" : r.carried ? "carried from " + monthLabel(r.carried) : "loaded"}">${c === "ok" ? "&#10003;" : c === "cf" ? "&#8634;" : ""}</button>`; };
+    return `<button class="d ${c}${r && r.moved ? " mv" : ""}${cur ? " cur" : ""}" data-rk="${esc(p.key)}" data-rt="${t}" title="${NM[t]}: ${!r ? "not loaded" : r.carried ? "carried from " + monthLabel(r.carried) : r.moved ? "loaded, but dated " + monthLabel(r.moved) + " in the PDF" : "loaded"}">${c === "ok" ? "&#10003;" : c === "cf" ? "&#8634;" : ""}</button>`; };
   const row = p => { const w = why(p);
     return `<div class="r${p.key === state.sel && /^(pl|ex|gr)$/.test(state.tab) ? " sel" : ""}" data-rk="${esc(p.key)}" title="${esc(p.name)}"><div class="n">${esc(p.name)}${w ? `<small>${esc(w)}</small>` : ""}</div>${tabs.map(t => dot(p, t)).join("")}${HAS_GR ? vac(p) : "<span></span>"}</div>`; };
   const miss = C ? C.miss : [], bad = ps.filter(p => why(p)), ok = ps.filter(p => !why(p)), nBad = bad.length + miss.length, all = ps.length + miss.length;
@@ -2367,7 +2435,7 @@ function renderRail(){
   if (railMin){ el.className = "min"; el.innerHTML = `<button class="rx" data-rmin title="Show the project panel" aria-label="Show the project panel">&raquo;</button>${nBad ? `<span class="bd" title="${head}">${nBad}</span>` : ""}<span class="vt">Projects</span>`; return; }
   el.className = "";
   const gone = miss.map(p => `<div class="r" data-rcf title="No report loaded this month: carry it forward"><div class="n">${esc(p.name)}<small>No ${esc(monthLabel(state.month).split(" ")[0])} report · last ${esc(monthLabel(C.k))}</small></div>${tabs.map(() => `<span class="d no"></span>`).join("")}<span class="v na">–</span></div>`).join("");
-  el.innerHTML = `<div class="rh"><div><b>Projects · ${esc(monthLabel(state.month))}</b><div class="m">${ok.length} complete${nBad ? " · " + head : ""}</div>
+  el.innerHTML = `<div class="rh"><div><b>Projects · ${esc(monthLabel(state.month))}${isLocked(state.month) ? ` <span class="rlk" title="This month is locked">&#128274; Locked</span>` : ""}</b><div class="m">${ok.length} complete${nBad ? " · " + head : ""}</div>
       <div class="pr"><i style="width:${100 * ok.length / all}%"></i><i class="a" style="width:${100 * nBad / all}%"></i></div></div>
       <button class="rx" data-rmin title="Hide the project panel" aria-label="Hide the project panel">&laquo;</button></div>
     <div class="th"><span>Project</span>${tabs.map(t => `<span>${SH[t]}</span>`).join("")}<span>${HAS_GR ? "Direct<br>VAC" : ""}</span></div>
@@ -2396,7 +2464,7 @@ function renderInner(){
   sel.innerHTML = ps.length ? ps.map(p => `<option value="${esc(p.key)}" ${p.key === state.sel ? "selected" : ""}>${esc(p.name)}${p.pl ? "" : p.ex ? " (Executive only)" : " (Grand Summary only)"}</option>`).join("") : `<option>No projects loaded</option>`;
   document.querySelectorAll(".topbar .tab").forEach(t => t.classList.toggle("on", t.dataset.t === state.tab));
   const keys = monthKeys(), ms = $("msel");
-  ms.innerHTML = keys.length ? keys.slice().reverse().map(k => `<option value="${k}" ${k === state.month ? "selected" : ""}>${monthLabel(k)} · ${Object.keys(state.months[k].pl).length}</option>`).join("") : `<option>No data</option>`;
+  ms.innerHTML = keys.length ? keys.slice().reverse().map(k => `<option value="${k}" ${k === state.month ? "selected" : ""}>${monthLabel(k)}${isLocked(k) ? " \u{1F512}" : ""} · ${Object.keys(state.months[k].pl).length}</option>`).join("") : `<option>No data</option>`;
   ms.disabled = !keys.length;
   const notes = [], C = carryList();
   const dbNote = (DB.h && !DB.ok ? `<div class="msg info">Data file <b>${esc(DB.h.name)}</b> needs your permission to reconnect.<button class="btn" data-dbconnect>Reconnect</button></div>` : "")
@@ -2616,7 +2684,7 @@ $("plist").addEventListener("click", e => {
     const t = rr.dataset.rmr, p = projects().find(p => p.key === rr.dataset.k), r = p && p[t];
     const rest = p ? ["pl", "ex", "gr"].filter(x => x !== t && p[x]).map(x => RNAME[x]) : [];
     if (r && confirm("Remove the " + RNAME[t] + ' of "' + p.name + '" (' + monthLabel(state.month) + ")?" + (rest.length ? "\n" + rest.join(" and ") + (rest.length > 1 ? " stay" : " stays") + " loaded." : "\nThis was its last report, so the project is removed."))){
-      touch(); delete state[t][r.name]; save(); render();
+      touch(); delete state[t][r.name]; undoNote = "remove " + RNAME[t] + " of " + p.name; save(); render();
     }
     return;
   }
@@ -2695,7 +2763,7 @@ function buildCopy(){
   ["#main", "#plist", "#psel", "#pagestyle", "#carry", "#cfpop"].forEach(s => { const el = q(s); if (el) el.innerHTML = ""; });
   q("body").removeAttribute("class");
   const ck = q("#ckbtn"); if (ck) ck.remove();
-  const rl = q("#rail"); if (rl) rl.remove(); // the project panel stays with the owner
+  ["#rail", "#mlock", "#undo", "#lkpop"].forEach(s => { const el = q(s); if (el) el.remove(); }); // the project panel, month lock and undo stay with the owner
   [".gsbox2", "#gsdlg", "#gsq", "#gsqpop"].forEach(s => { const el = q(s); if (el) el.remove(); }); // Google Sheet refresh stays with the owner
   const dz = q("#drop"); if (dz) dz.innerHTML = dz.innerHTML.replace(" (a Google Sheet .xlsx works too)", "");
   const sheet = q(".sheet"); if (sheet) sheet.style.zoom = "";
@@ -2703,6 +2771,7 @@ function buildCopy(){
   if (data.tab === "ck" || data.tab === "cg") data.tab = "pl";
   const cg = q('.tab[data-t="cg"]'); if (cg) cg.remove(); delete data.cgv; delete data.cgm; delete data.cgw; delete data.cgp; delete data.cgc; // the consolidated report stays in the tool
   delete data.gs; // never send the Google Sheet link
+  delete data.locks; for (const m of Object.values(data.months || {})) for (const t of RT) for (const r of Object.values(m[t] || {})) delete r.moved;
   // the copy shows the figures only: no DRAFT marks, no Google Sheet source notes
   for (const m of Object.values(data.months || {})) for (const pl of Object.values(m.pl || {})){
     delete pl.draft; delete pl.src; delete pl.gsRows;
@@ -3047,7 +3116,7 @@ file.addEventListener("change", () => { loadFiles(file.files); file.value = ""; 
 ["dragover","dragenter"].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); document.body.classList.add("dragging"); }));
 ["dragleave","drop"].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); if (ev === "drop" || !e.relatedTarget) document.body.classList.remove("dragging"); }));
 document.addEventListener("drop", e => loadFiles(e.dataTransfer.files));
-$("clear").addEventListener("click", () => { if (state.month && confirm("Delete all reports of " + monthLabel(state.month) + "? Other months are kept.")){ delete state.months[state.month]; useMonth(monthKeys().pop() || null); messages = []; infos = []; save(); render(); } });
+$("clear").addEventListener("click", () => { if (isLocked(state.month)){ alert(monthLabel(state.month) + " is locked. Unlock it first (the lock next to Month)."); return; } if (state.month && confirm("Delete all reports of " + monthLabel(state.month) + "? Other months are kept.")){ undoNote = "delete " + monthLabel(state.month); delete state.months[state.month]; useMonth(monthKeys().pop() || null); messages = []; infos = []; save(); render(); } });
 render();
 </script>
 <script>

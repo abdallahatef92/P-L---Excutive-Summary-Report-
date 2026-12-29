@@ -3,6 +3,11 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.20.0 – 2026-12-29
+- **Lock a month** (the tool only): the lock next to Month closes the shown month. A PDF dated a locked month (for example a November report whose cut-off date was left at October) replaces nothing there; you are asked to load it into the month you are in (or the next one) or skip it. A report loaded that way keeps its figures and is marked "dated Oct in the PDF" in the project panel until a corrected copy replaces it. "Delete this month" and the Google Sheet quick refresh leave a locked month alone. Locked months show a lock in the Month list.
+- **Undo** (the tool only): the arrow button in the top bar, or Ctrl+Z, takes back the last change to the data: loaded PDFs, a removed report, carry forward, deleting a month, locking or unlocking. Up to 10 steps; the tooltip says what it will undo. The history lasts until the tool is closed or reloaded.
+- Neither the lock nor Undo is in a saved copy.
+
 ## 1.19.0 – 2026-12-29
 - **Project panel** at the left (the tool only, never in a saved copy): every project of the month with a dot for P&L, Executive Summary and Grand Summary (loaded, carried forward, missing) and its Direct VAC. Projects that need attention come first, with the reason. Click a project to open it, or a dot to open that report; a project with no report this month opens Carry forward.
 - The « button folds the panel into a narrow strip (with the number of projects that need attention); » opens it again. The choice is remembered. The panel never prints.
