@@ -3,6 +3,9 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.20.7 – 2026-12-29
+- **Executive Summary reading**: division codes with letters in front of the names (EA.31, S.03, A.04, M.21 …) are now read with their row. Before, those Direct rows were dropped: HAPTOWN's November report showed only "Add Scope - VO".
+
 ## 1.20.6 – 2026-12-29
 - **P&L reading**: the older P&L layout ("Project P & L", with "Report Date : 29/10/2026" on one line and the cut-off in "Data Date"), used by West Bay and Terrazzo in November, is read now. Before, it stopped with "could not find the Project Name". Its month comes from the Data Date.
 - P&L dates like "30 November 2026 % VAR" (Sodic East) and the Mountain View split report now give the report's month, so they are filed in their own month.

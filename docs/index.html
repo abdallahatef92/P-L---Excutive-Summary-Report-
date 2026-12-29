@@ -545,7 +545,7 @@ table.anmx tr.tot td{border-top:2px solid #0c1f5c;font-weight:700}
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.20.6 · 2026-12-29</span></div>
+  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.20.7 · 2026-12-29</span></div>
   <label class="psel msel"><span>Month</span><select id="msel"></select></label>
   <label class="psel"><span>Project</span><select id="psel"></select></label>
   <nav class="ttabs"><button class="tab" data-t="pl">P&amp;L Report</button><button class="tab" data-t="ex">Executive Summary</button><button class="tab" data-t="gr">Grand Summary</button><button class="tab" data-t="cg">Consolidated GS</button><button class="tab" data-t="pf">Portfolio</button><button class="tab" data-t="an">Analysis</button></nav>
@@ -961,6 +961,7 @@ function parsePL(items){
 const plGet = (pl, re) => (pl.rows.find(r => re.test(r.label)) || {}).value || "";
 
 /* ---------- Executive Summary parser ---------- */
+const EX_CODE = /^(\d{2,4}|[A-Z]{1,3}\.\d{2,3})$/; // division codes in front of the names: 01, 02 … or EA.31, S.03, A.04, M.21
 function parseEX(rawItems){
   const items = rawItems.map(i => ({...i, s: i.s.replace(/\bEGP\b/g,"").replace(/\s+/g," ").trim()}))
                         .filter(i => i.s && !isNoise(i.s));
@@ -972,7 +973,7 @@ function parseEX(rawItems){
   const segs = [];
   for (const r of toRows(body, 3.5)){
     const its = r.items.slice();
-    if (its.length > 1 && /^\d{2,4}$/.test(its[0].s) && !isValue(its[1].s)){
+    if (its.length > 1 && EX_CODE.test(its[0].s) && !isValue(its[1].s)){
       its.splice(0, 2, {...its[0], s: its[0].s + " " + its[1].s, w: its[1].x + its[1].w - its[0].x});
     }
     let cur = null, prev = null;
@@ -1055,7 +1056,7 @@ function parseEX(rawItems){
     if (gmax > gmin * 1.5) splitY = drows[gi].y - 1;
   }
   for (const s of drows){
-    const m = s.label.match(/^(\d{2,4})\s+(.+)$/);
+    const m = s.label.match(/^(\d{2,4}|[A-Z]{1,3}\.\d{2,3})\s+(.+)$/);
     (splitY != null && s.y > splitY ? direct : indirect).push({ code: m ? m[1] : "", name: m ? m[2] : s.label, values: s.values });
   }
   const risk = right(/^(risk(\s+contingency.*)?|contingency)$/i, 3.5), gp = right(/^gross profit$/i, 3.5);
