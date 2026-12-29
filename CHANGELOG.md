@@ -3,6 +3,9 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.20.2 – 2026-12-29
+- **Grand Summary**: the Package column is as wide as the project's longest name (up to 440px), and the sheet grows by the same amount so the figures keep their room. A name longer than that gets a slightly smaller font, so every row stays one line high, on screen and in print.
+
 ## 1.20.1 – 2026-12-29
 - **Grand Summary**: the Cost Code column is as wide as the project's longest code, so long codes (e.g. R-AZAD.IN-03-4-01) stay on one line and their rows are normal height, on screen and in print.
 
