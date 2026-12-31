@@ -2169,14 +2169,14 @@ function renderPFC(ps, ck){
     const dp = dd(a.prog, o.prog), dc = dd(a.cpi, o.cpi);
     return `<tr data-k="${esc(p.key)}"><td class="c">${i + 1}</td><td class="pn">${esc(p.name)}${p.pl && p.pl.draft ? `<span class="dft">DRAFT</span>` : ""}${cfTag(p)}</td>
       ${M(o.gp, "sep")}${M(a.gp, "b")}${DM(gpd, 1)}
-      ${DM(dd(a.bac, o.bac), 0, "sep")}${DM(dd(a.eac, o.eac), -1)}${DM(dd(a.vac, o.vac), 1)}${DM(dd(a.ac, o.ac), 0)}${DM(dd(a.ev, o.ev), 0)}${DM(dd(a.bcwp, o.bcwp), 0)}
+      ${DM(dd(a.bac, o.bac), 0, "sep")}${DM(dd(a.eac, o.eac), -1)}${DM(dd(a.vac, o.vac), 1)}${DM(dd(a.ev, o.ev), 0)}${DM(dd(a.bcwp, o.bcwp), 0)}${DM(dd(a.ac, o.ac), 0)}
       <td class="v sep">${o.prog == null ? "" : o.prog.toFixed(1) + "%"} → <b>${a.prog == null ? "" : a.prog.toFixed(1) + "%"}</b></td>${dp == null ? "<td></td>" : dCell(dp, 0, Math.abs(dp).toFixed(1) + " pp")}
       <td class="c sep">${chip(a.cpi)}${o.cpi == null ? "" : `<span class="was"> (${o.cpi.toFixed(2)})</span>`}</td>
       <td class="c sep stc">${ch ? `<span class="old">${esc(o.st)}</span> → ${stp(a.st)}` : a.st ? stp(a.st) : ""}</td></tr>`;
   }).join("");
   const cpiA = T.acA ? T.bcwpA / T.acA : null, cpiB = T.acB ? T.bcwpB / T.acB : null, gpd = T.ga - T.gb;
   const tot = both.length ? `<tr class="tot"><td></td><td class="pn">Total (${both.length} project${both.length > 1 ? "s" : ""}${both.length < L.length ? " in both months" : ""})</td>
-      ${M(T.gb, "sep")}${M(T.ga)}${DM(gpd, 1)}${DM(T.bac, 0, "sep")}${DM(T.eac, -1)}${DM(T.vac, 1)}${DM(T.ac, 0)}${DM(T.ev, 0)}${DM(T.bcwp, 0)}<td class="sep"></td><td></td>
+      ${M(T.gb, "sep")}${M(T.ga)}${DM(gpd, 1)}${DM(T.bac, 0, "sep")}${DM(T.eac, -1)}${DM(T.vac, 1)}${DM(T.ev, 0)}${DM(T.bcwp, 0)}${DM(T.ac, 0)}<td class="sep"></td><td></td>
       <td class="c sep">${cpiA == null ? "" : cpiA.toFixed(2)}${cpiB == null ? "" : `<span class="was"> (${cpiB.toFixed(2)})</span>`}</td><td class="c sep">${nch ? nch + " changed" : "no change"}</td></tr>` : "";
   const arrow = (v, sense) => v == null || Math.abs(v) < 5e3 ? `<span class="vn">no change</span>` : `<span class="${!sense ? "vn" : (v > 0) === (sense > 0) ? "vu" : "vd"}">${v > 0 ? "▲" : "▼"} ${mm(v)}</span>`;
   const card = (l, v, sub, k = "") => `<div class="kc ${k}"><div class="l">${l}</div><div class="kv">${v}</div><div class="s">${sub}</div></div>`;
@@ -2202,11 +2202,11 @@ function renderPFC(ps, ck){
     ${kpis}
     <table class="pft">
       <tr class="hd grp"><th colspan="2">Project</th><th colspan="3" class="sep">EAC Gross Profit</th><th colspan="6" class="sep">Change ${sB} → ${sA}</th><th colspan="2" class="sep">Progress</th><th class="sep">CPI</th><th class="sep">Status @ Completion</th></tr>
-      <tr class="hd"><th>#</th><th>Project</th><th class="sep">${sB}</th><th>${sA}</th><th>Change</th><th class="sep">BAC excl.<br>Spons. change</th><th>EAC<br>change</th><th>VAC<br>change</th><th>Actual cost<br>added</th><th>EV<br>added</th><th>BCWP<br>added</th><th class="sep">${sB} → ${sA}</th><th>Change</th><th class="sep">${sA} <span class="hs">(${sB})</span></th><th class="sep">${sB} → ${sA}</th></tr>
+      <tr class="hd"><th>#</th><th>Project</th><th class="sep">${sB}</th><th>${sA}</th><th>Change</th><th class="sep">BAC excl.<br>Spons. change</th><th>EAC<br>change</th><th>VAC<br>change</th><th>EV<br>added</th><th>BCWP<br>added</th><th>AC<br>added</th><th class="sep">${sB} → ${sA}</th><th>Change</th><th class="sep">${sA} <span class="hs">(${sB})</span></th><th class="sep">${sB} → ${sA}</th></tr>
       ${rows}${tot}
     </table>
     ${ins}
-    <div class="pflegend">Change = ${sA} − ${sB} · <span class="vu"><b>▲▼ green</b></span> better for the company · <span class="vd"><b>▲▼ red</b></span> worse (a higher EAC is red) · grey = neutral (BAC change, actual cost, EV and BCWP added) · EV = Earned Value (Selling) excl. VAT · sorted by profit change, biggest drop first</div>
+    <div class="pflegend">Change = ${sA} − ${sB} · <span class="vu"><b>▲▼ green</b></span> better for the company · <span class="vd"><b>▲▼ red</b></span> worse (a higher EAC is red) · grey = neutral (BAC change, EV, BCWP and AC added) · EV = Earned Value (Selling) excl. VAT · AC = actual cost · sorted by profit change, biggest drop first</div>
   </div></div>`;
 }
 function renderPF(ps){

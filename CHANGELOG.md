@@ -3,6 +3,9 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.22.4 – 2026-12-31
+- **Portfolio Month Comparison**: the Change columns follow the KPI card order: BAC → EAC → VAC → EV added → BCWP added → AC added ("Actual cost added" is now "AC added").
+
 ## 1.22.3 – 2026-12-31
 - **Portfolio Month Comparison**: new **BAC excl. Spons.** KPI card. The 9 cards now read in order: BAC → EAC → EAC GP → VAC → EV added → BCWP added → AC added (with the month CPI) → Portfolio CPI → Status changes.
 - **Fix**: a month left with no reports (all removed, or a stray load) no longer stays in the Month list as "· 0"; it is dropped on the next save or when the app opens.
