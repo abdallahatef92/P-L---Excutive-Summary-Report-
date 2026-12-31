@@ -823,7 +823,11 @@ function parsePL(items){
     if (gi < 0) continue;
     const label = its.slice(0, gi+1).map(i => i.s).join(" ");
     const value = its.slice(gi+1).map(i => i.s).join(" ");
-    if (/^report date/i.test(label)) started = true;
+    if (/^report date/i.test(label)){
+      // a second Report Date before Client (AZAD: prepared-on date + Department first): the report starts at the last one
+      if (started && !rows.some(r => /^client/i.test(r.label))) rows.length = 0;
+      started = true;
+    }
     if (started) rows.push({ label, value });
   }
   const get = re => (rows.find(r => re.test(r.label)) || {}).value || "";
