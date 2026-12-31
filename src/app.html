@@ -481,7 +481,11 @@ td.st.bad .pill{background:#fde3e3;color:#b71c1c}td.st.good .pill{background:#df
 .sheet.plv .plt tr.st td.bv{color:#fff}.sheet.plv .plt td.bv.s2.bad{background:#e7958a}.sheet.plv .plt td.bv.s2.good{background:#8fcaa6}.sheet.plv .plt td.bv.s2.warn{background:#e8c27a}
 .vmiss{background:#fff4e0;border:1px solid #f0d49b;border-radius:6px;padding:6px 10px;margin:0 0 10px;font:13px "Segoe UI",Arial,sans-serif}
 .vleg{margin-top:10px;font:12px "Segoe UI",Arial,sans-serif;color:#5b6577}
-.sheet.ck .pfdate{font-family:"Times New Roman",Times,serif;font-size:15px;margin-bottom:8px}
+.sheet.ck .pfdate{font-family:"Times New Roman",Times,serif;font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.sheet.ck .ckf{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font:600 13px Arial,Helvetica,sans-serif;color:#0c1f5c;background:#eef2fb;border:1px solid #c9d4ee;border-radius:6px;padding:5px 10px;cursor:pointer;user-select:none}
+.sheet.ck .ckf input{width:15px;height:15px;accent-color:#0c1f5c;margin:0;cursor:pointer}
+.sheet.ck .ckt.only tbody.ok{display:none}
+@media print{.sheet.ck .ckf{display:none}}
 .sheet.ck .pft{border:2px solid #000;font-family:"Times New Roman",Times,serif;font-size:13.5px;border-collapse:collapse}
 .sheet.ck .pft td,.sheet.ck .pft th{border:1px solid #000;padding:4px 5px;line-height:1.2;white-space:nowrap}
 .sheet.ck .pft tr.hd th{background:#0c1f5c;color:#fff;font-weight:700;text-align:center;font-size:13px;padding:6px 4px}
@@ -2239,17 +2243,20 @@ function renderCK(ps){
     }).join("");
     if (k) bad++;
     const src = [p.ex ? "Executive: " + esc(p.ex.name) : "no Executive Summary", p.gr ? "Grand Summary: " + esc(p.gr.name) : "no Grand Summary"].join(" · ");
-    return `<tr class="ph"><td colspan="7">${esc(p.name)} <span>— ${src} · ${k ? k + " difference" + (k > 1 ? "s" : "") : "all match"}</span></td></tr>${tr}`;
+    return `<tbody class="${k ? "bad" : "ok"}"><tr class="ph"><td colspan="7">${esc(p.name)} <span>— ${src} · ${k ? k + " difference" + (k > 1 ? "s" : "") : "all match"}</span></td></tr>${tr}</tbody>`;
   }).join("");
   const noEx = ps.filter(p => p.pl && !p.ex).map(p => p.name), noGr = ps.filter(p => p.pl && !p.gr).map(p => p.name), noPl = ps.filter(p => !p.pl).map(p => p.name);
   return `<div class="sheetwrap"><div class="sheet pl ck">
     <div class="shead"><div class="co">Company :ALSHOROUK<br>Department : Cost Control Dep.</div><div class="ttl">P&amp;L vs Executive &amp; Grand Summary Check</div>${LOGO}</div>
-    <div class="pfdate">${both.length} project${both.length === 1 ? "" : "s"} checked · <b>${bad ? bad + " with differences" : "all match"}</b></div>
-    ${both.length ? `<table class="pft ckt"><tr class="hd"><th>Item</th><th>P&amp;L</th><th>Executive<br>Summary</th><th>Difference</th><th>Grand<br>Summary</th><th>Difference</th><th>Check</th></tr>${blocks}</table>` : ""}
+    <div class="pfdate">${both.length} project${both.length === 1 ? "" : "s"} checked · <b>${bad ? bad + " with differences" : "all match"}</b>${both.length ? `<label class="ckf"><input type="checkbox" id="ckdiff"${ckDiff() ? " checked" : ""}> Show only projects with differences${bad ? ` (${bad})` : ""}</label>` : ""}</div>
+    ${both.length ? `<table class="pft ckt${ckDiff() ? " only" : ""}"><thead><tr class="hd"><th>Item</th><th>P&amp;L</th><th>Executive<br>Summary</th><th>Difference</th><th>Grand<br>Summary</th><th>Difference</th><th>Check</th></tr></thead>${blocks}</table>` : ""}
     <div class="pfnote">Difference = P&amp;L − that report. Check is OK when every difference in the row is within 1 (0.01% for percentages); blank = not in that report.
       ${noEx.length ? "<br>No Executive Summary loaded: " + noEx.map(esc).join(", ") + "." : ""}${noGr.length ? "<br>No Grand Summary loaded: " + noGr.map(esc).join(", ") + "." : ""}${noPl.length ? "<br>No P&amp;L loaded: " + noPl.map(esc).join(", ") + "." : ""}</div>
   </div></div>`;
 }
+// check page: show only the projects with differences (remembered on this computer)
+const ckDiff = () => localStorage.getItem("pr.ckDiff") === "1";
+document.addEventListener("change", e => { if (e.target.id !== "ckdiff") return; localStorage.setItem("pr.ckDiff", e.target.checked ? "1" : "0"); render(); });
 function fitPrint(){
   const el = document.querySelector(".sheet"); if (!el) return;
   const ex = el.classList.contains("ex") || el.classList.contains("gr"), base = el.classList.contains("gr") ? parseFloat(el.style.getPropertyValue("--gw")) || 1320 : 1240, pf = el.classList.contains("pf"), mm = 96 / 25.4;
