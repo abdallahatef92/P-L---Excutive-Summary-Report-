@@ -457,6 +457,24 @@ td.st.bad .pill{background:#fde3e3;color:#b71c1c}td.st.good .pill{background:#df
 @media print{.sheet.pf{width:max-content}.sheet.pf *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 /* ===== month comparison ===== */
 .vbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;font-family:"Segoe UI",Arial,sans-serif;font-size:13px}
+.fx{position:relative;display:inline-flex}
+.fxb{display:inline-flex;align-items:center;gap:8px;font:600 13px "Segoe UI",Arial,sans-serif;color:#0c1f5c;background:#fff;border:1.5px solid #b9c4da;border-radius:8px;padding:6px 11px;cursor:pointer}
+.fxb:hover,.fx.open .fxb{border-color:#0c1f5c}.fxb.on{border-color:#0c1f5c;background:#eef2fb}
+.fxb svg{width:15px;height:15px}.fxb .n{background:#0c1f5c;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px}
+.fxb .car{width:0;height:0;border:4px solid transparent;border-top:5px solid #0c1f5c;margin:4px 0 0 1px}
+.fxp{position:absolute;z-index:300;width:300px;background:#fff;border:1px solid #d5dbe8;border-radius:10px;box-shadow:0 12px 32px rgba(12,31,92,.18);color:#1b2440;overflow:hidden;text-align:left}
+.fxp .fxh{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #eef1f6;font-weight:700}
+.fxp .fxh a{font-weight:600;color:#1b4aa0;margin-left:12px;font-size:12.5px;cursor:pointer}.fxp .fxh a:hover{text-decoration:underline}
+.fxl{max-height:min(420px,60vh);overflow:auto;padding:4px 0}
+.fxp label{display:flex;align-items:center;gap:10px;padding:7px 14px;cursor:pointer;font-weight:400}.fxp label:hover{background:#f4f7fc}
+.fxp input{width:16px;height:16px;accent-color:#0c1f5c;margin:0;cursor:pointer}
+.fxp .fxf{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-top:1px solid #eef1f6;background:#fafbfe;color:#5b6680;font-size:12px}
+.fxp .fxf button{font:600 12.5px "Segoe UI",Arial,sans-serif;background:#0c1f5c;color:#fff;border:0;border-radius:6px;padding:6px 16px;cursor:pointer}
+.fxc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 12px;font:12.5px "Segoe UI",Arial,sans-serif;color:#5b6680}
+.fxc span{background:#eef2fb;border:1px solid #c9d4ee;color:#0c1f5c;border-radius:14px;padding:2px 7px 2px 11px;font-weight:600}
+.fxc span i{font-style:normal;color:#8a95b0;margin-left:6px;cursor:pointer}.fxc span i:hover{color:#c4352b}
+.fxc a{color:#1b4aa0;font-weight:600;margin-left:4px;cursor:pointer}.fxc a:hover{text-decoration:underline}
+@media print{.fx,#fxpop,.fxc a,.fxc span i{display:none!important}.fxc span{background:none;border:0;padding:0 4px 0 0}.fxc span:not(:last-of-type)::after{content:","}}
 .vsw{display:inline-flex;border:1px solid #c3cde0;border-radius:7px;overflow:hidden}
 .vsw button{border:0;background:#fff;color:#0c1f5c;font:inherit;font-weight:600;padding:5px 13px;cursor:pointer}.vsw button+button{border-left:1px solid #c3cde0}
 .vsw button.on{background:#0c1f5c;color:#fff}.vsw button:not(.on):hover{background:#eef3fb}
@@ -2067,6 +2085,52 @@ function renderCG(ps){
   </div></div>`;
 }
 
+/* Portfolio & Analysis: the projects chosen for a meeting (P&L names; nothing saved = all), remembered on this computer */
+let pfOpen = false;
+const PF_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>`;
+const pfSel = () => { try { const v = JSON.parse(localStorage.getItem("pr.pfSel")); return Array.isArray(v) ? v : null; } catch(e){ return null; } };
+const pfSet = v => { if (v) localStorage.setItem("pr.pfSel", JSON.stringify(v)); else localStorage.removeItem("pr.pfSel"); };
+const pfAll = () => projects().filter(p => p.pl);
+const pfOn = k => { const s = pfSel(); return !s || !s.length || s.includes(k); };
+function pfFilter(ps){ const s = pfSel(); if (!s || !s.length) return ps; const f = ps.filter(p => p.pl && s.includes(p.key)); return f.length ? f : ps; }
+function pfCtl(){
+  const all = pfAll(); if (all.length < 2) return "";
+  const s = pfSel(), n = s ? all.filter(p => s.includes(p.key)).length : all.length;
+  return `<div class="fx${pfOpen ? " open" : ""}"><button class="fxb${s ? " on" : ""}" data-pfx title="Choose the projects to show on Portfolio and Analysis">${PF_ICON}Projects <span class="n">${n} of ${all.length}</span><i class="car"></i></button>
+    <template class="fxt"><div class="fxh">Show projects<span><a data-pfa="all">All</a><a data-pfa="none">None</a></span></div>
+      <div class="fxl">${all.map(p => `<label><input type="checkbox" data-pfk="${esc(p.key)}"${!s || s.includes(p.key) ? " checked" : ""}>${esc(p.name)}</label>`).join("")}</div>
+      <div class="fxf">Applies to Portfolio and Analysis<button data-pfx>Done</button></div></template></div>`;
+}
+// the open list sits on the page body, below its button: a short or shrunk page never cuts it off or makes it small
+function pfPop(){
+  const old = $("fxpop"); if (old) old.remove();
+  const fx = pfOpen && $("main").querySelector(".fx"); if (!fx) return;
+  const r = fx.querySelector(".fxb").getBoundingClientRect(), el = document.createElement("div");
+  el.id = "fxpop"; el.className = "fxp"; el.appendChild(fx.querySelector(".fxt").content.cloneNode(true));
+  el.style.left = (r.left + scrollX) + "px"; el.style.top = (r.bottom + scrollY + 6) + "px";
+  document.body.appendChild(el);
+}
+function pfChips(){
+  const all = pfAll(), s = pfSel(); if (!s || all.length < 2) return "";
+  const on = all.filter(p => s.includes(p.key));
+  if (!on.length) return `<div class="fxc">${s.length ? `None of the chosen projects has a report in ${monthLabel(state.month)}` : "No project ticked"} – showing all ${all.length} projects.<a data-pfa="all">Show all</a></div>`;
+  return `<div class="fxc">Showing ${on.length} of ${all.length} projects:${on.map(p => `<span>${esc(p.name)}<i data-pfr="${esc(p.key)}" title="Remove from the selection">×</i></span>`).join("")}<a data-pfa="all">Show all</a></div>`;
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest && e.target.closest("[data-pfx],[data-pfa],[data-pfr]");
+  if (!t){ if (pfOpen && !(e.target.closest && e.target.closest(".fxp"))){ pfOpen = false; render(); } return; }
+  if (t.dataset.pfx != null) pfOpen = !pfOpen;
+  else if (t.dataset.pfa === "all") pfSet(null);
+  else if (t.dataset.pfa === "none") pfSet([]);
+  else if (t.dataset.pfr != null){ const s = pfSel() || pfAll().map(p => p.key); pfSet(s.filter(k => k !== t.dataset.pfr)); }
+  render();
+});
+document.addEventListener("change", e => {
+  const k = e.target.dataset && e.target.dataset.pfk; if (k == null) return;
+  const keys = pfAll().map(p => p.key);
+  let s = (pfSel() || keys).filter(x => x !== k); if (e.target.checked) s.push(k);
+  pfSet(keys.every(x => s.includes(x)) && s.length === keys.length ? null : s); render();
+});
 function renderPFC(ps, ck){
   const n = v => { const x = num(v); return isNaN(x) ? null : x; };
   const mm = v => Math.abs(v / 1e6).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "M";
@@ -2117,11 +2181,11 @@ function renderPFC(ps, ck){
   const lose = both.filter(r => r.gpd < -5e3), gain = both.filter(r => r.gpd > 5e3).sort((x, y) => y.gpd - x.gpd);
   const ins = both.length ? `<div class="pfins"><b class="tg">What moved</b>` + (lose.length ? `Biggest profit drop: ${anB(lose.slice(0, 3).map(r => r.p.name + " (" + mm(-r.gpd) + ")"))}. ` : "No project lost profit. ")
     + (gain.length ? `Biggest improvement: ${anB(gain.slice(0, 2).map(r => r.p.name + " (+" + mm(r.gpd) + ")"))}.` : "")
-    + (() => { const miss = Object.keys(base).filter(nm => !L.find(r => r.p.pl.name === nm)); return miss.length ? ` Not loaded in ${monthLabel(A)}: ${anB(miss)}.` : ""; })() + `</div>` : "";
+    + (() => { const miss = Object.keys(base).filter(nm => pfOn(nm) && !L.find(r => r.p.pl.name === nm)); return miss.length ? ` Not loaded in ${monthLabel(A)}: ${anB(miss)}.` : ""; })() + `</div>` : "";
   return `<div class="sheetwrap"><div class="sheet pf cmp">
-    <div class="vbar">${vSwitch("data-pfv", "cmp", ["sum", "Summary"], ["cmp", "Month comparison"])}${cmpPicker(ck)}</div>
+    <div class="vbar">${vSwitch("data-pfv", "cmp", ["sum", "Summary"], ["cmp", "Month comparison"])}${cmpPicker(ck)}${pfCtl()}</div>
     <div class="pfhead"><div><div class="co">ALSHOROUK · Cost Control Dep.</div><div class="ttl">Portfolio Month Comparison</div></div>
-      <div class="pfr"><div class="pfdate">Comparing<br><b>${monthLabel(A)} vs ${monthLabel(ck)}</b><br><span class="pfunit">Amounts in EGP (M = millions)</span></div>${LOGO}</div></div>
+      <div class="pfr"><div class="pfdate">Comparing<br><b>${monthLabel(A)} vs ${monthLabel(ck)}</b><br><span class="pfunit">Amounts in EGP (M = millions)</span></div>${LOGO}</div></div>${pfChips()}
     ${kpis}
     <table class="pft">
       <tr class="hd grp"><th colspan="2">Project</th><th colspan="3" class="sep">EAC Gross Profit</th><th colspan="4" class="sep">Change ${sB} → ${sA}</th><th colspan="2" class="sep">Progress</th><th class="sep">CPI</th><th class="sep">Status @ Completion</th></tr>
@@ -2184,9 +2248,9 @@ function renderPF(ps){
       ${card("Portfolio CPI", tcpi, `${over} of ${T.k} over budget`, tcpi && +tcpi < 1 ? "bad" : "good")}
     </div>` : "";
   return `<div class="sheetwrap"><div class="sheet pf">
-    <div class="vbar">${vSwitch("data-pfv", "sum", ["sum", "Summary"], ["cmp", ck0 ? "Month comparison" : "Month comparison (load another month)"])}</div>
+    <div class="vbar">${vSwitch("data-pfv", "sum", ["sum", "Summary"], ["cmp", ck0 ? "Month comparison" : "Month comparison (load another month)"])}${pfCtl()}</div>
     <div class="pfhead"><div><div class="co">ALSHOROUK · Cost Control Dep.</div><div class="ttl">Portfolio Summary</div></div>
-      <div class="pfr"><div class="pfdate">${latest ? "Report Date<br><b>" + esc(latest) + "</b><br>" : ""}<span class="pfunit">Amounts in EGP (M = millions)</span></div>${LOGO}</div></div>
+      <div class="pfr"><div class="pfdate">${latest ? "Report Date<br><b>" + esc(latest) + "</b><br>" : ""}<span class="pfunit">Amounts in EGP (M = millions)</span></div>${LOGO}</div></div>${pfChips()}
     ${kpis}
     <table class="pft">
       <tr class="hd grp"><th colspan="3">Project</th><th colspan="2" class="sep">Contract Value</th><th colspan="3" class="sep">Current Budget</th><th colspan="4" class="sep">Forecast at Completion</th><th colspan="3" class="sep">Risk</th><th colspan="6" class="sep">Performance to Date</th><th colspan="2" class="sep">Schedule</th></tr>
@@ -2321,11 +2385,11 @@ function fitScreen(){
   const sh = $("main").querySelector(".sheet.pf"); if (!sh) return;
   sh.style.setProperty("--sz", 1);
   const cs = getComputedStyle($("main")), av = $("main").clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
-  sh.style.setProperty("--sz", Math.min(1, av / sh.offsetWidth).toFixed(4));
+  const z = Math.min(1, av / sh.offsetWidth); sh.style.setProperty("--sz", z.toFixed(4));
 }
 addEventListener("resize", () => { clearTimeout(fitScreen.t); fitScreen.t = setTimeout(fitScreen, 120); });
 function addVer(){ const v = document.querySelector(".ver"); $("main").querySelectorAll(".sheet").forEach(sh => { if (!sh.querySelector(".pver")) (sh.classList.contains("an") && sh.querySelector(".pfdate") || sh).insertAdjacentHTML("beforeend", `<div class="pver">Project Reports ${esc(v ? v.textContent.trim() : "")}</div>`); }); }
-function render(){ if (CF) cfRender(); gsStatus(); renderOwnBar(); renderRail(); renderInner(); addVer(); markNegatives($("main")); drawAN(projects()); fitPrint(); fitScreen(); }
+function render(){ if (CF) cfRender(); gsStatus(); renderOwnBar(); renderRail(); renderInner(); addVer(); markNegatives($("main")); drawAN(pfFilter(projects())); fitPrint(); fitScreen(); pfPop(); }
 /* month lock and undo buttons (the tool only) */
 function renderOwnBar(){
   if (!IS_OWN) return;
@@ -2415,7 +2479,7 @@ function renderInner(){
   }
   if (p && state.tab === "an"){
     document.title = safe("Portfolio Analysis" + (Object.values(state.pl)[0] ? " - " + Object.values(state.pl).map(x => x.date).sort((a, b) => new Date(b) - new Date(a))[0] : ""));
-    $("main").innerHTML = msgs + renderAN(ps);
+    $("main").innerHTML = msgs + renderAN(pfFilter(ps));
     return;
   }
   if (p && state.tab === "cg"){
@@ -2427,7 +2491,7 @@ function renderInner(){
   if (p && state.tab === "pf"){
     const ckT = state.pfv === "cmp" && cmpMonth();
     document.title = ckT ? safe("Portfolio Month Comparison - " + monthLabel(state.month) + " vs " + monthLabel(ckT)) : safe("Portfolio Summary" + (Object.values(state.pl)[0] ? " - " + Object.values(state.pl).map(x => x.date).sort((a, b) => new Date(b) - new Date(a))[0] : ""));
-    $("main").innerHTML = msgs + renderPF(ps);
+    $("main").innerHTML = msgs + renderPF(pfFilter(ps));
     return;
   }
   if (!p){
@@ -2520,8 +2584,9 @@ function renderAN(ps){
       `The remaining work is forecast to ${remT < 0 ? "overrun" : "come in under budget"} by a net <b>${anM(remT)}M</b>` + (aheadTop.length ? `, mostly ${anB(aheadTop.map(d => d.name + " " + anM(d.ahead) + "M"))}` : "") + "." + (aheadOk.length ? ` ${anB(aheadOk)} forecast to finish the rest under budget.` : ""))
 ;
   return `<div class="sheetwrap"><div class="sheet an">
+    ${pfCtl() ? `<div class="vbar">${pfCtl()}</div>` : ""}
     <div class="pfhead"><div><div class="co">ALSHOROUK · Cost Control Dep.</div><div class="ttl">Portfolio Analysis</div></div>
-      <div class="pfr"><div class="pfdate">${latest ? "Report Date<br><b>" + esc(latest) + "</b><br>" : ""}<span class="pfunit">Amounts in EGP Millions</span></div>${LOGO}</div></div>
+      <div class="pfr"><div class="pfdate">${latest ? "Report Date<br><b>" + esc(latest) + "</b><br>" : ""}<span class="pfunit">Amounts in EGP Millions</span></div>${LOGO}</div></div>${pfChips()}
     <div class="ankp">${kpis}</div><div class="angrid">${body}</div></div></div>`;
 }
 let anCharts = [];
@@ -2913,6 +2978,9 @@ async function exportExcel(){
   ws.getRow(4).height = 30;
   const sub = sheet.querySelector(".pfdate"); const sb = sub && sub.querySelector("b"); ws.getCell(5, 1).value = !sub ? "" : isCk || !sb ? sub.innerText.trim() : (sheet.classList.contains("cmp") ? "Comparing: " : "Report Date: ") + sb.innerText.trim();
   ws.getCell(5, 1).font = { name: TNR, size: 12, bold: true };
+  const fxc = sheet.querySelector(".fxc"); // Portfolio filtered for a meeting: say so, as on the printout
+  if (fxc){ const on = [...fxc.querySelectorAll("span")].map(x => x.firstChild.textContent.trim());
+    Object.assign(ws.getCell(6, 1), { value: on.length ? fxc.firstChild.textContent.trim() + " " + on.join(", ") : fxc.firstChild.textContent.trim(), font: { name: TNR, size: 11, italic: true, color: { argb: "FF1B4AA0" } } }); }
   const img = sheet.querySelector(".logo img");
   if (img){ const id = wb.addImage({ base64: img.src, extension: "jpeg" }); ws.addImage(id, { tl: { col: ncol - 2, row: 0 }, ext: { width: 130, height: 58 } }); }
   // table
