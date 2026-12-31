@@ -423,7 +423,8 @@ body.rail-on main{padding-left:350px}body.rail-min main{padding-left:76px}
 .pfr{display:flex;align-items:flex-end;gap:26px}.pfr .logo{position:static;margin:0}.pfr .logo img{height:60px;width:auto}
 .pfhead .pfdate{font-size:15px;color:#5b6577;text-align:right;line-height:1.35}.pfhead .pfdate b{color:#0c1f5c;font-size:17px}
 .pfk{width:0;min-width:100%;display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:14px 0}
-.sheet.cmp .pfk{grid-template-columns:repeat(8,1fr)}
+.sheet.cmp .pfk{grid-template-columns:repeat(9,1fr);gap:10px}
+.sheet.cmp .pfk .kc{padding:8px 10px}
 .kc{border:1px solid #e1e5ec;border-left:5px solid #0c1f5c;border-radius:8px;padding:8px 12px;background:#fafbfc}
 .kc .l{font-size:13px;color:#5b6577;text-transform:uppercase;letter-spacing:.5px;font-weight:600}.kc .kv{font-size:22px;font-weight:700;color:#0c1f5c;margin-top:2px}
 .kc .s{font-size:13px;color:#5b6577}.kc.good{border-left-color:#2e7d32}.kc.bad{border-left-color:#c62828}.kc.bad .kv,.kc .kv .negv{color:#c62828}
@@ -681,6 +682,7 @@ function adopt(d){
     state.months[k] = { pl:d.pl || {}, ex:d.ex || {} };
   }
   useMonth(d.month && state.months[d.month] ? d.month : monthKeys().pop() || null);
+  pruneMonths();
 }
 {
   let emb = null, ls = null;
@@ -690,7 +692,14 @@ function adopt(d){
   if (has(emb) && !(ls && ls.snap === emb.snap)) adopt(emb); else adopt(has(ls) ? ls : null);
 }
 const ser = () => JSON.stringify({ months:state.months, month:state.month, sel:state.sel, tab:state.tab, anb:state.anb, snap:state.snap, pfv:state.pfv, plv:state.plv, cmp:state.cmp, cgv:state.cgv, cgm:state.cgm, cgw:state.cgw, cgp:state.cgp, cgc:state.cgc, gs:state.gs, locks:state.locks });
-const save = () => { undoTrack(); try { localStorage.setItem(KEY, ser()); } catch(e){} dbSave(); };
+// a month with no P&L, Executive or Grand Summary left (all removed, or a stray load) is dropped from the Month list
+function pruneMonths(){
+  const empty = k => { const m = state.months[k]; return !m || !["pl", "ex", "gr"].some(t => m[t] && Object.keys(m[t]).length); };
+  const gone = monthKeys().filter(empty); if (!gone.length) return;
+  gone.forEach(k => delete state.months[k]);
+  if (state.month && !state.months[state.month]) useMonth(monthKeys().pop() || null);
+}
+const save = () => { pruneMonths(); undoTrack(); try { localStorage.setItem(KEY, ser()); } catch(e){} dbSave(); };
 /* ---------- undo (the tool only): every save that changes the data keeps the data as it was before, last 10 ---------- */
 const undoOwn = () => !!document.querySelector('.tab[data-t="cg"]');
 const dataSig = () => JSON.stringify({ months: state.months, locks: state.locks || [] });
@@ -2146,10 +2155,10 @@ function renderPFC(ps, ck){
   const L = ps.filter(p => p.pl).map(p => { const b = base[p.pl.name]; const a = get(p.pl), o = b ? get(b) : null;
     return { p, a, o, gpd: o && a.gp != null && o.gp != null ? a.gp - o.gp : null }; });
   L.sort((x, y) => (x.gpd == null) - (y.gpd == null) || (x.gpd ?? 0) - (y.gpd ?? 0));
-  const both = L.filter(r => r.o), T = { ga:0, gb:0, bac:0, eac:0, vac:0, ac:0, ea:0, va:0, bcwpA:0, acA:0, bcwpB:0, acB:0, ev:0, bcwp:0 };
+  const both = L.filter(r => r.o), T = { ga:0, gb:0, bac:0, eac:0, vac:0, ac:0, ea:0, va:0, bcwpA:0, acA:0, bcwpB:0, acB:0, ev:0, bcwp:0, ba:0 };
   const dd = (a, b) => a == null || b == null ? null : a - b;
   both.forEach(({ a, o }) => { T.ga += a.gp || 0; T.gb += o.gp || 0; T.bac += dd(a.bac, o.bac) || 0; T.eac += dd(a.eac, o.eac) || 0; T.vac += dd(a.vac, o.vac) || 0; T.ac += dd(a.ac, o.ac) || 0; T.ev += dd(a.ev, o.ev) || 0; T.bcwp += dd(a.bcwp, o.bcwp) || 0;
-    T.ea += a.eac || 0; T.va += a.vac || 0; T.bcwpA += a.bcwp || 0; T.acA += a.ac || 0; T.bcwpB += o.bcwp || 0; T.acB += o.ac || 0; });
+    T.ea += a.eac || 0; T.ba += a.bac || 0; T.va += a.vac || 0; T.bcwpA += a.bcwp || 0; T.acA += a.ac || 0; T.bcwpB += o.bcwp || 0; T.acB += o.ac || 0; });
   const chip = v => v == null ? "" : `<span class="chip ${cpiKind(v)}">${v.toFixed(2)}</span>`;
   const stp = t => `<span class="pill ${statusKind(t)}">${esc(t)}</span>`;
   let nch = 0, nover = 0;
@@ -2172,12 +2181,13 @@ function renderPFC(ps, ck){
   const arrow = (v, sense) => v == null || Math.abs(v) < 5e3 ? `<span class="vn">no change</span>` : `<span class="${!sense ? "vn" : (v > 0) === (sense > 0) ? "vu" : "vd"}">${v > 0 ? "▲" : "▼"} ${mm(v)}</span>`;
   const card = (l, v, sub, k = "") => `<div class="kc ${k}"><div class="l">${l}</div><div class="kv">${v}</div><div class="s">${sub}</div></div>`;
   const kpis = both.length ? `<div class="pfk">
-      ${card("EAC Gross Profit", fmt(T.ga), arrow(gpd, 1) + ` vs ${sB}`, T.ga < 0 ? "bad" : "good")}
+      ${card("BAC excl. Spons.", fmt(T.ba), arrow(T.bac, 0) + ` vs ${sB}`)}
       ${card("EAC excl. Spons.", fmt(T.ea), arrow(T.eac, -1) + ` vs ${sB}`)}
+      ${card("EAC GP", fmt(T.ga), arrow(gpd, 1) + ` vs ${sB}`, T.ga < 0 ? "bad" : "good")}
       ${card("VAC", fmt(T.va), arrow(T.vac, 1) + ` vs ${sB}`, T.va < 0 ? "bad" : "good")}
-      ${card("AC added", fmt(T.ac), `${sB} → ${sA}`)}
       ${card("EV added", fmt(T.ev), `${sB} → ${sA}`)}
-      ${card("BCWP added", fmt(T.bcwp), T.ac > 0 ? `<span title="BCWP added ÷ actual cost added">Month CPI <b>${(T.bcwp / T.ac).toFixed(2)}</b></span>` : `${sB} → ${sA}`, T.ac > 0 ? (T.bcwp / T.ac < 1 ? "bad" : "good") : "")}
+      ${card("BCWP added", fmt(T.bcwp), `${sB} → ${sA}`)}
+      ${card("AC added", fmt(T.ac), T.ac > 0 ? `<span title="BCWP added ÷ actual cost added">Month CPI <b>${(T.bcwp / T.ac).toFixed(2)}</b></span>` : `${sB} → ${sA}`, T.ac > 0 ? (T.bcwp / T.ac < 1 ? "bad" : "good") : "")}
       ${card("Portfolio CPI", cpiA == null ? "" : cpiA.toFixed(2), cpiA == null || cpiB == null ? "" : (Math.abs(cpiA - cpiB) < 0.005 ? `<span class="vn">no change</span>` : `<span class="${cpiA > cpiB ? "vu" : "vd"}">${cpiA > cpiB ? "▲" : "▼"} ${Math.abs(cpiA - cpiB).toFixed(2)}</span>`) + ` vs ${cpiB.toFixed(2)}`, cpiA < 1 ? "bad" : "good")}
       ${card("Status changes", nch, nch ? (nover ? `<span class="vd">${nover} turned Over-Budget</span>` : `<span class="vu">all improved</span>`) : `vs ${sB}`, nover ? "bad" : "")}
     </div>` : "";
