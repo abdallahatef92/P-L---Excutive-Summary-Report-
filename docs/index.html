@@ -545,7 +545,7 @@ table.anmx tr.tot td{border-top:2px solid #0c1f5c;font-weight:700}
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.20.8 · 2026-12-29</span></div>
+  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.20.9 · 2026-12-31</span></div>
   <label class="psel msel"><span>Month</span><select id="msel"></select></label>
   <label class="psel"><span>Project</span><select id="psel"></select></label>
   <nav class="ttabs"><button class="tab" data-t="pl">P&amp;L Report</button><button class="tab" data-t="ex">Executive Summary</button><button class="tab" data-t="gr">Grand Summary</button><button class="tab" data-t="cg">Consolidated GS</button><button class="tab" data-t="pf">Portfolio</button><button class="tab" data-t="an">Analysis</button></nav>
@@ -1673,7 +1673,7 @@ function carryForward(keys){
 const cfOf = p => RT.map(t => p[t] && p[t].carried).find(Boolean) || null;
 const cfTag = p => { const c = cfOf(p); return c ? `<span class="dft cf" title="No new report this month – carried from ${monthLabel(c)}">${monthShort(c).toUpperCase()}</span>` : ""; };
 function renderCarry(){
-  const el = $("carry"); if (!el) return; const C = carryList();
+  const el = $("carry"); if (!el) return; const C = document.querySelector('.tab[data-t="cg"]') && carryList(); // owner only: a saved copy never shows it
   el.hidden = !C; if (!C) return;
   el.innerHTML = `<div class="cfh"><b>${C.miss.length} project${C.miss.length > 1 ? "s" : ""}</b> from ${monthLabel(C.k)} ${C.miss.length > 1 ? "have" : "has"} no report this month: ${esc(C.miss.map(p => p.name).join(", "))}</div>
     <button class="btn" data-cfall>Carry forward…</button>`;
@@ -2519,7 +2519,7 @@ function renderInner(){
   ms.disabled = !keys.length;
   const notes = [], C = carryList();
   const dbNote = (DB.h && !DB.ok ? `<div class="msg info">Data file <b>${esc(DB.h.name)}</b> needs your permission to reconnect.<button class="btn" data-dbconnect>Reconnect</button></div>` : "")
-    + (C ? `<div class="msg info">${monthLabel(state.month)}: ${ps.length} of ${ps.length + C.miss.length} projects loaded – no new report for ${esc(C.miss.map(p => p.name).join(", "))} (last loaded in ${monthLabel(C.k)}).<button class="btn" data-cfall>Carry forward…</button></div>` : "");
+    + (C && document.querySelector('.tab[data-t="cg"]') ? `<div class="msg info">${monthLabel(state.month)}: ${ps.length} of ${ps.length + C.miss.length} projects loaded – no new report for ${esc(C.miss.map(p => p.name).join(", "))} (last loaded in ${monthLabel(C.k)}).<button class="btn" data-cfall>Carry forward…</button></div>` : "");
   const msgs = messages.length || notes.length || infos.length || dbNote ? `<div class="msgs">${dbNote}${infos.map(m => `<div class="msg info">${esc(m)}</div>`).join("")}${notes.map(m => `<div class="msg info">${esc(m)}</div>`).join("")}${messages.map(m => `<div class="msg">${esc(m)}</div>`).join("")}</div>` : "";
   const p = ps.find(p => p.key === state.sel);
   // the browser uses the page title as the default file name when saving as PDF

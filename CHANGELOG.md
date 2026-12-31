@@ -3,6 +3,9 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.20.9 – 2026-12-31
+- **Saved copy**: the "N of M projects loaded – no new report for …" note and the carry-forward note in Edit projects show only in the tool. The copy you send never shows them.
+
 ## 1.20.8 – 2026-12-29
 - **P&L reading**: a P&L with extra "%" and "VAR" columns to the right of the figures (Sodic East) is read like the others: only the figures are taken. Before, the % and VAR values were stuck onto each value and the name read "SODIC EAST 0".
 
