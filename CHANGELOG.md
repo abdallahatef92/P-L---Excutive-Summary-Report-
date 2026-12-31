@@ -3,6 +3,9 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.22.1 – 2026-12-31
+- **Portfolio Month Comparison**: the Change section has two more columns, **EV added** (Earned Value (Selling Price) excl. VAT) and **BCWP added**, after Actual cost added, with their totals. Shown in grey like Actual cost added; also in the Excel export.
+
 ## 1.22.0 – 2026-12-31
 - **Projects filter on Portfolio and Analysis**: a "Projects" button (showing e.g. "4 of 10") opens a tick list of the month's projects with All / None. Pick the projects for a meeting once: Portfolio (Summary and Month comparison) and Analysis both show only those, and the table, totals, KPI cards, all six charts and the key-insight comments are recalculated for them.
 - A "Showing 4 of 10 projects: …" line under the title lists them (× drops one, Show all clears the filter). It also prints and goes into the Portfolio Excel export; the button and the × marks do not print.

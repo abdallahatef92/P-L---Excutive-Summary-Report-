@@ -2141,32 +2141,32 @@ function renderPFC(ps, ck){
   const pr = v => { const x = n(v); return x == null ? null : x <= 1.5 ? x * 100 : x; }, cp = v => { const x = n(v); return x == null ? null : x > 3 ? x / 100 : x; };
   const get = pl => { const g = re => n(plGet(pl, re)), bd = g(/^current budget direct/i), bi = g(/^current budget in-direct/i);
     return { bac: bd == null && bi == null ? null : (bd || 0) + (bi || 0), gp: g(/^eac gross profit$/i), eac: g(/^estimate at completion \(eac\) - /i), vac: g(/^profit variance in current budget/i),
-    ac: g(/^actual cost \(pc\)/i), bcwp: g(/^bcwp/i), prog: pr(plGet(pl, /^progress till/i)), cpi: cp(plGet(pl, /^current cpi/i)), st: plGet(pl, /^expected project status/i) || "" }; };
+    ac: g(/^actual cost \(pc\)/i), bcwp: g(/^bcwp/i), ev: g(/^earned value \(selling price\) - /i), prog: pr(plGet(pl, /^progress till/i)), cpi: cp(plGet(pl, /^current cpi/i)), st: plGet(pl, /^expected project status/i) || "" }; };
   const L = ps.filter(p => p.pl).map(p => { const b = base[p.pl.name]; const a = get(p.pl), o = b ? get(b) : null;
     return { p, a, o, gpd: o && a.gp != null && o.gp != null ? a.gp - o.gp : null }; });
   L.sort((x, y) => (x.gpd == null) - (y.gpd == null) || (x.gpd ?? 0) - (y.gpd ?? 0));
-  const both = L.filter(r => r.o), T = { ga:0, gb:0, bac:0, eac:0, vac:0, ac:0, ea:0, va:0, bcwpA:0, acA:0, bcwpB:0, acB:0 };
+  const both = L.filter(r => r.o), T = { ga:0, gb:0, bac:0, eac:0, vac:0, ac:0, ea:0, va:0, bcwpA:0, acA:0, bcwpB:0, acB:0, ev:0, bcwp:0 };
   const dd = (a, b) => a == null || b == null ? null : a - b;
-  both.forEach(({ a, o }) => { T.ga += a.gp || 0; T.gb += o.gp || 0; T.bac += dd(a.bac, o.bac) || 0; T.eac += dd(a.eac, o.eac) || 0; T.vac += dd(a.vac, o.vac) || 0; T.ac += dd(a.ac, o.ac) || 0;
+  both.forEach(({ a, o }) => { T.ga += a.gp || 0; T.gb += o.gp || 0; T.bac += dd(a.bac, o.bac) || 0; T.eac += dd(a.eac, o.eac) || 0; T.vac += dd(a.vac, o.vac) || 0; T.ac += dd(a.ac, o.ac) || 0; T.ev += dd(a.ev, o.ev) || 0; T.bcwp += dd(a.bcwp, o.bcwp) || 0;
     T.ea += a.eac || 0; T.va += a.vac || 0; T.bcwpA += a.bcwp || 0; T.acA += a.ac || 0; T.bcwpB += o.bcwp || 0; T.acB += o.ac || 0; });
   const chip = v => v == null ? "" : `<span class="chip ${cpiKind(v)}">${v.toFixed(2)}</span>`;
   const stp = t => `<span class="pill ${statusKind(t)}">${esc(t)}</span>`;
   let nch = 0, nover = 0;
   const rows = L.map(({ p, a, o, gpd }, i) => {
-    if (!o) return `<tr data-k="${esc(p.key)}" class="nw"><td class="c">${i + 1}</td><td class="pn">${esc(p.name)}${p.pl && p.pl.draft ? `<span class="dft">DRAFT</span>` : ""}${cfTag(p)}</td><td class="v sep">–</td>${M(a.gp, "b")}<td class="v c" colspan="5">not loaded in ${monthLabel(ck)}</td>
+    if (!o) return `<tr data-k="${esc(p.key)}" class="nw"><td class="c">${i + 1}</td><td class="pn">${esc(p.name)}${p.pl && p.pl.draft ? `<span class="dft">DRAFT</span>` : ""}${cfTag(p)}</td><td class="v sep">–</td>${M(a.gp, "b")}<td class="v c" colspan="7">not loaded in ${monthLabel(ck)}</td>
       <td class="v sep">${a.prog == null ? "" : a.prog.toFixed(1) + "%"}</td><td></td><td class="c sep">${chip(a.cpi)}</td><td class="c sep">${a.st ? stp(a.st) : ""}</td></tr>`;
     const ch = o.st && a.st && o.st !== a.st; if (ch){ nch++; if (/over/i.test(a.st)) nover++; }
     const dp = dd(a.prog, o.prog), dc = dd(a.cpi, o.cpi);
     return `<tr data-k="${esc(p.key)}"><td class="c">${i + 1}</td><td class="pn">${esc(p.name)}${p.pl && p.pl.draft ? `<span class="dft">DRAFT</span>` : ""}${cfTag(p)}</td>
       ${M(o.gp, "sep")}${M(a.gp, "b")}${DM(gpd, 1)}
-      ${DM(dd(a.bac, o.bac), 0, "sep")}${DM(dd(a.eac, o.eac), -1)}${DM(dd(a.vac, o.vac), 1)}${DM(dd(a.ac, o.ac), 0)}
+      ${DM(dd(a.bac, o.bac), 0, "sep")}${DM(dd(a.eac, o.eac), -1)}${DM(dd(a.vac, o.vac), 1)}${DM(dd(a.ac, o.ac), 0)}${DM(dd(a.ev, o.ev), 0)}${DM(dd(a.bcwp, o.bcwp), 0)}
       <td class="v sep">${o.prog == null ? "" : o.prog.toFixed(1) + "%"} → <b>${a.prog == null ? "" : a.prog.toFixed(1) + "%"}</b></td>${dp == null ? "<td></td>" : dCell(dp, 0, Math.abs(dp).toFixed(1) + " pp")}
       <td class="c sep">${chip(a.cpi)}${o.cpi == null ? "" : `<span class="was"> (${o.cpi.toFixed(2)})</span>`}</td>
       <td class="c sep stc">${ch ? `<span class="old">${esc(o.st)}</span> → ${stp(a.st)}` : a.st ? stp(a.st) : ""}</td></tr>`;
   }).join("");
   const cpiA = T.acA ? T.bcwpA / T.acA : null, cpiB = T.acB ? T.bcwpB / T.acB : null, gpd = T.ga - T.gb;
   const tot = both.length ? `<tr class="tot"><td></td><td class="pn">Total (${both.length} project${both.length > 1 ? "s" : ""}${both.length < L.length ? " in both months" : ""})</td>
-      ${M(T.gb, "sep")}${M(T.ga)}${DM(gpd, 1)}${DM(T.bac, 0, "sep")}${DM(T.eac, -1)}${DM(T.vac, 1)}${DM(T.ac, 0)}<td class="sep"></td><td></td>
+      ${M(T.gb, "sep")}${M(T.ga)}${DM(gpd, 1)}${DM(T.bac, 0, "sep")}${DM(T.eac, -1)}${DM(T.vac, 1)}${DM(T.ac, 0)}${DM(T.ev, 0)}${DM(T.bcwp, 0)}<td class="sep"></td><td></td>
       <td class="c sep">${cpiA == null ? "" : cpiA.toFixed(2)}${cpiB == null ? "" : `<span class="was"> (${cpiB.toFixed(2)})</span>`}</td><td class="c sep">${nch ? nch + " changed" : "no change"}</td></tr>` : "";
   const arrow = (v, sense) => v == null || Math.abs(v) < 5e3 ? `<span class="vn">no change</span>` : `<span class="${!sense ? "vn" : (v > 0) === (sense > 0) ? "vu" : "vd"}">${v > 0 ? "▲" : "▼"} ${mm(v)}</span>`;
   const card = (l, v, sub, k = "") => `<div class="kc ${k}"><div class="l">${l}</div><div class="kv">${v}</div><div class="s">${sub}</div></div>`;
@@ -2188,12 +2188,12 @@ function renderPFC(ps, ck){
       <div class="pfr"><div class="pfdate">Comparing<br><b>${monthLabel(A)} vs ${monthLabel(ck)}</b><br><span class="pfunit">Amounts in EGP (M = millions)</span></div>${LOGO}</div></div>${pfChips()}
     ${kpis}
     <table class="pft">
-      <tr class="hd grp"><th colspan="2">Project</th><th colspan="3" class="sep">EAC Gross Profit</th><th colspan="4" class="sep">Change ${sB} → ${sA}</th><th colspan="2" class="sep">Progress</th><th class="sep">CPI</th><th class="sep">Status @ Completion</th></tr>
-      <tr class="hd"><th>#</th><th>Project</th><th class="sep">${sB}</th><th>${sA}</th><th>Change</th><th class="sep">BAC excl.<br>Spons. change</th><th>EAC<br>change</th><th>VAC<br>change</th><th>Actual cost<br>added</th><th class="sep">${sB} → ${sA}</th><th>Change</th><th class="sep">${sA} <span class="hs">(${sB})</span></th><th class="sep">${sB} → ${sA}</th></tr>
+      <tr class="hd grp"><th colspan="2">Project</th><th colspan="3" class="sep">EAC Gross Profit</th><th colspan="6" class="sep">Change ${sB} → ${sA}</th><th colspan="2" class="sep">Progress</th><th class="sep">CPI</th><th class="sep">Status @ Completion</th></tr>
+      <tr class="hd"><th>#</th><th>Project</th><th class="sep">${sB}</th><th>${sA}</th><th>Change</th><th class="sep">BAC excl.<br>Spons. change</th><th>EAC<br>change</th><th>VAC<br>change</th><th>Actual cost<br>added</th><th>EV<br>added</th><th>BCWP<br>added</th><th class="sep">${sB} → ${sA}</th><th>Change</th><th class="sep">${sA} <span class="hs">(${sB})</span></th><th class="sep">${sB} → ${sA}</th></tr>
       ${rows}${tot}
     </table>
     ${ins}
-    <div class="pflegend">Change = ${sA} − ${sB} · <span class="vu"><b>▲▼ green</b></span> better for the company · <span class="vd"><b>▲▼ red</b></span> worse (a higher EAC is red) · grey = neutral (BAC change, actual cost added) · sorted by profit change, biggest drop first</div>
+    <div class="pflegend">Change = ${sA} − ${sB} · <span class="vu"><b>▲▼ green</b></span> better for the company · <span class="vd"><b>▲▼ red</b></span> worse (a higher EAC is red) · grey = neutral (BAC change, actual cost, EV and BCWP added) · EV = Earned Value (Selling) excl. VAT · sorted by profit change, biggest drop first</div>
   </div></div>`;
 }
 function renderPF(ps){
