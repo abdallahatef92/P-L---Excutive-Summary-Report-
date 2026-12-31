@@ -3,6 +3,9 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.22.2 – 2026-12-31
+- **Portfolio Month Comparison**: two more KPI cards, **EV added** and **BCWP added**; the BCWP card also shows the month's CPI (BCWP added ÷ actual cost added), red below 1.00. The comparison has 8 cards in one row; "Actual cost added" is now "AC added".
+
 ## 1.22.1 – 2026-12-31
 - **Portfolio Month Comparison**: the Change section has two more columns, **EV added** (Earned Value (Selling Price) excl. VAT) and **BCWP added**, after Actual cost added, with their totals. Shown in grey like Actual cost added; also in the Excel export.
 

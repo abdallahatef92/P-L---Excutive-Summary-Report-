@@ -423,6 +423,7 @@ body.rail-on main{padding-left:350px}body.rail-min main{padding-left:76px}
 .pfr{display:flex;align-items:flex-end;gap:26px}.pfr .logo{position:static;margin:0}.pfr .logo img{height:60px;width:auto}
 .pfhead .pfdate{font-size:15px;color:#5b6577;text-align:right;line-height:1.35}.pfhead .pfdate b{color:#0c1f5c;font-size:17px}
 .pfk{width:0;min-width:100%;display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:14px 0}
+.sheet.cmp .pfk{grid-template-columns:repeat(8,1fr)}
 .kc{border:1px solid #e1e5ec;border-left:5px solid #0c1f5c;border-radius:8px;padding:8px 12px;background:#fafbfc}
 .kc .l{font-size:13px;color:#5b6577;text-transform:uppercase;letter-spacing:.5px;font-weight:600}.kc .kv{font-size:22px;font-weight:700;color:#0c1f5c;margin-top:2px}
 .kc .s{font-size:13px;color:#5b6577}.kc.good{border-left-color:#2e7d32}.kc.bad{border-left-color:#c62828}.kc.bad .kv,.kc .kv .negv{color:#c62828}
@@ -567,7 +568,7 @@ table.anmx tr.tot td{border-top:2px solid #0c1f5c;font-weight:700}
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.22.1 · 2026-12-31</span></div>
+  <div class="brand">Project Reports <span class="ver" title="App version and build date">v1.22.2 · 2026-12-31</span></div>
   <label class="psel msel"><span>Month</span><select id="msel"></select></label>
   <label class="psel"><span>Project</span><select id="psel"></select></label>
   <nav class="ttabs"><button class="tab" data-t="pl">P&amp;L Report</button><button class="tab" data-t="ex">Executive Summary</button><button class="tab" data-t="gr">Grand Summary</button><button class="tab" data-t="cg">Consolidated GS</button><button class="tab" data-t="pf">Portfolio</button><button class="tab" data-t="an">Analysis</button></nav>
@@ -2305,7 +2306,9 @@ function renderPFC(ps, ck){
       ${card("EAC Gross Profit", fmt(T.ga), arrow(gpd, 1) + ` vs ${sB}`, T.ga < 0 ? "bad" : "good")}
       ${card("EAC excl. Spons.", fmt(T.ea), arrow(T.eac, -1) + ` vs ${sB}`)}
       ${card("VAC", fmt(T.va), arrow(T.vac, 1) + ` vs ${sB}`, T.va < 0 ? "bad" : "good")}
-      ${card("Actual cost added", fmt(T.ac), `between ${sB} and ${sA}`)}
+      ${card("AC added", fmt(T.ac), `${sB} → ${sA}`)}
+      ${card("EV added", fmt(T.ev), `${sB} → ${sA}`)}
+      ${card("BCWP added", fmt(T.bcwp), T.ac > 0 ? `<span title="BCWP added ÷ actual cost added">Month CPI <b>${(T.bcwp / T.ac).toFixed(2)}</b></span>` : `${sB} → ${sA}`, T.ac > 0 ? (T.bcwp / T.ac < 1 ? "bad" : "good") : "")}
       ${card("Portfolio CPI", cpiA == null ? "" : cpiA.toFixed(2), cpiA == null || cpiB == null ? "" : (Math.abs(cpiA - cpiB) < 0.005 ? `<span class="vn">no change</span>` : `<span class="${cpiA > cpiB ? "vu" : "vd"}">${cpiA > cpiB ? "▲" : "▼"} ${Math.abs(cpiA - cpiB).toFixed(2)}</span>`) + ` vs ${cpiB.toFixed(2)}`, cpiA < 1 ? "bad" : "good")}
       ${card("Status changes", nch, nch ? (nover ? `<span class="vd">${nover} turned Over-Budget</span>` : `<span class="vu">all improved</span>`) : `vs ${sB}`, nover ? "bad" : "")}
     </div>` : "";
