@@ -3,6 +3,9 @@
 The version shows in the app's top bar (next to "Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add a line here, commit and push.
 
+## 1.21.2 – 2026-12-31
+- **Saved copy**: the "Executive summary … belongs to" and "Grand Summary … belongs to" pickers show only in the tool. The copy you send shows the reports view only.
+
 ## 1.21.1 – 2026-12-31
 - **P&L reading**: a P&L that starts with an extra "Report Date" (the day it was prepared) and "Department" block (AZAD, and H5 Mindhaus in October) is read from its real Report Date. Before, the extra Report Date and Department rows showed at the top, and AZAD's October report went into November because its prepared-on date was 24 November.
 

@@ -1730,7 +1730,7 @@ function renderEX(ex, ps){
   const b = ex.bottom, I = Object.fromEntries(ex.info);
   const opts = Object.keys(state.pl);
   const cur = (ps.find(p => p.ex === ex && p.pl) || {}).key || "none";
-  let html = opts.length ? `<div class="link">Executive summary “${esc(ex.name)}” belongs to
+  let html = opts.length && IS_TOOL() ? `<div class="link">Executive summary “${esc(ex.name)}” belongs to
     <select id="linksel"><option value="none">— not linked —</option>${opts.map(n => `<option ${n === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>` : "";
   const u = v => `<td class="u">${esc(v || "")}</td>`;
   const sec = (title, heads, rows, w) => `<table class="sec"><colgroup><col>${heads.map((_, i) => `<col style="width:${w[i]}">`).join("")}</colgroup>
@@ -1862,7 +1862,7 @@ function renderGR(g0, ps){
   const ex = grShown(G), I = ex.info || {};
   const opts = Object.keys(state.pl);
   const cur = (ps.find(p => p.gr === G && p.pl) || {}).key || "none";
-  let html = opts.length ? `<div class="link">Grand Summary “${esc(G.name)}” belongs to
+  let html = opts.length && IS_TOOL() ? `<div class="link">Grand Summary “${esc(G.name)}” belongs to
     <select id="grlink"><option value="none">— not linked —</option>${opts.map(n => `<option ${n === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>` : "";
   const ck = grCheck(ex); 
   if (G.d && G.d.length) html += `<div class="vbar"><span>Show</span>${vSwitch("data-grpk", ex === G ? "" : ex.name, ["", G.d.length > 1 ? "All packages" : "Project"], ...G.d.map(p => [p.name, esc(pn(p.name))]))}${G.ind ? "" : `<span>The Indirect report is not loaded yet: drop its PDF on this page.</span>`}</div>`;
@@ -2261,6 +2261,8 @@ function renderCK(ps){
 // check page: show only the projects with differences (remembered on this computer)
 const ckDiff = () => localStorage.getItem("pr.ckDiff") === "1";
 document.addEventListener("change", e => { if (e.target.id !== "ckdiff") return; localStorage.setItem("pr.ckDiff", e.target.checked ? "1" : "0"); render(); });
+// the tool itself (a saved copy has no consolidated report): copies are view only, without the "belongs to" pickers
+const IS_TOOL = () => !!document.querySelector('.tab[data-t="cg"]');
 function fitPrint(){
   const el = document.querySelector(".sheet"); if (!el) return;
   const ex = el.classList.contains("ex") || el.classList.contains("gr"), base = el.classList.contains("gr") ? parseFloat(el.style.getPropertyValue("--gw")) || 1320 : 1240, pf = el.classList.contains("pf"), mm = 96 / 25.4;
